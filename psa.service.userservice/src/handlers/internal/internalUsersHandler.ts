@@ -26,7 +26,7 @@ export class InternalUsersHandler {
     this: void,
     request: Request
   ): Promise<CreateProbandResponse> {
-    const studyName = request.params['studyName'] as string;
+    const studyName = request.params['studyName']!;
     const probandRequest = request.payload as CreateProbandRequest;
     return await InternalProbandsInteractor.createProband(
       studyName,
@@ -39,9 +39,9 @@ export class InternalUsersHandler {
     request: Request
   ): Promise<null> {
     return InternalProbandsInteractor.deleteProbandData(
-      request.params['username'] as string,
-      request.query['keepUsageData'] as boolean,
-      request.query['full'] as boolean
+      request.params['username']!,
+      request.query['keepUsageData'] as unknown as boolean,
+      request.query['full'] as unknown as boolean
     ).catch((err: Error) => {
       request.log(
         ['error'],
@@ -56,7 +56,7 @@ export class InternalUsersHandler {
     request: Request
   ): Promise<ProbandDto> {
     return await InternalProbandsInteractor.getProband(
-      request.params['pseudonym'] as string
+      request.params['pseudonym']!
     );
   }
 
@@ -64,9 +64,7 @@ export class InternalUsersHandler {
     this: void,
     request: Request
   ): Promise<ProbandDto> {
-    return InternalProbandsInteractor.getProbandByIDS(
-      request.params['ids'] as string
-    );
+    return InternalProbandsInteractor.getProbandByIDS(request.params['ids']!);
   }
 
   public static async lookupIds(
@@ -74,7 +72,7 @@ export class InternalUsersHandler {
     request: Request
   ): Promise<string | null> {
     return InternalProbandsInteractor.lookupIds(
-      request.params['username'] as string
+      request.params['username']!
     ).catch((err: Error) => {
       request.log(
         ['error'],
@@ -89,7 +87,7 @@ export class InternalUsersHandler {
     request: Request
   ): Promise<string> {
     return InternalProbandsInteractor.lookupMappingId(
-      request.params['username'] as string
+      request.params['username']!
     ).catch((err: Error) => {
       request.log(
         ['error'],
@@ -107,7 +105,7 @@ export class InternalUsersHandler {
     try {
       externalCompliance =
         await InternalProbandsInteractor.getProbandExternalCompliance(
-          request.params['username'] as string
+          request.params['username']!
         );
     } catch (err) {
       request.log(
@@ -129,7 +127,7 @@ export class InternalUsersHandler {
     request: Request
   ): Promise<string[]> {
     return await InternalProbandsInteractor.getProbandsWithAccessToFromProfessional(
-      request.params['username'] as string
+      request.params['username']!
     );
   }
 
@@ -138,7 +136,7 @@ export class InternalUsersHandler {
     request: Request
   ): Promise<null> {
     await InternalProbandsInteractor.patchProband(
-      request.params['pseudonym'] as string,
+      request.params['pseudonym']!,
       request.payload as
         | Pick<Proband, 'complianceContact'>
         | Pick<Proband, 'status'>
@@ -153,7 +151,7 @@ export class InternalUsersHandler {
     return InternalProbandsInteractor.getPseudonyms(
       request.query['study'] as string,
       request.query['status'] as ProbandStatus,
-      request.query['complianceContact'] as boolean
+      request.query['complianceContact'] as unknown as boolean
     ).catch((err: Error) => {
       console.warn('getPseudonyms', err);
       return Boom.boomify(err);
@@ -166,7 +164,7 @@ export class InternalUsersHandler {
   ): Promise<ProbandExternalIdResponse[]> {
     return InternalProbandsInteractor.getExternalIds(
       request.query['study'] as string,
-      request.query['complianceContact'] as boolean
+      request.query['complianceContact'] as unknown as boolean
     ).catch((err: Error) => {
       console.warn('getExternalIds', err);
       return Boom.boomify(err);

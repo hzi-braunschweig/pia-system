@@ -5,15 +5,16 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
+import { By } from '@angular/platform-browser';
+import { TranslatePipe } from '@ngx-translate/core';
+import Keycloak from 'keycloak-js';
+import { MockComponent, MockDirective, MockPipe, MockProvider } from 'ng-mocks';
 
 import { AccountInfoComponent } from './account-info.component';
-import Keycloak from 'keycloak-js';
-import { By } from '@angular/platform-browser';
-import { MockComponent, MockDirective, MockPipe, MockProvider } from 'ng-mocks';
-import { TranslatePipe } from '@ngx-translate/core';
-import { MatIcon } from '@angular/material/icon';
-import { MatButton } from '@angular/material/button';
-import { MatTooltip } from '@angular/material/tooltip';
+
 import SpyObj = jasmine.SpyObj;
 
 describe('AccountInfoComponent', () => {

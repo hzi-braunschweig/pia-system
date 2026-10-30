@@ -4,8 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Pseudonym, StudyName } from '@pia/lib-publicapi';
+import type { Pseudonym, StudyName } from '@pia/lib-publicapi';
 import { In, Not } from 'typeorm';
+import { FindOptionsWhere } from 'typeorm/find-options/FindOptionsWhere';
+import { dataSource } from '../db';
 import { Answer } from '../entities/answer';
 import {
   hasQuestionnaireRelation,
@@ -17,6 +19,7 @@ import {
   InvalidStatusTransitionError,
   QuestionnaireInstanceNotFoundError,
 } from '../errors';
+import isInstanceWithNarrowedStatus from '../helpers/isInstanceWithNarrowedStatus';
 import { CustomName, QuestionnaireType } from '../models/questionnaire';
 import {
   PatchQuestionnaireInstanceDto,
@@ -26,9 +29,6 @@ import {
 import { customQuestionnaireInstanceRepository } from '../repositories/questionnaireInstanceRepository';
 import { messageQueueService } from './messageQueueService';
 import { QuestionnaireFilter } from './questionnaireFilter';
-import isInstanceWithNarrowedStatus from '../helpers/isInstanceWithNarrowedStatus';
-import { dataSource } from '../db';
-import { FindOptionsWhere } from 'typeorm/find-options/FindOptionsWhere';
 
 export class QuestionnaireInstanceService {
   public static async getQuestionnaireInstances(

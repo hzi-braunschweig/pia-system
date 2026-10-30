@@ -5,14 +5,16 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
-import { UserService } from '../../psa.app.core/providers/user-service/user.service';
-import { Study } from '../../psa.app.core/models/study';
-import { AlertService } from '../../_services/alert.service';
-import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
-import { ProfessionalUser } from '../../psa.app.core/models/user';
+import { MatDialogRef } from '@angular/material/dialog';
 import { ReplaySubject } from 'rxjs';
+
+import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
+
+import { AlertService } from '../../_services/alert.service';
+import { Study } from '../../psa.app.core/models/study';
+import { ProfessionalUser } from '../../psa.app.core/models/user';
+import { UserService } from '../../psa.app.core/providers/user-service/user.service';
 
 @Component({
   selector: 'new-user-dialog',

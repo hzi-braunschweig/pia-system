@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": [
+    // These files are excluded because they fail strict null checks
+    // Remove them if the strict null checks are implemented
+    // Remove this file and use the default tsconfig.json file when all files are removed
+    "tests/integration/answers.spec.ts",
+    "tests/integration/exportContent.spec.ts",
+    "tests/integration/internalQuestionnaireInstances.spec.ts",
+    "tests/integration/public/matchers.ts",
+    "tests/integration/public/questionnaireInstances.spec.data/questionnaireInstanceResponses.ts",
+    "tests/integration/public/questionnaireInstances.spec.ts",
+    "tests/integration/questionnaireImport.spec.ts",
+    "tests/integration/questionnaires.spec.ts"
+  ]
+}

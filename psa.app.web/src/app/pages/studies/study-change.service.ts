@@ -5,16 +5,17 @@
  */
 
 import { Injectable } from '@angular/core';
-import { DialogChangeStudyComponent } from '../../dialogs/dialog-change-study/dialog-change-study.component';
-import { catchError, filter, mapTo, mergeMap } from 'rxjs/operators';
-import { Study } from '../../psa.app.core/models/study';
 import { MatDialog } from '@angular/material/dialog';
-import { DialogYesNoComponent } from '../../dialogs/dialog-yes-no/dialog-yes-no';
-import { AuthService } from '../../psa.app.core/providers/auth-service/auth-service';
 import { from, Observable } from 'rxjs';
+import { catchError, filter, mapTo, mergeMap } from 'rxjs/operators';
+
 import { DialogPopUpComponent } from '../../_helpers/dialog-pop-up';
-import { isSpecificHttpError } from '../../psa.app.core/models/specificHttpError';
+import { DialogChangeStudyComponent } from '../../dialogs/dialog-change-study/dialog-change-study.component';
+import { DialogYesNoComponent } from '../../dialogs/dialog-yes-no/dialog-yes-no';
 import { DialogStudyComponent } from '../../dialogs/study-dialog/study-dialog';
+import { isSpecificHttpError } from '../../psa.app.core/models/specificHttpError';
+import { Study } from '../../psa.app.core/models/study';
+import { AuthService } from '../../psa.app.core/providers/auth-service/auth-service';
 
 @Injectable({
   providedIn: 'root',

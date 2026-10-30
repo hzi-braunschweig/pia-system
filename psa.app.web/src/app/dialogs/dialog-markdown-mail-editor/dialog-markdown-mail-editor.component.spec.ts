@@ -4,20 +4,22 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { MockComponent, MockProvider } from 'ng-mocks';
 import {
   MAT_DIALOG_DATA,
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
+import { By } from '@angular/platform-browser';
+import { MockComponent, MockProvider } from 'ng-mocks';
+
+import { MarkdownEditorComponent } from '../../features/markdown-editor/markdown-editor.component';
+
+import { DialogMarkdownMailEditorComponent } from './dialog-markdown-mail-editor.component';
+
 import SpyObj = jasmine.SpyObj;
 import createSpyObj = jasmine.createSpyObj;
-import { MarkdownEditorComponent } from '../../features/markdown-editor/markdown-editor.component';
-import { By } from '@angular/platform-browser';
-import { DialogMarkdownMailEditorComponent } from './dialog-markdown-mail-editor.component';
-import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
   name: 'translate',

@@ -10,6 +10,7 @@ import {
   IncludeBearerTokenCondition,
   provideKeycloak,
 } from 'keycloak-angular';
+
 import { environment } from '../environments/environment';
 
 const baseUrlCondition =

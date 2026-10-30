@@ -4,6 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { Boom } from '@hapi/boom';
+import type { Pseudonym } from '@pia/lib-publicapi';
+import { publicApiSecurity } from '@pia/lib-service-core';
+import { StatusCodes } from 'http-status-codes';
 import {
   Body,
   Controller,
@@ -19,6 +23,15 @@ import {
   SuccessResponse,
   Tags,
 } from 'tsoa';
+import { EntityNotFoundError } from 'typeorm';
+import {
+  AccountCreateError,
+  ParticipantNotFoundError,
+  ParticipantSaveError,
+  ProbandSaveError,
+  PseudonymAlreadyExistsError,
+  StudyNotFoundError,
+} from '../../errors';
 import {
   CreateParticipantRequestDto,
   CreateParticipantResponseDto,
@@ -27,25 +40,14 @@ import {
   ParticipantStatus,
   PatchParticipantRequestDto,
 } from '../../models/participant';
-import { StatusCodes } from 'http-status-codes';
-import { EntityNotFoundError } from 'typeorm';
 import {
   ProbandDataPatch,
   ProbandDto,
   ProbandOrigin,
 } from '../../models/proband';
-import {
-  AccountCreateError,
-  ParticipantSaveError,
-  ParticipantNotFoundError,
-  ProbandSaveError,
-  PseudonymAlreadyExistsError,
-  StudyNotFoundError,
-} from '../../errors';
 import { ProbandService } from '../../services/probandService';
-import { Boom } from '@hapi/boom';
-import { publicApiSecurity } from '@pia/lib-service-core';
-import { Pseudonym } from '@pia/lib-publicapi';
+
+const METADATA = 'public-api-metadata';
 
 @Route('public/studies/{studyName}/participants')
 @Tags('Participants')
@@ -54,7 +56,7 @@ export class ParticipantController extends Controller {
    * Returns all participants of given study
    * @param studyName the name of the study
    */
-  @Security(publicApiSecurity)
+  @Security(publicApiSecurity, [METADATA])
   @Get()
   public async getParticipants(
     @Path() studyName: string
@@ -75,7 +77,7 @@ export class ParticipantController extends Controller {
    * @param studyName the name of the study
    * @param pseudonym the pseudonym of the participant
    */
-  @Security(publicApiSecurity)
+  @Security(publicApiSecurity, [METADATA])
   @Response<ParticipantNotFoundError>(
     StatusCodes.NOT_FOUND,
     'The participant with the given pseudonym does not exist'
@@ -108,7 +110,7 @@ export class ParticipantController extends Controller {
    * @param studyName
    * @param participant
    */
-  @Security(publicApiSecurity)
+  @Security(publicApiSecurity, [METADATA])
   @Response<StudyNotFoundError>(StatusCodes.NOT_FOUND, 'Study does not exist')
   @Response<PseudonymAlreadyExistsError>(
     StatusCodes.CONFLICT,
@@ -171,7 +173,7 @@ export class ParticipantController extends Controller {
    * @param pseudonym
    * @param participantPatch
    */
-  @Security(publicApiSecurity)
+  @Security(publicApiSecurity, [METADATA])
   @Patch('{pseudonym}')
   public async patchParticipant(
     @Path() studyName: string,
@@ -209,7 +211,7 @@ export class ParticipantController extends Controller {
    * @param pseudonym
    * @param deletionType
    */
-  @Security(publicApiSecurity)
+  @Security(publicApiSecurity, [METADATA])
   @Response<ParticipantNotFoundError>(
     StatusCodes.NOT_FOUND,
     'The participant with the given pseudonym does not exist'

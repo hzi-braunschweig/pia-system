@@ -17,6 +17,10 @@ tags:
       PIA is using a message queue for inter-service communication. Messages
       classified as events can be stored for a configurable duration and
       retrieved, if enabled by a SysAdmin.
+  - name: InformationPortal
+    description: >-
+      Endpoints exposing aggregated consent data from an external trust agency
+      backend to the PIA information portal.
   - name: Personal Data
     description: Operations related to a participants personal data.
   - name: Questionnaires
@@ -45,6 +49,8 @@ tags:
 
       An answer is the actual value provided by a specific participant to a
       specific question in a questionnaire instance.
+  - name: Samples
+    description: ''
   - name: Participants
     description: >-
       Operations related to the participant resource.
@@ -65,6 +71,12 @@ paths:
                 items:
                   $ref: '#/components/schemas/EventResponseDto'
                 type: array
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidAuthorizationTokenError'
         '403':
           description: Client has no access to the requested study
           content:
@@ -87,7 +99,8 @@ paths:
       tags:
         - Event History
       security:
-        - jwt-public: []
+        - jwt-public:
+            - public-api-metadata
       parameters:
         - description: Name of the study
           in: query
@@ -115,6 +128,44 @@ paths:
           required: false
           schema:
             $ref: '#/components/schemas/EventTypeString'
+  /informationportal/visibility:
+    get:
+      operationId: GetVisibility
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InformationPortalVisibilityResponse'
+      description: |-
+        Returns whether the information portal is enabled for the authenticated
+        participant's study.
+      tags:
+        - InformationPortal
+      security:
+        - jwt-proband:
+            - Proband
+      parameters: []
+  /informationportal/consents:
+    get:
+      operationId: GetConsents
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InformationPortalConsentResponse'
+      description: |-
+        Returns the aggregated consent state of the authenticated participant
+        as reported by the configured external backend.
+      tags:
+        - InformationPortal
+      security:
+        - jwt-proband:
+            - Proband
+      parameters: []
   '/studies/{studyName}/participants/{pseudonym}/personal-data':
     patch:
       operationId: PatchPersonalData
@@ -183,7 +234,8 @@ paths:
       tags:
         - Personal Data
       security:
-        - jwt-public: []
+        - jwt-public:
+            - public-api-idat
       parameters:
         - description: Name of the study
           in: path
@@ -217,6 +269,18 @@ paths:
                 items:
                   $ref: '#/components/schemas/GetQuestionnaireInstanceResponseDto'
                 type: array
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidAuthorizationTokenError'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissingApiRoleError'
         '404':
           description: Questionnaire instance was not found
           content:
@@ -233,7 +297,8 @@ paths:
       tags:
         - Questionnaire Instances
       security:
-        - jwt-public: []
+        - jwt-public:
+            - public-api-mdat
       parameters:
         - description: Name of the study
           in: path
@@ -281,6 +346,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InvalidStatusTransitionError'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidAuthorizationTokenError'
         '403':
           description: >-
             The questionnaires cycle unit does not guarantee selecting a single
@@ -315,7 +386,8 @@ paths:
       tags:
         - Questionnaire Instances
       security:
-        - jwt-public: []
+        - jwt-public:
+            - public-api-mdat
       parameters:
         - description: Name of the study
           in: path
@@ -329,7 +401,7 @@ paths:
           required: true
           schema:
             $ref: '#/components/schemas/Pseudonym'
-        - description: ID or a questionnaires custom name the instance is related to
+        - description: ID or a questionnaire's custom name the instance is related to
           in: path
           name: identifier
           required: true
@@ -344,6 +416,84 @@ paths:
               $ref: '#/components/schemas/PatchQuestionnaireInstanceRequestDto'
               description: Questionnaire fields to patch
   '/studies/{studyName}/participants/{pseudonym}/questionnaire-instances/{identifier}/answers':
+    get:
+      operationId: GetQuestionnaireInstanceAnswers
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionaireAnswersDto'
+              examples:
+                Example 1:
+                  value:
+                    participant: pia-123456789
+                    is_test_participant: F
+                    questionnaire_name: Demografie
+                    questionnaire_id: 42
+                    questionnaire_version: 1
+                    questionnaire_cycle: 1
+                    questionnaire_date_of_issue: '2025-10-09T08:00:00.000Z'
+                    answer_status: in_progress_participant_answer
+                    answers:
+                      165_Dem_v1_q1_1: -6666
+                      165_Dem_v1_q2_1: -6666
+                      165_Dem_v1_q3_1: -6666
+                      165_Dem_v1_q4_1: -6666
+                Example 2:
+                  value:
+                    participant: pia-123456789
+                    is_test_participant: F
+                    questionnaire_name: Demografie
+                    questionnaire_id: 42
+                    questionnaire_version: 1
+                    questionnaire_cycle: 1
+                    questionnaire_date_of_issue: '2025-10-09T08:00:00.000Z'
+                    answer_date: '2021-09-03T10:13:12.000Z'
+                    answer_status: final_participant_answer
+                    answers:
+                      165_Dem_v1_q1_1: 0
+                      165_Dem_v1_q2_1: 1972
+                      165_Dem_v1_q3_1: 1
+                      165_Dem_v1_q4_1: 0
+        '404':
+          description: Questionnaire instance answers were not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionnaireInstanceAnswersNotFoundError'
+        '500':
+          description: An internal error occurred
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      description: Get questionnaire instance answers for a participant of a study
+      tags:
+        - Questionnaire Instances
+      security:
+        - jwt-public:
+            - public-api-mdat
+      parameters:
+        - description: Name of the study
+          in: path
+          name: studyName
+          required: true
+          schema:
+            $ref: '#/components/schemas/StudyName'
+        - description: Pseudonym of the participant
+          in: path
+          name: pseudonym
+          required: true
+          schema:
+            $ref: '#/components/schemas/Pseudonym'
+        - description: ID or a questionnaire's custom name the instance is related to
+          in: path
+          name: identifier
+          required: true
+          schema:
+            $ref: '#/components/schemas/QuestionnaireInstanceIdentifier'
     post:
       operationId: PostQuestionnaireInstanceAnswers
       responses:
@@ -367,6 +517,12 @@ paths:
                         - 7
                       version: 1
                       dateOfRelease: '2024-02-06T12:12:12000'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidAuthorizationTokenError'
         '403':
           description: >-
             The questionnaires cycle unit does not guarantee selecting a single
@@ -408,7 +564,8 @@ paths:
         - Answers
         - Questionnaire Instances
       security:
-        - jwt-public: []
+        - jwt-public:
+            - public-api-mdat
       parameters:
         - description: Name of the study
           in: path
@@ -438,6 +595,107 @@ paths:
                 $ref: '#/components/schemas/PostAnswerRequestDto'
               type: array
               description: A complete list of answers to post
+  '/studies/{studyName}/questionnaire/{identifier}/answers':
+    get:
+      operationId: GetQuestionnaireAnswers
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/QuestionaireAnswersDto'
+                type: array
+              examples:
+                Example 1:
+                  value:
+                    - participant: pia-123456789
+                      is_test_participant: F
+                      questionnaire_name: Demografie
+                      questionnaire_id: 42
+                      questionnaire_version: 1
+                      questionnaire_cycle: 1
+                      questionnaire_date_of_issue: '2025-10-09T08:00:00.000Z'
+                      answer_date: '2021-09-03T10:13:12.000Z'
+                      answer_status: final_participant_answer
+                      answers:
+                        165_Dem_v1_q1_1: 0
+                        165_Dem_v1_q2_1: 1972
+                        165_Dem_v1_q3_1: 1
+                        165_Dem_v1_q4_1: 0
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvalidAuthorizationTokenError'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissingApiRoleError'
+        '404':
+          description: Study does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudyNotFoundError'
+        '500':
+          description: An internal error occurred
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      description: Get questionnaire answers
+      tags:
+        - Questionnaires
+      security:
+        - jwt-public:
+            - public-api-mdat
+      parameters:
+        - description: Name of the study
+          in: path
+          name: studyName
+          required: true
+          schema:
+            $ref: '#/components/schemas/StudyName'
+        - description: ID of the questionnaire
+          in: path
+          name: identifier
+          required: true
+          schema:
+            format: double
+            type: number
+  '/studies/{studyName}/sample/{sampleId}/result':
+    post:
+      operationId: PostSample
+      responses:
+        '204':
+          description: No content
+      tags:
+        - Samples
+      security:
+        - jwt-public:
+            - public-api-mdat-lab
+      parameters:
+        - in: path
+          name: studyName
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: sampleId
+          required: true
+          schema:
+            $ref: '#/components/schemas/SampleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabResult'
   '/studies/{studyName}/participants':
     get:
       operationId: GetParticipants
@@ -454,7 +712,8 @@ paths:
       tags:
         - Participants
       security:
-        - jwt-public: []
+        - jwt-public:
+            - public-api-metadata
       parameters:
         - description: the name of the study
           in: path
@@ -493,7 +752,8 @@ paths:
       tags:
         - Participants
       security:
-        - jwt-public: []
+        - jwt-public:
+            - public-api-metadata
       parameters:
         - in: path
           name: studyName
@@ -526,7 +786,8 @@ paths:
       tags:
         - Participants
       security:
-        - jwt-public: []
+        - jwt-public:
+            - public-api-metadata
       parameters:
         - description: the name of the study
           in: path
@@ -553,7 +814,8 @@ paths:
       tags:
         - Participants
       security:
-        - jwt-public: []
+        - jwt-public:
+            - public-api-metadata
       parameters:
         - in: path
           name: studyName
@@ -589,7 +851,8 @@ paths:
       tags:
         - Participants
       security:
-        - jwt-public: []
+        - jwt-public:
+            - public-api-metadata
       parameters:
         - in: path
           name: studyName
@@ -695,6 +958,66 @@ components:
           required:
             - type
           type: object
+    StatusCodes.UNAUTHORIZED:
+      enum:
+        - 401
+      type: number
+    InvalidAuthorizationTokenError:
+      properties:
+        name:
+          type: string
+        message:
+          type: string
+          enum:
+            - No or invalid authorization token provided
+          nullable: false
+          default: No or invalid authorization token provided
+        stack:
+          type: string
+        causedBy: {}
+        statusCode:
+          $ref: '#/components/schemas/StatusCodes.UNAUTHORIZED'
+        errorCode:
+          type: string
+          enum:
+            - INVALID_AUTHORIZATION_TOKEN
+          nullable: false
+          default: INVALID_AUTHORIZATION_TOKEN
+      required:
+        - name
+        - message
+        - statusCode
+        - errorCode
+      type: object
+      additionalProperties: false
+    StatusCodes.FORBIDDEN:
+      enum:
+        - 403
+      type: number
+    MissingApiRoleError:
+      properties:
+        name:
+          type: string
+        message:
+          type: string
+        stack:
+          type: string
+        causedBy: {}
+        statusCode:
+          $ref: '#/components/schemas/StatusCodes.FORBIDDEN'
+        errorCode:
+          type: string
+          enum:
+            - MISSING_API_ROLE
+          nullable: false
+          default: MISSING_API_ROLE
+      required:
+        - name
+        - message
+        - statusCode
+        - errorCode
+      type: object
+      additionalProperties: false
     StatusCodes.NOT_FOUND:
       enum:
         - 404
@@ -723,10 +1046,6 @@ components:
         - errorCode
       type: object
       additionalProperties: false
-    StatusCodes.FORBIDDEN:
-      enum:
-        - 403
-      type: number
     ClientHasNoAccessToStudyError:
       properties:
         name:
@@ -768,6 +1087,83 @@ components:
       type: string
       example: Example Study
       description: The name of a study is also a unique identifier.
+    InformationPortalVisibilityResponse:
+      properties:
+        visible:
+          type: boolean
+      required:
+        - visible
+      type: object
+      additionalProperties: false
+    ConsentModule:
+      description: Single consent module within an aggregated consent template group.
+      properties:
+        moduleName:
+          type: string
+          description: 'Technical identifier of the module, e.g. `M2_SE`.'
+        moduleShortText:
+          type: string
+          description: Short label used for list rendering.
+        description:
+          type: string
+          description: Long-form description shown when the module is expanded in the UI.
+        orderNumber:
+          type: number
+          format: double
+          description: Sort order within the surrounding consent template group.
+        consentDate:
+          type: number
+          format: double
+          description: >-
+            Unix timestamp in milliseconds (int64) of the most recent consent
+            decision.
+        consented:
+          type: boolean
+          description: '`true` if consent was given, `false` otherwise.'
+      required:
+        - moduleName
+        - moduleShortText
+        - description
+        - orderNumber
+        - consentDate
+        - consented
+      type: object
+      additionalProperties: false
+    AggregatedConsentModule:
+      description: Group of consent modules sharing the same consent template.
+      properties:
+        domainName:
+          type: string
+        consentTemplateName:
+          type: string
+        consentTemplateTitle:
+          type: string
+        modules:
+          items:
+            $ref: '#/components/schemas/ConsentModule'
+          type: array
+      required:
+        - domainName
+        - consentTemplateName
+        - consentTemplateTitle
+        - modules
+      type: object
+      additionalProperties: false
+    InformationPortalConsentResponse:
+      description: |-
+        Internal, PIA-neutral response shape for the information portal consent
+        endpoint. Structurally identical to the NAKO `AggregatedConsentResponse`
+        but renamed so that future cross-source unification is a rename plus
+        mapping rather than a structural break.
+      properties:
+        aggregatedModules:
+          items:
+            $ref: '#/components/schemas/AggregatedConsentModule'
+          type: array
+      required:
+        - aggregatedModules
+      type: object
+      additionalProperties: false
     PartialAddress:
       properties:
         street:
@@ -843,38 +1239,6 @@ components:
           format: double
         errorCode:
           type: string
-      required:
-        - name
-        - message
-        - statusCode
-        - errorCode
-      type: object
-      additionalProperties: false
-    StatusCodes.UNAUTHORIZED:
-      enum:
-        - 401
-      type: number
-    InvalidAuthorizationTokenError:
-      properties:
-        name:
-          type: string
-        message:
-          type: string
-          enum:
-            - No or invalid authorization token provided
-          nullable: false
-          default: No or invalid authorization token provided
-        stack:
-          type: string
-        causedBy: {}
-        statusCode:
-          $ref: '#/components/schemas/StatusCodes.UNAUTHORIZED'
-        errorCode:
-          type: string
-          enum:
-            - INVALID_AUTHORIZATION_TOKEN
-          nullable: false
-          default: INVALID_AUTHORIZATION_TOKEN
       required:
         - name
         - message
@@ -1172,6 +1536,85 @@ components:
       description: 'From T, pick a set of properties whose keys are in the union K'
     PatchQuestionnaireInstanceRequestDto:
       $ref: '#/components/schemas/Pick_QuestionnaireInstanceDto.status_'
+    ExportBoolean:
+      enum:
+        - T
+        - F
+      type: string
+    AnswerStatus:
+      enum:
+        - pending_participant_answer
+        - expired_answer
+        - latest_study_assistant_answer
+        - in_progress_participant_answer
+        - modifiable_participant_answer
+        - final_participant_answer
+      type: string
+    Record_string.string-or-number-or-boolean-or-null_:
+      properties: {}
+      additionalProperties:
+        anyOf:
+          - type: string
+          - type: number
+            format: double
+          - type: boolean
+      type: object
+      description: Construct a type with a set of properties K of type T
+    QuestionaireAnswersDto:
+      properties:
+        participant:
+          type: string
+        is_test_participant:
+          $ref: '#/components/schemas/ExportBoolean'
+        questionnaire_name:
+          type: string
+        questionnaire_id:
+          type: integer
+          format: int32
+        questionnaire_version:
+          type: integer
+          format: int32
+          minimum: 1
+        questionnaire_cycle:
+          type: integer
+          format: int32
+          minimum: 1
+        questionnaire_date_of_issue:
+          type: string
+          format: date-time
+        answer_date:
+          type: string
+          format: date-time
+        answer_status:
+          $ref: '#/components/schemas/AnswerStatus'
+        answers:
+          $ref: >-
+            #/components/schemas/Record_string.string-or-number-or-boolean-or-null_
+      required:
+        - participant
+        - is_test_participant
+        - questionnaire_name
+        - questionnaire_id
+        - questionnaire_version
+        - questionnaire_cycle
+        - questionnaire_date_of_issue
+        - answer_status
+        - answers
+      type: object
+      additionalProperties: false
+    QuestionnaireInstanceAnswersNotFoundError:
+      properties:
+        name:
+          type: string
+        message:
+          type: string
+        stack:
+          type: string
+      required:
+        - name
+        - message
+      type: object
+      additionalProperties: false
     TextValue:
       type: string
       example: Any textual answer
@@ -1356,6 +1799,59 @@ components:
         - value
       type: object
       additionalProperties: false
+    IsoTimestampString1:
+      type: string
+      example: '2024-02-06T12:12:12.000Z'
+      format: date-time
+      description: ISO 8061 timestamp string
+    LabObservation:
+      properties:
+        name_id:
+          type: integer
+          format: int32
+        name:
+          type: string
+        result_value:
+          type: string
+        comment:
+          type: string
+        date_of_analysis:
+          $ref: '#/components/schemas/IsoTimestampString1'
+        date_of_delivery:
+          $ref: '#/components/schemas/IsoTimestampString1'
+        date_of_announcement:
+          $ref: '#/components/schemas/IsoTimestampString1'
+        lab_name:
+          type: string
+        material:
+          type: string
+        result_string:
+          type: string
+        unit:
+          type: string
+        other_unit:
+          type: string
+        kit_name:
+          type: string
+      required:
+        - name_id
+      type: object
+      additionalProperties: false
+    LabResult:
+      properties:
+        order_id:
+          type: integer
+          format: int32
+        performing_doctor:
+          type: string
+        lab_observations:
+          items:
+            $ref: '#/components/schemas/LabObservation'
+          type: array
+      required:
+        - lab_observations
+      type: object
+      additionalProperties: false
     ParticipantStatus:
       description: The participant's status within the study
       enum:
@@ -1445,23 +1941,17 @@ components:
         - message
       type: object
       additionalProperties: false
-    Pick_ParticipantDto.pseudonym_:
+    CreateParticipantResponseDto:
       properties:
         pseudonym:
           $ref: '#/components/schemas/Pseudonym'
+        password:
+          type: string
       required:
         - pseudonym
+        - password
       type: object
-      description: 'From T, pick a set of properties whose keys are in the union K'
-    CreateParticipantResponseDto:
-      allOf:
-        - $ref: '#/components/schemas/Pick_ParticipantDto.pseudonym_'
-        - properties:
-            password:
-              type: string
-          required:
-            - password
-          type: object
+      additionalProperties: false
     StudyNotFoundError1:
       properties:
         name:
@@ -1518,7 +2008,7 @@ components:
         - message
       type: object
       additionalProperties: false
-    Partial_Pick_ParticipantDto.-or-pseudonym-or-ids-or-studyCenter-or-examinationWave-or-isTestParticipant__:
+    CreateParticipantRequestDto:
       properties:
         pseudonym:
           $ref: '#/components/schemas/Pseudonym'
@@ -1547,11 +2037,8 @@ components:
             The optional flag that indicates if the participant
             is a test participant and not a real participant.
       type: object
-      description: Make all properties in T optional
-    CreateParticipantRequestDto:
-      $ref: >-
-        #/components/schemas/Partial_Pick_ParticipantDto.-or-pseudonym-or-ids-or-studyCenter-or-examinationWave-or-isTestParticipant__
-    Partial_Pick_ParticipantDto.ids-or-studyCenter-or-examinationWave-or-isTestParticipant__:
+      additionalProperties: false
+    PatchParticipantRequestDto:
       properties:
         ids:
           type: string
@@ -1578,10 +2065,7 @@ components:
             The optional flag that indicates if the participant
             is a test participant and not a real participant.
       type: object
-      description: Make all properties in T optional
-    PatchParticipantRequestDto:
-      $ref: >-
-        #/components/schemas/Partial_Pick_ParticipantDto.ids-or-studyCenter-or-examinationWave-or-isTestParticipant__
+      additionalProperties: false
     ParticipantDeletionType:
       description: The type of deletion of a participant
       enum:

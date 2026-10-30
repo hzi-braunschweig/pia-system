@@ -8,7 +8,7 @@ import chai, { expect } from 'chai';
 import chaiHttp from 'chai-http';
 import { StatusCodes } from 'http-status-codes';
 
-import { Response } from './instance.helper.spec';
+import { Response } from '@pia/lib-service-core';
 import { Server } from '../../src/server';
 import { config } from '../../src/config';
 import { cleanup, setup } from './systemLogs.spec.data/setup.helper';

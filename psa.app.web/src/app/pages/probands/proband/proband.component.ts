@@ -5,17 +5,19 @@
  */
 
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, Router } from '@angular/router';
+
+import { DataService } from 'src/app/_services/data.service';
+import { PlannedProband } from 'src/app/psa.app.core/models/plannedProband';
+import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
+
 import {
   DialogPopUpComponent,
   DialogPopUpData,
 } from '../../../_helpers/dialog-pop-up';
-import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
-import { PlannedProband } from 'src/app/psa.app.core/models/plannedProband';
-import { DataService } from 'src/app/_services/data.service';
-import { SelectedProbandInfoService } from '../../../_services/selected-proband-info.service';
 import { AlertService } from '../../../_services/alert.service';
+import { SelectedProbandInfoService } from '../../../_services/selected-proband-info.service';
 import {
   CreateProbandError,
   Proband,

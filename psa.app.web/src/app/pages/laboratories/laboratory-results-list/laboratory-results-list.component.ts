@@ -4,14 +4,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { Location } from '@angular/common';
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { MatPaginator, MatPaginatorIntl } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { LabResult } from '../../../psa.app.core/models/labresult';
 import { Router } from '@angular/router';
+
 import { MatPaginatorIntlGerman } from '../../../_helpers/mat-paginator-intl';
-import { Location } from '@angular/common';
+import { LabResult } from '../../../psa.app.core/models/labresult';
 
 @Component({
   selector: 'app-laboratory-results-list',

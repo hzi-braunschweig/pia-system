@@ -1,0 +1,54 @@
+<!--
+~ SPDX-FileCopyrightText: 2021 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI) <PiaPost@helmholtz-hzi.de>
+~
+~ SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+<div
+  [class.field-container]="study().pendingStudyChange"
+  [class.field-container-pad]="config().type === 'checkbox'"
+>
+  @if (config().type === 'checkbox') {
+  <mat-checkbox
+    [class.study-form-field-wide]="!study().pendingStudyChange"
+    [class.study-form-field]="study().pendingStudyChange"
+    [formControl]="control()"
+  >
+    {{ config().labelKey | translate }}
+  </mat-checkbox>
+  } @else {
+  <mat-form-field
+    [class.study-form-field-wide]="!study().pendingStudyChange"
+    [class.study-form-field]="study().pendingStudyChange"
+  >
+    <mat-label>{{ config().labelKey | translate }}</mat-label>
+    <input
+      matInput
+      [type]="config().type === 'number' ? 'number' : 'text'"
+      [formControl]="control()"
+    />
+    @if (config().errorKeys; as errorKeys) { @for (error of errorKeys.keys();
+    track error) { @if (control().hasError(error)) {
+    <mat-error>
+      {{ errorKeys.get(error)! | translate : control().getError(error) }}
+    </mat-error>
+    } } }
+  </mat-form-field>
+  } @if (hasChange()) {
+  <mat-icon [class.study-form-icon]="config().type !== 'checkbox'"
+    >arrow_right_alt</mat-icon
+  >
+  @if (config().type === 'checkbox') {
+  <mat-checkbox
+    class="study-form-field study-form-check"
+    [disabled]="true"
+    [checked]="$any(pendingValue())"
+  >
+    {{ config().labelKey | translate }}
+  </mat-checkbox>
+  } @else {
+  <mat-form-field class="study-form-field">
+    <input matInput [value]="pendingValue()" [disabled]="true" />
+  </mat-form-field>
+  } }
+</div>

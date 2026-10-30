@@ -4,16 +4,19 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { MatDialog } from '@angular/material/dialog';
 import { fakeAsync, tick } from '@angular/core/testing';
-import { AppModule } from '../../app.module';
-import { PlannedProbandsComponent } from './planned-probands.component';
-import { AuthService } from '../../psa.app.core/providers/auth-service/auth-service';
-import { DataService } from '../../_services/data.service';
-import SpyObj = jasmine.SpyObj;
+import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+
+import { DataService } from '../../_services/data.service';
+import { AppModule } from '../../app.module';
+import { AuthService } from '../../psa.app.core/providers/auth-service/auth-service';
+
+import { PlannedProbandsComponent } from './planned-probands.component';
+
+import SpyObj = jasmine.SpyObj;
 
 describe('PlannedProbandsComponent', () => {
   let fixture: MockedComponentFixture;

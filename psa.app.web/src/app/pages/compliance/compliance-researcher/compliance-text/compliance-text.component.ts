@@ -5,7 +5,6 @@
  */
 
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { GenericFieldDescription } from '../../../../psa.app.core/models/compliance';
 import {
   AbstractControl,
   FormControl,
@@ -13,7 +12,9 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
+
 import { AlertService } from '../../../../_services/alert.service';
+import { GenericFieldDescription } from '../../../../psa.app.core/models/compliance';
 import { ComplianceService } from '../../../../psa.app.core/providers/compliance-service/compliance-service';
 
 @Component({

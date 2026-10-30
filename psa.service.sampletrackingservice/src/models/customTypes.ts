@@ -7,11 +7,13 @@
 /**
  * ISO 8061 Date string
  *
+ * @format date
  * @example "2024-02-06"
  */
 export type IsoDateString = string;
 /**
  * ISO 8061 timestamp string
+ * @format date-time
  * @example "2024-02-06T12:12:12.000Z"
  */
 export type IsoTimestampString = string;

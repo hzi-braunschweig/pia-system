@@ -21,20 +21,22 @@ export interface PendingStudyChange {
   pseudonym_prefix_to: string | null;
   pseudonym_suffix_length_from: number | null;
   pseudonym_suffix_length_to: number | null;
-  has_answers_notify_feature_from: boolean | null;
-  has_answers_notify_feature_to: boolean | null;
-  has_answers_notify_feature_by_mail_from: boolean | null;
-  has_answers_notify_feature_by_mail_to: boolean | null;
-  has_four_eyes_opposition_from: boolean | null;
-  has_four_eyes_opposition_to: boolean | null;
-  has_partial_opposition_from: boolean | null;
-  has_partial_opposition_to: boolean | null;
-  has_total_opposition_from: boolean | null;
-  has_total_opposition_to: boolean | null;
-  has_compliance_opposition_from: boolean | null;
-  has_compliance_opposition_to: boolean | null;
-  has_logging_opt_in_from: boolean | null;
-  has_logging_opt_in_to: boolean | null;
+  has_answers_notify_feature_from: boolean;
+  has_answers_notify_feature_to: boolean;
+  has_answers_notify_feature_by_mail_from: boolean;
+  has_answers_notify_feature_by_mail_to: boolean;
+  has_four_eyes_opposition_from: boolean;
+  has_four_eyes_opposition_to: boolean;
+  has_partial_opposition_from: boolean;
+  has_partial_opposition_to: boolean;
+  has_total_opposition_from: boolean;
+  has_total_opposition_to: boolean;
+  has_compliance_opposition_from: boolean;
+  has_compliance_opposition_to: boolean;
+  has_logging_opt_in_from: boolean;
+  has_logging_opt_in_to: boolean;
+  has_information_portal_enabled_from: boolean;
+  has_information_portal_enabled_to: boolean;
 }
 
 export interface PendingStudyChangeRequest {
@@ -52,6 +54,6 @@ export interface PendingStudyChangeRequest {
   has_partial_opposition_to?: boolean;
   has_total_opposition_to?: boolean;
   has_compliance_opposition_to?: boolean;
-  has_logging_opt_in_from?: boolean;
   has_logging_opt_in_to?: boolean;
+  has_information_portal_enabled_to?: boolean;
 }

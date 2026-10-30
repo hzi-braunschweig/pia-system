@@ -34,6 +34,7 @@ describe('ExecutionTime', () => {
     await sleep(sleepDuration);
 
     // Assert
-    expect(executionTime.toString()).to.match(/^\(took [3-9]\d ms\)$/);
+    // we have observed execution times of 29ms
+    expect(executionTime.toString()).to.match(/^\(took [2-9]\d ms\)$/);
   });
 });

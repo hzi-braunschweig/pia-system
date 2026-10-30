@@ -7,13 +7,12 @@
 import { LaboratoryResultsInteractor } from '../interactors/laboratoryResultsInteractor';
 import { TemplatePipelineService } from '../services/templatePipelineService';
 
-import { Request } from '@hapi/hapi';
-import { AccessToken } from '@pia/lib-service-core';
-import { LabResult } from '../models/LabResult';
-import { handleError } from '../handleError';
-import { LabResultTemplateService } from '../services/labResultTemplateService';
-import { userserviceClient } from '../clients/userserviceClient';
 import { badRequest } from '@hapi/boom';
+import { Request } from '@hapi/hapi';
+import { userserviceClient } from '../clients/userserviceClient';
+import { handleError } from '../handleError';
+import { LabResult } from '../models/LabResult';
+import { LabResultTemplateService } from '../services/labResultTemplateService';
 
 export class LaboratoryResultsHandler {
   public static async getAllResults(
@@ -21,8 +20,8 @@ export class LaboratoryResultsHandler {
     request: Request
   ): Promise<unknown> {
     return LaboratoryResultsInteractor.getAllLaboratoryResults(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string
+      request.auth.credentials,
+      request.params['pseudonym']!
     ).catch(handleError);
   }
 
@@ -30,11 +29,11 @@ export class LaboratoryResultsHandler {
     this: void,
     request: Request
   ): Promise<unknown> {
-    const pseudonym = request.params['pseudonym'] as string;
+    const pseudonym = request.params['pseudonym']!;
     const labResult = await LaboratoryResultsInteractor.getOneLaboratoryResult(
-      request.auth.credentials as AccessToken,
+      request.auth.credentials,
       pseudonym,
-      request.params['resultId'] as string
+      request.params['resultId']!
     ).catch(handleError);
 
     if (request.headers['accept'] === 'text/html') {
@@ -57,8 +56,8 @@ export class LaboratoryResultsHandler {
     request: Request
   ): Promise<unknown> {
     return LaboratoryResultsInteractor.getLaboratoryResultWithSampleID(
-      request.auth.credentials as AccessToken,
-      request.params['sampleId'] as string
+      request.auth.credentials,
+      request.params['sampleId']!
     ).catch(handleError);
   }
 
@@ -67,8 +66,8 @@ export class LaboratoryResultsHandler {
     request: Request
   ): Promise<unknown> {
     return LaboratoryResultsInteractor.createOneLaboratoryResult(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string,
+      request.auth.credentials,
+      request.params['pseudonym']!,
       request.payload as LabResult
     ).catch(handleError);
   }
@@ -78,9 +77,9 @@ export class LaboratoryResultsHandler {
     request: Request
   ): Promise<unknown> {
     return LaboratoryResultsInteractor.updateOneLaboratoryResult(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string,
-      request.params['resultId'] as string,
+      request.auth.credentials,
+      request.params['pseudonym']!,
+      request.params['resultId']!,
       request.payload as LabResult
     ).catch(handleError);
   }

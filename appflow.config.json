@@ -3,7 +3,7 @@
     {
       "appId": "5be00d76",
       "root": "psa.app.mobile",
-      "dependencyInstallCommand": "npm ci"
+      "dependencyInstallCommand": "pnpm --filter app-mobile^... install --frozen-lockfile && pnpm --filter app-mobile^... build && pnpm --filter app-mobile install --frozen-lockfile"
     }
   ]
 }

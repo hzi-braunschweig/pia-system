@@ -45,6 +45,9 @@ read -p "Name used by PIA when sending mails (will be visible to users): " mailS
 read -p "URL of the HTTPS proxy used by PIA to access the internet (used by notificationservice for firebase notifications): " httpsProxyUrl
 read -p "Hour at which QIs are presented and notifications are sent (0-23): " notificationHour
 read -p "Minute at which QIs are presented and notifications are sent (0-59): " notificationMinute
+read -p "Base URL of the trust agency (THS) backend used by the information service (e.g. http://thsmock:8080 for the bundled mock): " thsBaseUrl
+read -p "Bearer token used to authenticate against the trust agency (THS) backend: " thsBearerToken
+read -p "Request timeout (ms) for trust agency (THS) calls (e.g. 5000): " thsTimeoutMs
 
 read -p "Provide file path to a JPEG image to use as a logo (max. 100 KB) (leave empty to skip): " customizeLogoFilePath
 while [[ "$customizeLogoFilePath" != "" && ! -f $customizeLogoFilePath ]]; do
@@ -115,7 +118,10 @@ echo "$KUSTOMIZATION_TEMPLATE" | sed -e "s#{deploymentName}#$deploymentName#g" \
     -e "s#{notificationMinute}#$notificationMinute#g" \
     -e "s#{firebasePrivateKeyBase64}#$(cat tmp_fb_pkey_b64.txt)#g" \
     -e "s#{firebaseProjectId}#$firebaseProjectId#g" \
-    -e "s#{firebaseClientEmail}#$firebaseClientEmail#g" > $FILE_PATH/kustomization.yaml || { echo "Failed to write to $FILE_PATH/kustomization.yaml"; exit 1; }
+    -e "s#{firebaseClientEmail}#$firebaseClientEmail#g" \
+    -e "s#{thsBaseUrl}#$thsBaseUrl#g" \
+    -e "s#{thsBearerToken}#$thsBearerToken#g" \
+    -e "s#{thsTimeoutMs}#$thsTimeoutMs#g" > $FILE_PATH/kustomization.yaml || { echo "Failed to write to $FILE_PATH/kustomization.yaml"; exit 1; }
 
 # Cleanup the temporary private key file
 rm tmp_fb_pkey_b64.txt;

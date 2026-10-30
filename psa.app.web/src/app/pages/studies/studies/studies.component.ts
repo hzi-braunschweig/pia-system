@@ -4,33 +4,35 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ViewChild } from '@angular/core';
+import { FormControl } from '@angular/forms';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatPaginator, MatPaginatorIntl } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
-import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
-import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
-import { AlertService } from '../../../_services/alert.service';
+import { MatTableDataSource } from '@angular/material/table';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Study } from '../../../psa.app.core/models/study';
+
+import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
+
 import { DialogDeleteComponent } from '../../../_helpers/dialog-delete';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import {
-  DialogPopUpComponent,
-  DialogPopUpData,
-} from '../../../_helpers/dialog-pop-up';
 import {
   DeletionType,
   DialogDeletePartnerComponent,
   DialogDeletePartnerData,
   DialogDeletePartnerResult,
 } from '../../../_helpers/dialog-delete-partner';
+import {
+  DialogPopUpComponent,
+  DialogPopUpData,
+} from '../../../_helpers/dialog-pop-up';
 import { MatPaginatorIntlGerman } from '../../../_helpers/mat-paginator-intl';
-import { MatTableDataSource } from '@angular/material/table';
-import { FormControl } from '@angular/forms';
-import { HttpErrorResponse } from '@angular/common/http';
+import { AlertService } from '../../../_services/alert.service';
 import { CurrentUser } from '../../../_services/current-user.service';
-import { StudyChangeService } from '../study-change.service';
+import { Study } from '../../../psa.app.core/models/study';
+import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
 import { createRegistrationUrl } from '../../study/study-registration-link';
+import { StudyChangeService } from '../study-change.service';
 
 interface StudyWithRegistrationUrl extends Study {
   registrationUrl: string;
@@ -144,15 +146,12 @@ export class StudiesComponent implements OnInit {
     );
     if (pendingStudyChangeId) {
       const correspondingStudy = this.dataSource.data.find(
-        (study) =>
-          study.pendingStudyChange &&
-          study.pendingStudyChange.id === pendingStudyChangeId
+        (study) => study.pendingStudyChange?.id === pendingStudyChangeId
       );
 
       if (
-        correspondingStudy?.pendingStudyChange &&
-        correspondingStudy.pendingStudyChange.requested_for ===
-          this.user.username
+        correspondingStudy?.pendingStudyChange?.requested_for ===
+        this.user.username
       ) {
         this.studyChangeService
           .reviewPendingStudyChange(correspondingStudy)

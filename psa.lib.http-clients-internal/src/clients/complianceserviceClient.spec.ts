@@ -4,14 +4,17 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import fetchMocker from 'fetch-mock';
-import { StatusCodes } from 'http-status-codes';
 import chai, { expect } from 'chai';
 import chaiAsPromised from 'chai-as-promised';
+import fetchMocker from 'fetch-mock';
+import { StatusCodes } from 'http-status-codes';
 import { createSandbox } from 'sinon';
 
 import { HttpClient } from '../core/httpClient';
-import { ComplianceserviceClient } from './complianceserviceClient';
+import {
+  ComplianceserviceClient,
+  SystemComplianceType,
+} from './complianceserviceClient';
 
 chai.use(chaiAsPromised);
 
@@ -42,7 +45,7 @@ describe('ComplianceserviceClient', () => {
       fetchMock.get(
         {
           url: 'express:/compliance/:study/agree/:pseudonym',
-          query: { system: 'somestring' },
+          query: { system: SystemComplianceType.LABRESULTS },
         },
         {
           status: StatusCodes.OK,
@@ -53,14 +56,14 @@ describe('ComplianceserviceClient', () => {
       const result = await client.hasAgreedToCompliance(
         pseudonym,
         'Teststudy',
-        'somestring'
+        SystemComplianceType.LABRESULTS
       );
 
       // Assert
       expect(
         fetchMock.called('express:/compliance/:study/agree/:pseudonym', {
           method: 'GET',
-          query: { system: 'somestring' },
+          query: { system: SystemComplianceType.LABRESULTS },
         })
       ).to.be.true;
       expect(result).to.be.true;
@@ -72,7 +75,12 @@ describe('ComplianceserviceClient', () => {
       fetchMock.get(
         {
           url: 'express:/compliance/:study/agree/:pseudonym',
-          query: { 'system[]': ['some', 'string'] },
+          query: {
+            'system[]': [
+              SystemComplianceType.LABRESULTS,
+              SystemComplianceType.SAMPLES,
+            ],
+          },
         },
         {
           status: StatusCodes.OK,
@@ -83,14 +91,19 @@ describe('ComplianceserviceClient', () => {
       const result = await client.hasAgreedToCompliance(
         pseudonym,
         'Teststudy',
-        ['some', 'string']
+        [SystemComplianceType.LABRESULTS, SystemComplianceType.SAMPLES]
       );
 
       // Assert
       expect(
         fetchMock.called('express:/compliance/:study/agree/:pseudonym', {
           method: 'GET',
-          query: { 'system[]': ['some', 'string'] },
+          query: {
+            'system[]': [
+              SystemComplianceType.LABRESULTS,
+              SystemComplianceType.SAMPLES,
+            ],
+          },
         })
       ).to.be.true;
       expect(result).to.be.true;

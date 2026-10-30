@@ -24,7 +24,7 @@ describe('/event-history', () => {
   const sandbox = sinon.createSandbox();
   const server = new EventHistoryServer();
   const clientAuthHeader = AuthTokenMockBuilder.createAuthHeader({
-    roles: [],
+    roles: ['public-api-metadata'],
     username: '',
     studies: ['Study A', 'Study B', 'Study C'],
   });
@@ -189,8 +189,9 @@ describe('/event-history', () => {
           .get('/public/event-history')
           .set(
             AuthTokenMockBuilder.createAuthHeader({
-              username: 'admin',
-              roles: [],
+              // Public API tokens are service accounts, not real users.
+              username: '',
+              roles: ['public-api-metadata'],
               studies: [],
             })
           );
@@ -215,6 +216,53 @@ describe('/event-history', () => {
         .set(clientAuthHeader);
 
       expect(result).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 403 if API client does not have required permission scope', async () => {
+      const headerWithoutScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: [],
+        username: '',
+        studies: ['Study A'],
+      });
+
+      const result = await chai
+        .request(apiAddress)
+        .get('/public/event-history')
+        .set(headerWithoutScope);
+
+      expect(result).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 403 if API client has wrong permission scope', async () => {
+      const headerWithWrongScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: ['public-api-idat'],
+        username: '',
+        studies: ['Study A'],
+      });
+
+      const result = await chai
+        .request(apiAddress)
+        .get('/public/event-history')
+        .set(headerWithWrongScope);
+
+      expect(result).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 200 if API client has correct permission scope', async () => {
+      await setupEventsForStudies();
+
+      const headerWithCorrectScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: ['public-api-metadata'],
+        username: '',
+        studies: ['Study A'],
+      });
+
+      const result = await chai
+        .request(apiAddress)
+        .get('/public/event-history')
+        .set(headerWithCorrectScope);
+
+      expect(result).to.have.status(StatusCodes.OK);
     });
 
     it('should return HTTP 404 when event history is disabled', async () => {

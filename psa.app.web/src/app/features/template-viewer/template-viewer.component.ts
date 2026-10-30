@@ -5,8 +5,10 @@
  */
 
 import { Component, Input } from '@angular/core';
-import { TemplateSegment } from '../../psa.app.core/models/Segments';
 import { FormGroup } from '@angular/forms';
+
+import { TemplateSegment } from '../../psa.app.core/models/Segments';
+
 import { ContainerForFormControlUsageComponent } from './container-for-form-control-usage.component';
 
 @Component({

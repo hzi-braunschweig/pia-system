@@ -4,16 +4,19 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { AppModule } from '../../app.module';
 import { fakeAsync, tick } from '@angular/core/testing';
-import { DialogNotificationComponent } from './dialog-notification.component';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+
+import { AppModule } from '../../app.module';
 import {
   NotificationDto,
   SampleNotificationDto,
 } from '../../psa.app.core/models/notification';
+
+import { DialogNotificationComponent } from './dialog-notification.component';
+
 import createSpyObj = jasmine.createSpyObj;
 import SpyObj = jasmine.SpyObj;
 

@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, Inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import {
   AbstractControl,
   FormControl,
@@ -13,16 +13,18 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { endOfDay, startOfDay } from 'date-fns';
+
 import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
-import { AlertService } from '../../../_services/alert.service';
 import { SampleTrackingService } from 'src/app/psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+
+import { AlertService } from '../../../_services/alert.service';
+import { LabResult } from '../../../psa.app.core/models/labresult';
 import {
   Questionnaire,
   QuestionnaireListResponse,
 } from '../../../psa.app.core/models/questionnaire';
-import { LabResult } from '../../../psa.app.core/models/labresult';
-import { HttpErrorResponse } from '@angular/common/http';
-import { endOfDay, startOfDay } from 'date-fns';
 import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
 
 export interface DialogSelectForPartialDeletionData {

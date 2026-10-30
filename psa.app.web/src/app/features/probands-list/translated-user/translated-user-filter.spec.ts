@@ -4,9 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { createProband } from '../../../psa.app.core/models/instance.helper.spec';
+
 import { TranslatedUserFilter } from './translated-user-filter';
 import { TranslatedUser } from './translated-user.model';
-import { createProband } from '../../../psa.app.core/models/instance.helper.spec';
 
 describe('TranslatedUserFilter', () => {
   let filter: TranslatedUserFilter;

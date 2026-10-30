@@ -31,14 +31,14 @@ const PIA_IMAGES: string[] = [
   'psa.service.loggingservice',
   'psa.service.personaldataservice',
   'psa.service.complianceservice',
+  'psa.service.informationservice',
+  'psa.service.thsmock',
   'psa.service.sampletrackingservice',
   'psa.server.publicapi',
   'psa.server.eventhistory',
   'psa.service.questionnaireservice',
   'psa.service.analyzerservice',
   'psa.service.notificationservice',
-  'psa.service.feedbackstatisticservice',
-  'psa.service.sormasservice',
   'psa.server.apigateway',
   'psa.server.autheventproxy',
   'psa.server.mailserver',
@@ -95,18 +95,6 @@ export class Configuration extends Chart {
     logPassword: InternalSecrets.getPassword(
       this.internalSecret,
       'loggingservice_db'
-    ),
-
-    sormasUser: 'sormasservice',
-    sormasPassword: InternalSecrets.getPassword(
-      this.internalSecret,
-      'sormasservice_db'
-    ),
-
-    feedbackStatisticUser: 'feedbackstatisticservice',
-    feedbackStatisticPassword: InternalSecrets.getPassword(
-      this.internalSecret,
-      'feedbackstatisticservice_db'
     ),
 
     eventHistoryUser: 'eventhistoryserver',
@@ -193,8 +181,6 @@ export class Configuration extends Chart {
     externalPort: PiaConfig.getConfig(this.configSecret, 'externalPort'),
     externalHost: PiaConfig.getConfig(this.configSecret, 'externalHost'),
 
-    isSormasEnabled: PiaConfig.getConfig(this.configSecret, 'isSormasEnabled'),
-
     // NEVER SET THIS ON ANY SYSTEM THAT COULD CONTAIN SENSITIVE DATA!
     isDevelopmentSystem: false,
 
@@ -254,6 +240,19 @@ export class Configuration extends Chart {
     contentSecurityPolicy: '',
 
     defaultLanguage: PiaConfig.getConfig(this.configSecret, 'defaultLanguage'),
+
+    /**
+     * Configuration for the information portal adapter (story #126):
+     * `thsBaseUrl` points the {@link InformationService} at either the
+     * production trust agency backend or the bundled {@link ThsMock} for
+     * pre-go-live deployments. The bearer token is opaque to PIA and is
+     * managed by the trust agency operator.
+     */
+    informationPortal: {
+      thsBaseUrl: PiaConfig.getConfig(this.configSecret, 'thsBaseUrl'),
+      thsBearerToken: PiaConfig.getConfig(this.configSecret, 'thsBearerToken'),
+      thsTimeoutMs: PiaConfig.getConfig(this.configSecret, 'thsTimeoutMs'),
+    },
   };
 
   public constructor(scope: Construct, id: string) {

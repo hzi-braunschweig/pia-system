@@ -4,13 +4,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Injectable } from '@angular/core';
-import { BloodSample, LabResult } from '../../models/labresult';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Questionnaire } from '../../models/questionnaire';
-import { LabResultTemplate } from '../../models/labresultTemplate';
+import { Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+
 import { LabObservationName } from '../../models/labObservationName';
+import { BloodSample, LabResult } from '../../models/labresult';
+import { LabResultTemplate } from '../../models/labresultTemplate';
+import { Questionnaire } from '../../models/questionnaire';
 
 @Injectable()
 export class SampleTrackingService {

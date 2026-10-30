@@ -4,41 +4,47 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { RouterModule, Routes, mapToCanActivate } from '@angular/router';
-import { HomeComponent } from './pages/home/home.component';
-import { QuestionnairesResearcherComponent } from './pages/questionnaires/questionnaires-researcher/questionnaires-researcher.component';
-import { QuestionnaireResearcherComponent } from './pages/questionnaires/questionnaire-researcher/questionnaire-researcher.component';
-import { QuestionProbandComponent } from './pages/questionnaires/question-proband/question-proband.component';
-import { ProbandsComponent } from './pages/probands/probands/probands.component';
-import { CollectiveSampleLettersComponent } from './features/collective-sample-letters/collective-sample-letters.component';
-import { CollectiveLoginLettersComponent } from './features/collective-login-letters/collective-login-letters.component';
-import { ProbandComponent } from './pages/probands/proband/proband.component';
-import { QuestionnaireInstancesComponent } from './pages/questionnaires/questionnaire-instances/questionnaire-instances.component';
-import { StudiesComponent } from './pages/studies/studies/studies.component';
-import { StudyAccessesComponent } from './pages/studies/study-accesses/study-accesses.component';
-import { InternalUsersComponent } from './pages/internal-users/internal-users.component';
-import { SampleManagementComponent } from './pages/samples/sample-management/sample-management.component';
-import { PlannedProbandsComponent } from './pages/planned-probands/planned-probands.component';
-import { SamplesComponent } from './pages/samples/samples/samples.component';
-import { LaboratoryResultsComponent } from './pages/laboratories/laboratory-results/laboratory-results.component';
-import { LaboratoryResultDetailsComponent } from './pages/laboratories/laboratory-result-details/laboratory-result-details.component';
-import { ProbandsPersonalInfoComponent } from './pages/probands/probands-personal-info/probands-personal-info.component';
-import { ProbandPersonalInfoComponent } from './pages/probands/proband-personal-info/proband-personal-info.component';
-import { ContactProbandComponent } from './pages/probands/contact-proband/contact-proband.component';
-import { LogsDeleteSysAdminComponent } from './pages/logsDelete-sysAdmin/logsDelete-sysAdmin.component';
-import { ComplianceResearcherComponent } from './pages/compliance/compliance-researcher/compliance-researcher.component';
 import { NgModule } from '@angular/core';
+import {
+  RouterModule,
+  Routes,
+  mapToCanActivate,
+  provideRouter,
+} from '@angular/router';
+
+import { canActivateAuthRole } from './_guards/auth.guard';
 import { ComplianceGuard } from './_guards/compliance.guard';
 import { PendingChangesGuard } from './_guards/pending-changes.guard';
-import { ComplianceType } from './psa.app.core/models/compliance';
-import { ProbandsToContactComponent } from './pages/probands-to-contact/probands-to-contact.component';
-import { ComplianceManagerComponent } from './pages/compliance/compliance-manager/compliance-manager.component';
+import { CollectiveLoginLettersComponent } from './features/collective-login-letters/collective-login-letters.component';
+import { CollectiveSampleLettersComponent } from './features/collective-sample-letters/collective-sample-letters.component';
 import { ComplianceExaminerComponent } from './pages/compliance/compliance-examiner/compliance-examiner.component';
-import { QuestionnaireInstancesListForInvestigatorComponent } from './pages/questionnaire-instances/questionnaire-instances-list-for-investigator/questionnaire-instances-list-for-investigator.component';
+import { ComplianceManagerComponent } from './pages/compliance/compliance-manager/compliance-manager.component';
+import { ComplianceResearcherComponent } from './pages/compliance/compliance-researcher/compliance-researcher.component';
+import { HomeComponent } from './pages/home/home.component';
+import { InternalUsersComponent } from './pages/internal-users/internal-users.component';
+import { LaboratoryResultDetailsComponent } from './pages/laboratories/laboratory-result-details/laboratory-result-details.component';
+import { LaboratoryResultsComponent } from './pages/laboratories/laboratory-results/laboratory-results.component';
 import { LicenseListComponent } from './pages/license-list/license-list.component';
+import { LogsDeleteSysAdminComponent } from './pages/logsDelete-sysAdmin/logsDelete-sysAdmin.component';
+import { PlannedProbandsComponent } from './pages/planned-probands/planned-probands.component';
+import { ContactProbandComponent } from './pages/probands/contact-proband/contact-proband.component';
+import { ProbandComponent } from './pages/probands/proband/proband.component';
+import { ProbandPersonalInfoComponent } from './pages/probands/proband-personal-info/proband-personal-info.component';
+import { ProbandsComponent } from './pages/probands/probands/probands.component';
+import { ProbandsPersonalInfoComponent } from './pages/probands/probands-personal-info/probands-personal-info.component';
+import { ProbandsToContactComponent } from './pages/probands-to-contact/probands-to-contact.component';
+import { QuestionnaireInstancesListForInvestigatorComponent } from './pages/questionnaire-instances/questionnaire-instances-list-for-investigator/questionnaire-instances-list-for-investigator.component';
+import { QuestionProbandComponent } from './pages/questionnaires/question-proband/question-proband.component';
+import { QuestionnaireInstancesComponent } from './pages/questionnaires/questionnaire-instances/questionnaire-instances.component';
+import { QuestionnaireResearcherComponent } from './pages/questionnaires/questionnaire-researcher/questionnaire-researcher.component';
+import { QuestionnairesResearcherComponent } from './pages/questionnaires/questionnaires-researcher/questionnaires-researcher.component';
 import { RegistrationComponent } from './pages/registration/registration/registration.component';
+import { SampleManagementComponent } from './pages/samples/sample-management/sample-management.component';
+import { SamplesComponent } from './pages/samples/samples/samples.component';
+import { StudiesComponent } from './pages/studies/studies/studies.component';
+import { StudyAccessesComponent } from './pages/studies/study-accesses/study-accesses.component';
 import { StudyComponent } from './pages/study/study.component';
-import { canActivateAuthRole } from './_guards/auth.guard';
+import { ComplianceType } from './psa.app.core/models/compliance';
 
 const routes: Routes = [
   {
@@ -309,14 +315,6 @@ const routes: Routes = [
     pathMatch: 'full',
   },
   {
-    path: 'feedback-statistics',
-    canActivate: [canActivateAuthRole],
-    data: { authorizedRoles: ['Forscher'] },
-    loadChildren: async () =>
-      (await import('./pages/feedback-statistics/feedback-statistics.module'))
-        .FeedbackStatisticsModule,
-  },
-  {
     path: 'public-api',
     canActivate: [canActivateAuthRole],
     data: { authorizedRoles: ['SysAdmin'] },
@@ -328,7 +326,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, {})],
+  providers: [provideRouter(routes)],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

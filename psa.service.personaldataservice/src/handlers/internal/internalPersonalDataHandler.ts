@@ -19,9 +19,9 @@ export class InternalPersonalDataHandler {
     request: Request
   ): Promise<PersonalDataDb> => {
     return InternalPersonalDataInteractor.createOrUpdate(
-      request.params['pseudonym'] as string,
+      request.params['pseudonym']!,
       request.payload as PersonalDataReq,
-      request.query['skipUpdateAccount'] as boolean
+      request.query['skipUpdateAccount'] as unknown as boolean
     ).catch((err: Error) =>
       handleError(request, 'Could not update user values in DB:', err)
     );
@@ -34,7 +34,7 @@ export class InternalPersonalDataHandler {
     request: Request
   ): Promise<null> => {
     return InternalPersonalDataInteractor.deletePersonalData(
-      request.params['username'] as string
+      request.params['username']!
     )
       .then(() => null)
       .catch((err: Error) =>
@@ -49,7 +49,7 @@ export class InternalPersonalDataHandler {
     request: Request
   ): Promise<string> => {
     return InternalPersonalDataInteractor.getPersonalDataEmail(
-      request.params['username'] as string
+      request.params['username']!
     ).catch((err: Error) => handleError(request, 'Could get email:', err));
   };
 
@@ -58,7 +58,7 @@ export class InternalPersonalDataHandler {
    */
   public static readonly getAllOfStudy: Lifecycle.Method = async (request) => {
     return PersonalDataInteractor.getPersonalDataOfAllProbands([
-      request.params['studyName'] as string,
+      request.params['studyName']!,
     ]).catch((err: Error) =>
       handleError(request, 'Could not get personal data from DB:', err)
     );

@@ -8,9 +8,6 @@ export enum MessageQueueTopic {
   // Events
   COMPLIANCE_CREATED = 'compliance.created', //	compliance was filled out by proband
 
-  FEEDBACKSTATISTIC_CONFIGURATION_UPDATED = 'feedbackstatistic_configuration.updated', // feedback statistic configuration got created or updated
-  FEEDBACKSTATISTIC_OUTDATED = 'feedbackstatistic.outdated', // feedback statistic is outdated and needs to be recalculated
-
   PROBAND_CREATED = 'proband.created', //	proband was created
   PROBAND_DELETED = 'proband.deleted', //	proband's data was deleted
   PROBAND_DEACTIVATED = 'proband.deactivated', //	proband was deactivated and should not receive any new questionnaires

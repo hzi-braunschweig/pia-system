@@ -33,6 +33,10 @@ export type ProbandStatus = 'active' | 'deactivated' | 'deleted';
 export enum ProbandOrigin {
   SELF = 'self',
   INVESTIGATOR = 'investigator',
+  /**
+   * @deprecated
+   * sormas is not supported anymore
+   */
   SORMAS = 'sormas',
 }
 

@@ -3,7 +3,7 @@
   "include": ["src"],
   "exclude": ["node_modules", "tests", "dist", "**/*.spec.*", "**/*.spec.*"],
   "compilerOptions": {
-    "rootDir": "./",
+    "rootDir": "./src",
     "outDir": "./dist"
   }
 }

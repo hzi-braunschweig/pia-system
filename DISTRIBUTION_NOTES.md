@@ -2,9 +2,42 @@
 
 This file contains notes about changes that operation teams need to be aware of when updating PIA.
 
-## 1.43.2
+## 1.44
 
-- Nginx Security update
+- Because of a Keycloak update, the existing PIA Public API clients/token **must be replaced by the operator**.
+- FeedbackStatisticService was removed
+- New service `psa.service.informationservice` is shipped as the PIA-side adapter for the NAKO trust agency (THS) backend. It exposes `/api/v1/informationportal/visibility` and `/api/v1/informationportal/consents` to the proband mobile app.
+- New service `psa.service.thsmock` is bundled for pre-go-live deployments. It serves the documented THS example payload via nginx so the information service can be exercised end-to-end without depending on the real trust agency.
+- Three new configuration values must be provided in `pia-config` (see [docs/configuration.md](docs/configuration.md) for `thsBaseUrl`, `thsBearerToken` and `thsTimeoutMs`).
+- The interactive overlay generator (`k8s/utils/create-overlay.sh`) prompts for these values; existing overlays must be extended manually.
+- The information portal can be disabled per instance via two new Kustomize components:
+  - `no-information-portal` — removes all `informationservice` manifests from the resulting deployment.
+  - `no-ths-mock` — removes all `thsmock` manifests; **required for productive overlays** that point `THS_BASE_URL` at a real Trust-Agency backend.
+    Both components live in `k8s/deployment/components/`. The base deployment ships with both services enabled by default.
+- A database migration changes the `studies` table:
+
+  - All boolean configuration columns (`status`, `has_rna_samples`, `has_answers_notify_feature`, `has_answers_notify_feature_by_mail`, `has_four_eyes_opposition`, `has_partial_opposition`, `has_total_opposition`, `has_compliance_opposition`, `has_logging_opt_in`) are set to `NOT NULL`. Existing `NULL` values are backfilled with their previous defaults before the constraint is applied.
+  - The column defaults of `sample_prefix`, `sample_suffix_length`, `pseudonym_prefix` and `pseudonym_suffix_length` are **dropped**. Newly created studies no longer receive the implicit values `ZIFCO` / `10` / `PIA` / `8`; these identifiers must now be set explicitly when a study is created or changed. Existing studies are not modified by this change.
+  - Before updating, check on every instance whether any of the boolean columns contain `NULL` (the migration handles this, but verifying ahead of time avoids surprises):
+
+    ```sql
+    SELECT name FROM studies
+    WHERE status IS NULL
+       OR has_rna_samples IS NULL
+       OR has_answers_notify_feature IS NULL
+       OR has_answers_notify_feature_by_mail IS NULL
+       OR has_four_eyes_opposition IS NULL
+       OR has_partial_opposition IS NULL
+       OR has_total_opposition IS NULL
+       OR has_compliance_opposition IS NULL
+       OR has_logging_opt_in IS NULL;
+    ```
+
+- Postgres Database is upgraded
+  - New persistent volumes (qpiaservice-migration, qpiaservice-v18, ipiaservice-migration, ipiaservice-v18, ewpiaservice-migration, ewpiaservice-v18) will be used: make sure that they are adjusted to an appropriate size (original volume size +1Gi at least) using kustomize.
+  - The migration will take some time
+  - While the migration is running, PIA is not operational
+- Postgres Vacuum is now triggered by K8S CronJobs every friday 20:00 instead of an internal component
 
 ## 1.43.1
 
@@ -14,6 +47,21 @@ This file contains notes about changes that operation teams need to be aware of 
 
 - The ionic app is now also served for participants using the web
 - Keycloak now refuses to start when configuration import failes
+- There are scenarios where the Keycloak is dropped, therefore it is recommend to run the following command to recreate the admin before upgrading:
+
+```bash
+kc.sh \
+    -Djava.security.egd=file:/dev/urandom \
+    bootstrap-admin user \
+    --db=postgres \
+    --db-username=${DB_AUTHSERVER_USER} \
+    --db-password=${DB_AUTHSERVER_PASSWORD} \
+    --db-url-port=${DB_AUTHSERVER_PORT} \
+    --db-url-host=${DB_AUTHSERVER_HOST} \
+    --db-url-database=${DB_AUTHSERVER_DB} \
+    --username:env KEYCLOAK_ADMIN \
+    --password:env KEYCLOAK_ADMIN_PASSWORD
+```
 
 ## 1.42
 

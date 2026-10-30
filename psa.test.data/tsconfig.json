@@ -3,6 +3,7 @@
     "target": "es2019",
     "module": "CommonJS",
     "esModuleInterop": true,
-    "strictNullChecks": true
+    "strictNullChecks": true,
+    "skipLibCheck": true
   }
 }

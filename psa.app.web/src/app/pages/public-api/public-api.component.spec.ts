@@ -4,26 +4,29 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { PublicApiComponent } from './public-api.component';
-import { MockBuilder, MockProvider, MockRender, ngMocks } from 'ng-mocks';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { delay, EMPTY, of, Subject, throwError } from 'rxjs';
-import { PublicApiService } from './public-api.service';
-import { PublicApiModule } from './public-api.module';
+import { HttpErrorResponse } from '@angular/common/http';
 import { fakeAsync, tick } from '@angular/core/testing';
-import { LoadingSpinnerComponent } from '../../features/loading-spinner/loading-spinner.component';
-import { ApiClientDto } from './api-client.model';
-import { TranslatePipe } from '@ngx-translate/core';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { TranslatePipe } from '@ngx-translate/core';
+import { MockBuilder, MockProvider, MockRender, ngMocks } from 'ng-mocks';
+import { delay, EMPTY, of, Subject, throwError } from 'rxjs';
+
+import { AlertService } from '../../_services/alert.service';
 import { DialogAddApiClientComponent } from '../../dialogs/dialog-add-api-client/dialog-add-api-client.component';
 import { DialogYesNoComponent } from '../../dialogs/dialog-yes-no/dialog-yes-no';
+import { LoadingSpinnerComponent } from '../../features/loading-spinner/loading-spinner.component';
+
+import { ApiClientDto } from './api-client.model';
+import { PublicApiComponent } from './public-api.component';
+import { PublicApiModule } from './public-api.module';
+import { PublicApiService } from './public-api.service';
+
 import createSpyObj = jasmine.createSpyObj;
 import SpyObj = jasmine.SpyObj;
-import { AlertService } from '../../_services/alert.service';
-import { HttpErrorResponse } from '@angular/common/http';
 
 describe('PublicApiComponent', () => {
   let afterClosedSubject;
@@ -143,12 +146,14 @@ describe('PublicApiComponent', () => {
     afterClosedSubject.next({
       name: 'test-name',
       studies: ['study-1', 'study-2'],
+      permissions: [],
     });
     tick();
 
     expect(publicApiService.createApiClient).toHaveBeenCalledOnceWith({
       name: 'test-name',
       studies: ['study-1', 'study-2'],
+      permissions: [],
     });
   }));
 
@@ -174,12 +179,14 @@ describe('PublicApiComponent', () => {
     afterClosedSubject.next({
       name: 'test-name',
       studies: ['study-1', 'study-2'],
+      permissions: [],
     });
     tick();
 
     expect(publicApiService.createApiClient).toHaveBeenCalledOnceWith({
       name: 'test-name',
       studies: ['study-1', 'study-2'],
+      permissions: [],
     });
     expect(alertService.errorObject).toHaveBeenCalledWith(
       error,
@@ -207,11 +214,63 @@ describe('PublicApiComponent', () => {
     );
   }));
 
+  it('should include permissions when creating a new client', fakeAsync(() => {
+    const component = MockRender(PublicApiComponent);
+    tick(100);
+    component.detectChanges();
+
+    ngMocks.click('[data-unit="add-client-button"]');
+
+    expect(dialog.open).toHaveBeenCalledOnceWith(DialogAddApiClientComponent, {
+      width: '500px',
+    });
+    afterClosedSubject.next({
+      name: 'test-name',
+      studies: ['study-1', 'study-2'],
+      permissions: ['IDAT', 'METADATA'],
+    });
+    tick();
+
+    expect(publicApiService.createApiClient).toHaveBeenCalledOnceWith({
+      name: 'test-name',
+      studies: ['study-1', 'study-2'],
+      permissions: ['IDAT', 'METADATA'],
+    });
+  }));
+
+  it('should display permissions for each client', fakeAsync(() => {
+    publicApiService.getApiClients.and.returnValue(
+      of([
+        createApiClient({
+          clientId: 'test-client-1',
+          permissions: ['IDAT', 'METADATA'],
+        }),
+      ]).pipe(delay(100))
+    );
+    const component = MockRender(PublicApiComponent);
+    tick(100);
+    component.detectChanges();
+
+    const permissionChips = ngMocks.findAll('mat-chip-option');
+    const chipTexts = permissionChips.map((chip) =>
+      chip.nativeElement.textContent.trim()
+    );
+
+    expect(permissionChips.length).toBeGreaterThan(0);
+    expect(
+      chipTexts.some((text) => text.includes('PUBLIC_API.PERMISSION_IDAT'))
+    ).toBeTrue();
+    expect(
+      chipTexts.some((text) => text.includes('PUBLIC_API.PERMISSION_METADATA'))
+    ).toBeTrue();
+  }));
+
   function createApiClient(overwrite: Partial<ApiClientDto>): ApiClientDto {
     return {
       clientId: 'client-id',
       name: 'client-name',
       studies: ['study-1', 'study-2'],
+      permissions: [],
       secret: 'client-secret',
       createdAt: new Date().toISOString(),
       ...overwrite,

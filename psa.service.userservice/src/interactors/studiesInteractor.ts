@@ -4,20 +4,22 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import * as pgHelper from '../services/postgresqlHelper';
 import Boom from '@hapi/boom';
+import { hasRealmRole, RequestAuthCredentials } from '@pia/lib-service-core';
+import { assertValidPseudonymPrefix } from '../helpers/studyHelper';
 import { DbStudy, Study } from '../models/study';
-import { AccessToken, asyncMap, hasRealmRole } from '@pia/lib-service-core';
-import { StudyWelcomeText } from '../models/studyWelcomeText';
-import { ProbandAccountService } from '../services/probandAccountService';
-import { ProfessionalAccountService } from '../services/professionalAccountService';
-import { StudyService } from '../services/studyService';
 import {
   StudyWelcomeMailTemplateRequestDto,
   StudyWelcomeMailTemplateResponseDto,
 } from '../models/studyWelcomeEmail';
-import { StudyWelcomeMailService } from '../services/studyWelcomeMailService';
+import { StudyWelcomeText } from '../models/studyWelcomeText';
 import { StudyRepository } from '../repositories/studyRepository';
+import { StudyRequestPayload } from '../routes/studyRequestValidators';
+import * as pgHelper from '../services/postgresqlHelper';
+import { ProbandAccountService } from '../services/probandAccountService';
+import { ProfessionalAccountService } from '../services/professionalAccountService';
+import { StudyService } from '../services/studyService';
+import { StudyWelcomeMailService } from '../services/studyWelcomeMailService';
 
 /**
  * @description interactor that handles study requests based on users permissions
@@ -30,8 +32,12 @@ export class StudiesInteractor {
    */
   public static async getStudy(studyName: string): Promise<Study> {
     try {
-      const study = await StudyRepository.getStudy(studyName);
-      return StudyService.mapDbStudyToStudy(study);
+      const study = await StudyRepository.getStudy(studyName, {
+        includePendingStudyChange: true,
+      });
+      return StudyService.mapDbStudyToStudy(
+        StudyRepository.toLegacyModel(study)
+      );
     } catch (err) {
       console.error(err);
       throw Boom.notFound('Could not get the study');
@@ -43,7 +49,9 @@ export class StudiesInteractor {
    * @param decodedToken the jwt of the request
    * @returns promise a promise that will be resolved in case of success or rejected otherwise
    */
-  public static async getStudies(decodedToken: AccessToken): Promise<Study[]> {
+  public static async getStudies(
+    decodedToken: RequestAuthCredentials
+  ): Promise<Study[]> {
     try {
       let studies;
       if (hasRealmRole('SysAdmin', decodedToken)) {
@@ -53,10 +61,7 @@ export class StudiesInteractor {
           decodedToken.studies
         )) as DbStudy[];
       }
-      return await asyncMap(
-        studies,
-        async (study) => await StudyService.mapDbStudyToStudy(study)
-      );
+      return await StudyService.mapDbStudiesToStudies(studies);
     } catch (err) {
       throw Boom.badImplementation('Could not get studies', err);
     }
@@ -67,9 +72,10 @@ export class StudiesInteractor {
    * @param study the study to create
    * @returns promise a promise that will be resolved in case of success or rejected otherwise
    */
-  public static async createStudy(study: Study): Promise<Study> {
+  public static async createStudy(study: StudyRequestPayload): Promise<Study> {
+    assertValidPseudonymPrefix(study.pseudonym_prefix);
     try {
-      const result = (await pgHelper.createStudy(study)) as DbStudy;
+      const result = await StudyRepository.createStudy(study);
       await ProbandAccountService.createStudy(study.name);
       await ProfessionalAccountService.createStudy(study.name);
       await StudyService.setTotpRequiredForStudy(
@@ -77,7 +83,9 @@ export class StudiesInteractor {
         study.name
       );
       await StudyService.updateMaxAllowedAccountsCountOfStudy(study);
-      return StudyService.mapDbStudyToStudy(result);
+      return StudyService.mapDbStudyToStudy(
+        StudyRepository.toLegacyModel(result)
+      );
     } catch (err) {
       console.log('Could not create study:', err);
       throw Boom.notFound(String(err));
@@ -90,15 +98,21 @@ export class StudiesInteractor {
    * @param study the updates study
    * @returns promise a promise that will be resolved in case of success or rejected otherwise
    */
-  public static async updateStudy(id: string, study: Study): Promise<Study> {
+  public static async updateStudy(
+    id: string,
+    study: StudyRequestPayload
+  ): Promise<Study> {
+    assertValidPseudonymPrefix(study.pseudonym_prefix);
     try {
       await StudyService.setTotpRequiredForStudy(
         study.has_required_totp,
         study.name
       );
       await StudyService.updateMaxAllowedAccountsCountOfStudy(study);
-      const result = (await pgHelper.updateStudyAsAdmin(id, study)) as DbStudy;
-      return StudyService.mapDbStudyToStudy(result);
+      const result = await StudyRepository.updateStudyAsAdmin(id, study);
+      return StudyService.mapDbStudyToStudy(
+        StudyRepository.toLegacyModel(result)
+      );
     } catch (err) {
       console.log('Could not update study:', err);
       throw Boom.notFound(String(err));

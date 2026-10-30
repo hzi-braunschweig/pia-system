@@ -2,7 +2,7 @@
 
 group "default" {
   targets = [ 
-"k8s", "psa_app_mobile", "psa_app_web", "psa_lib_auth-server-client", "psa_lib_charts", "psa_lib_hapi-i18n-plugin", "psa_lib_http-clients-internal", "psa_lib_licensecollector", "psa_lib_messagequeue", "psa_lib_publicapi", "psa_lib_service-core", "psa_lib_templatepipeline", "psa_server_apigateway", "psa_server_autheventproxy", "psa_server_eventhistory", "psa_server_jobscheduler", "psa_server_publicapi", "psa_service_analyzerservice", "psa_service_complianceservice", "psa_service_feedbackstatisticservice", "psa_service_loggingservice", "psa_service_notificationservice", "psa_service_personaldataservice", "psa_service_questionnaireservice", "psa_service_sampletrackingservice", "psa_service_sormasservice", "psa_service_userservice", "psa_test_data", "psa_utils_repo-tool"
+"k8s", "psa_app_mobile", "psa_app_web", "psa_lib_auth-server-client", "psa_lib_hapi-i18n-plugin", "psa_lib_http-clients-internal", "psa_lib_licensecollector", "psa_lib_messagequeue", "psa_lib_publicapi", "psa_lib_service-core", "psa_lib_templatepipeline", "psa_server_apigateway", "psa_server_autheventproxy", "psa_server_eventhistory", "psa_server_jobscheduler", "psa_server_publicapi", "psa_service_analyzerservice", "psa_service_complianceservice", "psa_service_informationservice", "psa_service_loggingservice", "psa_service_notificationservice", "psa_service_personaldataservice", "psa_service_questionnaireservice", "psa_service_sampletrackingservice", "psa_service_userservice", "psa_test_data", "psa_utils_repo-tool"
   ]
 }
 
@@ -16,7 +16,7 @@ variable "IMAGE_REGISTRY" {
 
 target "k8s" {
   context = "."
-  dockerfile = "k8s/Dockerfile"
+  dockerfile = "docker-templates/nodejs/Dockerfile"
   target = "npm-install"
   tags = [ "${IMAGE_REGISTRY}/k8s-npm-install:${TAG}" ]
   args = {
@@ -43,25 +43,16 @@ target "psa_app_web" {
 }
 target "psa_lib_auth-server-client" {
   context = "."
-  dockerfile = "psa.lib.auth-server-client/Dockerfile"
+  dockerfile = "docker-templates/nodejs-libs/Dockerfile"
   target = "npm-install"
   tags = [ "${IMAGE_REGISTRY}/psa.lib.auth-server-client-npm-install:${TAG}" ]
   args = {
     DIR = "psa.lib.auth-server-client"
   }
 }
-target "psa_lib_charts" {
-  context = "."
-  dockerfile = "psa.lib.charts/Dockerfile"
-  target = "npm-install"
-  tags = [ "${IMAGE_REGISTRY}/psa.lib.charts-npm-install:${TAG}" ]
-  args = {
-    DIR = "psa.lib.charts"
-  }
-}
 target "psa_lib_hapi-i18n-plugin" {
   context = "."
-  dockerfile = "psa.lib.hapi-i18n-plugin/Dockerfile"
+  dockerfile = "docker-templates/nodejs-libs/Dockerfile"
   target = "npm-install"
   tags = [ "${IMAGE_REGISTRY}/psa.lib.hapi-i18n-plugin-npm-install:${TAG}" ]
   args = {
@@ -70,7 +61,7 @@ target "psa_lib_hapi-i18n-plugin" {
 }
 target "psa_lib_http-clients-internal" {
   context = "."
-  dockerfile = "psa.lib.http-clients-internal/Dockerfile"
+  dockerfile = "docker-templates/nodejs-libs/Dockerfile"
   target = "npm-install"
   tags = [ "${IMAGE_REGISTRY}/psa.lib.http-clients-internal-npm-install:${TAG}" ]
   args = {
@@ -79,7 +70,7 @@ target "psa_lib_http-clients-internal" {
 }
 target "psa_lib_licensecollector" {
   context = "."
-  dockerfile = "psa.lib.licensecollector/Dockerfile"
+  dockerfile = "docker-templates/nodejs-libs/Dockerfile"
   target = "npm-install"
   tags = [ "${IMAGE_REGISTRY}/psa.lib.licensecollector-npm-install:${TAG}" ]
   args = {
@@ -88,7 +79,7 @@ target "psa_lib_licensecollector" {
 }
 target "psa_lib_messagequeue" {
   context = "."
-  dockerfile = "psa.lib.messagequeue/Dockerfile"
+  dockerfile = "docker-templates/nodejs-libs/Dockerfile"
   target = "npm-install"
   tags = [ "${IMAGE_REGISTRY}/psa.lib.messagequeue-npm-install:${TAG}" ]
   args = {
@@ -97,7 +88,7 @@ target "psa_lib_messagequeue" {
 }
 target "psa_lib_publicapi" {
   context = "."
-  dockerfile = "psa.lib.publicapi/Dockerfile"
+  dockerfile = "docker-templates/nodejs-libs/Dockerfile"
   target = "npm-install"
   tags = [ "${IMAGE_REGISTRY}/psa.lib.publicapi-npm-install:${TAG}" ]
   args = {
@@ -106,7 +97,7 @@ target "psa_lib_publicapi" {
 }
 target "psa_lib_service-core" {
   context = "."
-  dockerfile = "psa.lib.service-core/Dockerfile"
+  dockerfile = "docker-templates/nodejs-libs/Dockerfile"
   target = "npm-install"
   tags = [ "${IMAGE_REGISTRY}/psa.lib.service-core-npm-install:${TAG}" ]
   args = {
@@ -115,7 +106,7 @@ target "psa_lib_service-core" {
 }
 target "psa_lib_templatepipeline" {
   context = "."
-  dockerfile = "psa.lib.templatepipeline/Dockerfile"
+  dockerfile = "docker-templates/nodejs-libs/Dockerfile"
   target = "npm-install"
   tags = [ "${IMAGE_REGISTRY}/psa.lib.templatepipeline-npm-install:${TAG}" ]
   args = {
@@ -185,13 +176,13 @@ target "psa_service_complianceservice" {
     DIR = "psa.service.complianceservice"
   }
 }
-target "psa_service_feedbackstatisticservice" {
+target "psa_service_informationservice" {
   context = "."
   dockerfile = "docker-templates/nodejs/Dockerfile"
   target = "npm-install"
-  tags = [ "${IMAGE_REGISTRY}/psa.service.feedbackstatisticservice-npm-install:${TAG}" ]
+  tags = [ "${IMAGE_REGISTRY}/psa.service.informationservice-npm-install:${TAG}" ]
   args = {
-    DIR = "psa.service.feedbackstatisticservice"
+    DIR = "psa.service.informationservice"
   }
 }
 target "psa_service_loggingservice" {
@@ -239,15 +230,6 @@ target "psa_service_sampletrackingservice" {
     DIR = "psa.service.sampletrackingservice"
   }
 }
-target "psa_service_sormasservice" {
-  context = "."
-  dockerfile = "docker-templates/nodejs/Dockerfile"
-  target = "npm-install"
-  tags = [ "${IMAGE_REGISTRY}/psa.service.sormasservice-npm-install:${TAG}" ]
-  args = {
-    DIR = "psa.service.sormasservice"
-  }
-}
 target "psa_service_userservice" {
   context = "."
   dockerfile = "docker-templates/nodejs/Dockerfile"
@@ -259,7 +241,7 @@ target "psa_service_userservice" {
 }
 target "psa_test_data" {
   context = "."
-  dockerfile = "psa.test.data/Dockerfile"
+  dockerfile = "docker-templates/nodejs-libs/Dockerfile"
   target = "npm-install"
   tags = [ "${IMAGE_REGISTRY}/psa.test.data-npm-install:${TAG}" ]
   args = {
@@ -268,7 +250,7 @@ target "psa_test_data" {
 }
 target "psa_utils_repo-tool" {
   context = "."
-  dockerfile = "psa.utils.repo-tool/Dockerfile"
+  dockerfile = "docker-templates/nodejs/Dockerfile"
   target = "npm-install"
   tags = [ "${IMAGE_REGISTRY}/psa.utils.repo-tool-npm-install:${TAG}" ]
   args = {

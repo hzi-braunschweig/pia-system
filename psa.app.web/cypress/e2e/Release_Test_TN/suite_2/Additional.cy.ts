@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import short from 'short-uuid';
+
+import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
 import {
   createPlannedProband,
   createProband,
@@ -20,8 +23,6 @@ import {
   loginProfessional,
   UserCredentials,
 } from '../../../support/user.commands';
-import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
-import short from 'short-uuid';
 
 const translator = short();
 
@@ -123,7 +124,7 @@ describe('Release Test, role: "Proband", Additional, PM', () => {
       cy.get('#confirmbutton').click();
       fetchEMailsByUsername(probandCredentials.username).then((emails) => {
         const pmNotification = emails.find(
-          (el) => el.Content.Body === 'Herzlich Wilkommen'
+          (el) => el.Text.trim() === 'Herzlich Wilkommen'
         );
 
         expect(pmNotification).to.not.be.undefined;

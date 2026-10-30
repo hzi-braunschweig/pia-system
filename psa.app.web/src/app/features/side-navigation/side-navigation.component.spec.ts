@@ -4,24 +4,28 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder } from 'ng-mocks';
-import { AppModule } from 'src/app/app.module';
 import {
   ComponentFixture,
   fakeAsync,
   TestBed,
   tick,
 } from '@angular/core/testing';
-import { SideNavigationComponent } from './side-navigation.component';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatSidenav } from '@angular/material/sidenav';
 import { Event, Router } from '@angular/router';
+import { MockBuilder } from 'ng-mocks';
+import { BehaviorSubject, Subject } from 'rxjs';
+
+import { AppModule } from 'src/app/app.module';
+
+import { DialogOkCancelComponent } from '../../_helpers/dialog-ok-cancel';
 import { AuthenticationManager } from '../../_services/authentication-manager.service';
 import { Page, PageManager } from '../../_services/page-manager.service';
 import { SelectedProbandInfoService } from '../../_services/selected-proband-info.service';
-import { BehaviorSubject, Subject } from 'rxjs';
 import { SelectedProbandData } from '../../psa.app.core/models/selectedProbandData';
-import { MatSidenav } from '@angular/material/sidenav';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { DialogOkCancelComponent } from '../../_helpers/dialog-ok-cancel';
+
+import { SideNavigationComponent } from './side-navigation.component';
+
 import SpyObj = jasmine.SpyObj;
 import createSpyObj = jasmine.createSpyObj;
 

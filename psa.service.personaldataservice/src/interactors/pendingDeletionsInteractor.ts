@@ -10,7 +10,10 @@ import { PendingDeletionService } from '../services/pendingDeletionService';
 
 import { userserviceClient } from '../clients/userserviceClient';
 
-import { AccessToken, assertStudyAccess } from '@pia/lib-service-core';
+import {
+  assertStudyAccess,
+  RequestAuthCredentials,
+} from '@pia/lib-service-core';
 import {
   PendingDeletionDb,
   PendingDeletionReq,
@@ -33,7 +36,7 @@ export class PendingDeletionsInteractor {
    * Gets a pending deletion from DB if user is allowed to
    */
   public static async getPendingDeletion(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string
   ): Promise<PendingDeletionDb> {
     const pendingDeletion = await PendingDeletionRepository.getPendingDeletion(
@@ -58,7 +61,7 @@ export class PendingDeletionsInteractor {
    * Creates the pending deletion in DB if it does not exist and the requester is allowed to
    */
   public static async createPendingDeletion(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     deletion: PendingDeletionReq
   ): Promise<PendingDeletionRes> {
     const studyName = await userserviceClient.getStudyOfProband(
@@ -117,7 +120,7 @@ export class PendingDeletionsInteractor {
    * Confirms a pending deletion and deletes all data
    */
   public static async executePendingDeletion(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string
   ): Promise<PendingDeletionRes> {
     const pendingDeletion = await PendingDeletionRepository.getPendingDeletion(
@@ -144,7 +147,7 @@ export class PendingDeletionsInteractor {
    * Deletes a pending deletion and cancels the deletion request
    */
   public static async deletePendingDeletion(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string
   ): Promise<void> {
     const pendingDeletion = await PendingDeletionRepository.getPendingDeletion(

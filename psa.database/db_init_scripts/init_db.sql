@@ -14,7 +14,6 @@
 
 -- Custom extension: create expected roles
 CREATE ROLE loggingservice_role;
-CREATE ROLE sormasservice_role;
 
 -- Dumped from database version 10.19 (Debian 10.19-1.pgdg90+1)
 -- Dumped by pg_dump version 12.2
@@ -35,12 +34,6 @@ SET row_security = off;
 --
 
 CREATE SCHEMA loggingservice;
-
---
--- Name: sormasservice; Type: SCHEMA; Schema: -
---
-
-CREATE SCHEMA sormasservice;
 
 --
 -- Name: uuid-ossp; Type: EXTENSION; Schema: -; Owner: -
@@ -1685,63 +1678,63 @@ CREATE UNIQUE INDEX planned_probands_unique_user_id ON public.planned_probands U
 -- Name: lab_results lab_results_notify_update; Type: TRIGGER; Schema: public
 --
 
-CREATE TRIGGER lab_results_notify_update AFTER UPDATE ON public.lab_results FOR EACH ROW EXECUTE PROCEDURE public.table_update_notify();
+CREATE TRIGGER lab_results_notify_update AFTER UPDATE ON public.lab_results FOR EACH ROW EXECUTE FUNCTION public.table_update_notify();
 
 
 --
 -- Name: conditions mark_condition_target_on_delete; Type: TRIGGER; Schema: public
 --
 
-CREATE TRIGGER mark_condition_target_on_delete AFTER DELETE ON public.conditions FOR EACH ROW EXECUTE PROCEDURE public.mark_condition_target();
+CREATE TRIGGER mark_condition_target_on_delete AFTER DELETE ON public.conditions FOR EACH ROW EXECUTE FUNCTION public.mark_condition_target();
 
 
 --
 -- Name: conditions mark_condition_target_on_insert; Type: TRIGGER; Schema: public
 --
 
-CREATE TRIGGER mark_condition_target_on_insert AFTER INSERT ON public.conditions FOR EACH ROW EXECUTE PROCEDURE public.mark_condition_target();
+CREATE TRIGGER mark_condition_target_on_insert AFTER INSERT ON public.conditions FOR EACH ROW EXECUTE FUNCTION public.mark_condition_target();
 
 
 --
 -- Name: conditions mark_condition_target_on_update; Type: TRIGGER; Schema: public
 --
 
-CREATE TRIGGER mark_condition_target_on_update AFTER UPDATE ON public.conditions FOR EACH ROW EXECUTE PROCEDURE public.mark_condition_target();
+CREATE TRIGGER mark_condition_target_on_update AFTER UPDATE ON public.conditions FOR EACH ROW EXECUTE FUNCTION public.mark_condition_target();
 
 
 --
 -- Name: questionnaire_instances questionnaire_instances_notify_update; Type: TRIGGER; Schema: public
 --
 
-CREATE TRIGGER questionnaire_instances_notify_update AFTER UPDATE ON public.questionnaire_instances FOR EACH ROW EXECUTE PROCEDURE public.table_update_notify();
+CREATE TRIGGER questionnaire_instances_notify_update AFTER UPDATE ON public.questionnaire_instances FOR EACH ROW EXECUTE FUNCTION public.table_update_notify();
 
 
 --
 -- Name: questionnaires questionnaires_notify_insert; Type: TRIGGER; Schema: public
 --
 
-CREATE TRIGGER questionnaires_notify_insert AFTER INSERT ON public.questionnaires FOR EACH ROW EXECUTE PROCEDURE public.table_update_notify();
+CREATE TRIGGER questionnaires_notify_insert AFTER INSERT ON public.questionnaires FOR EACH ROW EXECUTE FUNCTION public.table_update_notify();
 
 
 --
 -- Name: questionnaires questionnaires_notify_update; Type: TRIGGER; Schema: public
 --
 
-CREATE TRIGGER questionnaires_notify_update AFTER UPDATE ON public.questionnaires FOR EACH ROW EXECUTE PROCEDURE public.table_update_notify();
+CREATE TRIGGER questionnaires_notify_update AFTER UPDATE ON public.questionnaires FOR EACH ROW EXECUTE FUNCTION public.table_update_notify();
 
 
 --
 -- Name: questionnaires update_updated_at_column_on_insert; Type: TRIGGER; Schema: public
 --
 
-CREATE TRIGGER update_updated_at_column_on_insert BEFORE INSERT ON public.questionnaires FOR EACH ROW EXECUTE PROCEDURE public.update_updated_at_column();
+CREATE TRIGGER update_updated_at_column_on_insert BEFORE INSERT ON public.questionnaires FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
 --
 -- Name: questionnaires update_updated_at_column_on_update; Type: TRIGGER; Schema: public
 --
 
-CREATE TRIGGER update_updated_at_column_on_update BEFORE UPDATE ON public.questionnaires FOR EACH ROW EXECUTE PROCEDURE public.update_updated_at_column();
+CREATE TRIGGER update_updated_at_column_on_update BEFORE UPDATE ON public.questionnaires FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 
 --
@@ -2088,13 +2081,6 @@ GRANT ALL ON SCHEMA loggingservice TO loggingservice_role;
 
 
 --
--- Name: SCHEMA sormasservice; Type: ACL; Schema: -
---
-
-GRANT ALL ON SCHEMA sormasservice TO sormasservice_role;
-
-
---
 -- Name: DEFAULT PRIVILEGES FOR SEQUENCES; Type: DEFAULT ACL; Schema: loggingservice
 --
 
@@ -2106,20 +2092,6 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA loggingservice GRANT SELECT,USAGE ON SEQUENCE
 --
 
 ALTER DEFAULT PRIVILEGES IN SCHEMA loggingservice GRANT SELECT,INSERT,DELETE,UPDATE ON TABLES  TO loggingservice_role;
-
-
---
--- Name: DEFAULT PRIVILEGES FOR SEQUENCES; Type: DEFAULT ACL; Schema: sormasservice
---
-
-ALTER DEFAULT PRIVILEGES IN SCHEMA sormasservice GRANT SELECT,USAGE ON SEQUENCES  TO sormasservice_role;
-
-
---
--- Name: DEFAULT PRIVILEGES FOR TABLES; Type: DEFAULT ACL; Schema: sormasservice
---
-
-ALTER DEFAULT PRIVILEGES IN SCHEMA sormasservice GRANT SELECT,INSERT,DELETE,UPDATE ON TABLES  TO sormasservice_role;
 
 
 --

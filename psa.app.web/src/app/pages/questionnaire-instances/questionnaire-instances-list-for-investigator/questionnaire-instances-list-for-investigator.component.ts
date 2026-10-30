@@ -5,12 +5,14 @@
  */
 
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
-import { AlertService } from '../../../_services/alert.service';
 import { ActivatedRoute } from '@angular/router';
+
+import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
+
+import { AlertService } from '../../../_services/alert.service';
 import { SelectedProbandInfoService } from '../../../_services/selected-proband-info.service';
-import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
 import { QuestionnaireInstance } from '../../../psa.app.core/models/questionnaireInstance';
+import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
 
 @Component({
   selector: 'app-questionnaire-instances-list-for-investigator',

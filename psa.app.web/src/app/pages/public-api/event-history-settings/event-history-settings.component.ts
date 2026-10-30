@@ -12,17 +12,19 @@ import {
   Output,
 } from '@angular/core';
 import { FormGroup, FormControl } from '@angular/forms';
-import { EventHistorySettingsForm } from './event-history-settings-form';
-import { validateRetentionTime } from './validate-retention-time';
-import { filter, map } from 'rxjs/operators';
-import { AlertService } from '../../../_services/alert.service';
-import { TranslateService } from '@ngx-translate/core';
-import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
 import { MatDialog } from '@angular/material/dialog';
-import { DialogOkCancelComponent } from '../../../_helpers/dialog-ok-cancel';
-import { EventHistorySettingsDto } from './event-history-settings.dto';
+import { TranslateService } from '@ngx-translate/core';
 import { Observable, of, switchMap } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
+
+import { DialogOkCancelComponent } from '../../../_helpers/dialog-ok-cancel';
+import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
+import { AlertService } from '../../../_services/alert.service';
+
+import { EventHistorySettingsForm } from './event-history-settings-form';
+import { EventHistorySettingsDto } from './event-history-settings.dto';
 import { EventHistorySettingsService } from './event-history-settings.service';
+import { validateRetentionTime } from './validate-retention-time';
 
 @Component({
   selector: 'app-event-history-settings',

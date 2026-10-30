@@ -57,12 +57,11 @@ describe('SideMenuService', () => {
       await service.setup();
 
       const pages = service.appPages();
-      expect(pages.length).toBe(7);
+      expect(pages.length).toBe(6);
 
       const pageUrls = pages.map((page) => page.url);
       expect(pageUrls).toContain('/home');
       expect(pageUrls).toContain('/questionnaire');
-      expect(pageUrls).toContain('/feedback-statistics');
       expect(pageUrls).toContain('/lab-result');
       expect(pageUrls).toContain('/compliance');
       expect(pageUrls).toContain('/settings');
@@ -99,7 +98,6 @@ describe('SideMenuService', () => {
       const pageUrls = pages.map((page) => page.url);
       expect(pageUrls).toContain('/home');
       expect(pageUrls).toContain('/questionnaire');
-      expect(pageUrls).toContain('/feedback-statistics');
       expect(pageUrls).toContain('/settings');
       expect(pageUrls).toContain('/contact');
     });

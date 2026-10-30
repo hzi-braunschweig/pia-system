@@ -10,40 +10,6 @@
 
 This library by definition _does not_ contain any domain specific application logic. These should be implemented in domain specific libraries.
 
-## Installation
-
-@pia/lib-service-core is not yet published to any NPM registry. Thus we install it only locally:
-
-```shell
-npm install @pia/lib-service-core@file:../psa.lib.service-core
-```
-
-For the CI to be able to build the dependent service with this package, you need to add it to the corresponding Docker container:
-
-```Dockerfile
-FROM node:20.18.1-alpine@sha256:b5b9467fe7b33aad47f1ec3f6e0646a658f85f05c18d4243024212a91f3b7554 AS base
-
-...
-
-ARG DIR=.
-COPY $DIR/package*.json ./
-#copy dependencies' package.json
-COPY --chown=node:node psa.lib.service-core/package.json ../psa.lib.service-core/
-
-RUN npm ci --omit=dev
-#copy dependencies' source
-COPY --chown=node:node psa.lib.service-core/dist ../psa.lib.service-core/dist
-
-FROM base AS build
-
-...
-
-RUN npm ci
-
-#copy dev dependencies' source
-COPY --chown=node:node psa.lib.service-core/tsconfig.global.json ../psa.lib.service-core/
-```
-
 ## Usage
 
 For usage hints please consult the corresponding code documentation or have a look into the example-service in `/tests`.

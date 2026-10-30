@@ -4,12 +4,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { TemplateSegment } from '../../../psa.app.core/models/Segments';
 import { FormControl, FormGroup } from '@angular/forms';
+
 import {
   ComplianceDataRequest,
   ComplianceDataResponse,
 } from '../../../psa.app.core/models/compliance';
+import { TemplateSegment } from '../../../psa.app.core/models/Segments';
 
 export class ComplianceForStudyWrapper {
   studyName: string;
@@ -116,7 +117,7 @@ export class ComplianceForStudyWrapper {
       }
     });
     // fix birthdate to locale independent date
-    if (complianceData.textfields && complianceData.textfields.birthdate) {
+    if (complianceData.textfields?.birthdate) {
       const localeBd = complianceData.textfields.birthdate;
       complianceData.textfields.birthdate = new Date(
         Date.UTC(

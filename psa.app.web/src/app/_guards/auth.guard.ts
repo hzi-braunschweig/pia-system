@@ -11,6 +11,7 @@ import {
   UrlTree,
 } from '@angular/router';
 import { createAuthGuard, AuthGuardData } from 'keycloak-angular';
+
 import { environment } from '../../environments/environment';
 
 export const isAccessAllowed = async (

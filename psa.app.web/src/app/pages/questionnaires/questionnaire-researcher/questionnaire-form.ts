@@ -5,6 +5,7 @@
  */
 
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
+
 import {
   ConditionLink,
   ConditionOperand,
@@ -27,7 +28,7 @@ export type FormType<T extends Record<string, unknown>> = {
     : FormControl<T[K]>;
 };
 
-export type TemporaryQuestionConditionFormType = {
+export interface TemporaryQuestionConditionFormType {
   questionnairesForQuestionCondition: Questionnaire[] | undefined;
   questionMessageNeedToSentQuestionnaire: boolean | undefined;
   selectedConditionTypeQuestion: boolean | undefined;
@@ -35,7 +36,7 @@ export type TemporaryQuestionConditionFormType = {
   selectedQuestionIndexQuestion: number | undefined;
   selectedAnswerOptionsIndexQuestion: number | undefined;
   condition_link: ConditionLink | undefined;
-};
+}
 
 export type TemporaryQuestionConditionForm = FormType<
   Omit<TemporaryQuestionConditionFormType, 'questionnairesForQuestionCondition'>
@@ -43,7 +44,7 @@ export type TemporaryQuestionConditionForm = FormType<
   questionnairesForQuestionCondition: FormControl<Questionnaire[] | undefined>;
 };
 
-export type TemporaryAnswerOptionConditionFormType = {
+export interface TemporaryAnswerOptionConditionFormType {
   questionnairesForAnswerOptionCondition: Questionnaire[] | undefined;
   answerOptionMessageNeedToSentQuestionnaire: boolean | undefined;
   selectedConditionTypeAnswerOption: boolean | undefined;
@@ -51,7 +52,7 @@ export type TemporaryAnswerOptionConditionFormType = {
   selectedQuestionIndexAnswerOption: number | undefined;
   selectedAnswerOptionsIndexAnswerOption: number | undefined;
   condition_link: string | undefined;
-};
+}
 
 export type TemporaryAnswerOptionConditionForm = FormType<
   Omit<
@@ -64,6 +65,7 @@ export type TemporaryAnswerOptionConditionForm = FormType<
   >;
 };
 
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- required for the form - not the same as an interface
 type BaseConditionFormType = {
   condition_type: ConditionType;
   condition_target_questionnaire: number | string;
@@ -81,6 +83,7 @@ export type ConditionFormType = BaseConditionFormType & {
 
 export type ConditionForm = FormType<ConditionFormType>;
 
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- required for the form - not the same as an interface
 export type AnswerOptionValueFormType = {
   value: string;
   value_coded: number;
@@ -89,7 +92,7 @@ export type AnswerOptionValueFormType = {
 
 export type AnswerOptionValueForm = FormType<AnswerOptionValueFormType>;
 
-export type AnswerOptionFormType = {
+export interface AnswerOptionFormType {
   id: number;
   position: number;
   text: string;
@@ -109,13 +112,13 @@ export type AnswerOptionFormType = {
   restriction_max?: number;
   is_decimal?: boolean;
   condition?: ConditionFormType;
-};
+}
 
 export type AnswerOptionForm = FormType<
   Omit<AnswerOptionFormType, 'tmp_for_condition'>
 > & { tmp_for_condition: FormGroup<TemporaryAnswerOptionConditionForm> };
 
-export type QuestionFormType = {
+export interface QuestionFormType {
   text: string;
   help_text: string;
   variable_name: string;
@@ -127,7 +130,7 @@ export type QuestionFormType = {
   tmp_for_condition: TemporaryQuestionConditionFormType;
   answer_options: AnswerOptionFormType[];
   condition?: ConditionFormType;
-};
+}
 
 export type QuestionForm = FormType<
   Omit<QuestionFormType, 'tmp_for_condition' | 'answer_options'>
@@ -136,7 +139,7 @@ export type QuestionForm = FormType<
   answer_options: FormArray<FormGroup<AnswerOptionForm>>;
 };
 
-export type QuestionnaireFormType = {
+export interface QuestionnaireFormType {
   name: string;
   custom_name: string;
   sort_order: number;
@@ -168,7 +171,7 @@ export type QuestionnaireFormType = {
   questions: QuestionFormType[];
   condition_error: string;
   condition?: ConditionFormType;
-};
+}
 
 export type QuestionnaireForm = FormType<
   Omit<QuestionnaireFormType, 'questions'>

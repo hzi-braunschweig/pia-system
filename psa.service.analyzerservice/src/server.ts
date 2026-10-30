@@ -4,9 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { performance } from 'perf_hooks';
 import * as Hapi from '@hapi/hapi';
-import { IClient } from 'pg-promise/typescript/pg-subset';
 import {
   DatabaseNotification,
   isoDateStringReviverFn,
@@ -14,15 +12,21 @@ import {
   ParsedDatabasePayload,
   registerPlugins,
 } from '@pia/lib-service-core';
-
-import * as packageJson from '../package.json';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { performance } from 'node:perf_hooks';
+import { IClient } from 'pg-promise/typescript/pg-subset';
 import { config } from './config';
 import { db } from './db';
-import { TaskScheduler } from './services/taskScheduler';
-import { NotificationHandlers } from './services/notificationHandlers';
 import { Questionnaire } from './models/questionnaire';
 import { QuestionnaireInstance } from './models/questionnaireInstance';
 import { messageQueueService } from './services/messageQueueService';
+import { NotificationHandlers } from './services/notificationHandlers';
+import { TaskScheduler } from './services/taskScheduler';
+
+const packageJson = JSON.parse(
+  readFileSync(path.join(__dirname, '../package.json'), 'utf-8')
+) as { name: string; version: string };
 
 export class Server {
   private static instance: Hapi.Server;

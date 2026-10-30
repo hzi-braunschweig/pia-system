@@ -6,9 +6,8 @@
 
 import { Lifecycle, Request } from '@hapi/hapi';
 
-import { AccessToken } from '@pia/lib-service-core';
-import { RESTPresenter } from '../services/RESTPresenter';
 import { StudiesInteractor } from '../interactors/studiesInteractor';
+import { RESTPresenter } from '../services/RESTPresenter';
 
 /**
  * @deprecated remaining proband API routes will be moved to the userservice in the future
@@ -22,7 +21,7 @@ export class StudiesHandler {
     request: Request
   ) => {
     const study = await StudiesInteractor.getStudyForProband(
-      request.params['studyName'] as string
+      request.params['studyName']!
     );
     return RESTPresenter.presentStudy(study);
   };
@@ -34,7 +33,7 @@ export class StudiesHandler {
     request: Request
   ) => {
     const welcomeText = await StudiesInteractor.getStudyWelcomeText(
-      request.params['studyName'] as string
+      request.params['studyName']!
     );
     return RESTPresenter.presentStudyWelcomeText(welcomeText);
   };
@@ -45,8 +44,6 @@ export class StudiesHandler {
   public static getStudyAddresses: Lifecycle.Method = async (
     request: Request
   ) => {
-    return StudiesInteractor.getStudyAddresses(
-      request.auth.credentials as AccessToken
-    );
+    return StudiesInteractor.getStudyAddresses(request.auth.credentials);
   };
 }

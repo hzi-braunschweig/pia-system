@@ -11,10 +11,10 @@ import { createSandbox } from 'sinon';
 import * as amqp from 'amqplib';
 import * as util from 'util';
 
+import { MessageQueueTopic } from '../../src';
 import { MessageQueueClient } from '../../src/messageQueueClient';
 import { MessageQueueClientHelper } from '../../src/messageQueueClientHelper';
 import { MessageQueueTestUtils } from '../../src/messageQueueTestUtils';
-import { MessageQueueTopic } from '../../src';
 
 const delay = util.promisify(setTimeout);
 
@@ -107,7 +107,7 @@ describe('MessageQueueTestUtils', () => {
         return Promise.resolve();
       });
 
-      await producer.publish({ x: 'dummy' });
+      await producer.publish({ pseudonym: 'dummy', studyName: 'dummy' });
 
       await messageProcessed;
       expect(received).to.equal(1);
@@ -133,7 +133,7 @@ describe('MessageQueueTestUtils', () => {
         return Promise.resolve();
       });
 
-      await producer1.publish({ x: 'dummy' });
+      await producer1.publish({ pseudonym: 'dummy', studyName: 'dummy' });
 
       await topic1Processed;
 
@@ -157,7 +157,7 @@ describe('MessageQueueTestUtils', () => {
         return Promise.resolve();
       });
 
-      await producer1.publish({ x: 'dummy' });
+      await producer1.publish({ pseudonym: 'dummy', studyName: 'dummy' });
 
       await client2messageProcessed;
 
@@ -178,7 +178,7 @@ describe('MessageQueueTestUtils', () => {
         return Promise.resolve();
       });
 
-      await producer1.publish({ x: 'dummy' });
+      await producer1.publish({ pseudonym: 'dummy', studyName: 'dummy' });
 
       await client1messageProcessed;
       await client2messageProcessed;
@@ -208,7 +208,7 @@ describe('MessageQueueTestUtils', () => {
         return Promise.resolve();
       });
 
-      await producer1.publish({ x: 'dummy' });
+      await producer1.publish({ pseudonym: 'dummy', studyName: 'dummy' });
 
       await client1messageProcessed;
       await client2messageProcessed;
@@ -242,7 +242,7 @@ describe('MessageQueueTestUtils', () => {
 
       sandbox.restore();
 
-      await producer1.publish({ x: 'dummy' });
+      await producer1.publish({ pseudonym: 'dummy', studyName: 'dummy' });
 
       await client2messageProcessed;
 
@@ -261,11 +261,11 @@ describe('MessageQueueTestUtils', () => {
         return Promise.resolve();
       });
 
-      await producer1.publish({ x: 'dummy' });
+      await producer1.publish({ pseudonym: 'dummy', studyName: 'dummy' });
 
       await client1messageProcessed;
 
-      expect(message).to.deep.equal({ x: 'dummy' });
+      expect(message).to.deep.equal({ pseudonym: 'dummy', studyName: 'dummy' });
     });
   });
 });

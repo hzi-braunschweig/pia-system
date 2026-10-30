@@ -7,6 +7,7 @@
 import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
+
 import { ProfessionalUser } from '../psa.app.core/models/user';
 
 @Component({
@@ -41,7 +42,7 @@ export class DialogUserDataComponent {
     public dialogRef: MatDialogRef<DialogUserDataComponent>,
     @Inject(MAT_DIALOG_DATA) public data: ProfessionalUser
   ) {
-    if (data.study_accesses && data.study_accesses.length) {
+    if (data?.study_accesses?.length) {
       this.accessLevel = data.study_accesses.map((studyAccess) => {
         let accessLevel = studyAccess.study_id + '(';
         if (studyAccess.access_level === 'read') {

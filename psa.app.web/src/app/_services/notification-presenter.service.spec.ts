@@ -4,24 +4,26 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { Router } from '@angular/router';
 import { MockBuilder } from 'ng-mocks';
+import { of } from 'rxjs';
 
 import { AppModule } from '../app.module';
-import { NotificationPresenter } from './notification-presenter.service';
-import { CurrentUser } from './current-user.service';
+import { DialogNotificationComponent } from '../dialogs/dialog-notification/dialog-notification.component';
 import {
   BaseNotificationDto,
   CustomNotificationDto,
   QuestionnaireNotificationDto,
   SampleNotificationDto,
 } from '../psa.app.core/models/notification';
-import { of } from 'rxjs';
+
+import { CurrentUser } from './current-user.service';
+import { NotificationPresenter } from './notification-presenter.service';
+
 import SpyObj = jasmine.SpyObj;
 import createSpyObj = jasmine.createSpyObj;
-import { DialogNotificationComponent } from '../dialogs/dialog-notification/dialog-notification.component';
 
 describe('NotificationPresenter', () => {
   let service: NotificationPresenter;

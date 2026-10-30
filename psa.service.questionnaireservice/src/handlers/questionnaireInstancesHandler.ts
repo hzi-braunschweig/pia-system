@@ -7,7 +7,6 @@
 import Boom from '@hapi/boom';
 import { Lifecycle, Request } from '@hapi/hapi';
 
-import { AccessToken } from '@pia/lib-service-core';
 import { RESTPresenter } from '../services/RESTPresenter';
 import { QuestionnaireInstancesInteractor } from '../interactors/questionnaireInstancesInteractor';
 import { QuestionnaireInstanceStatus } from '../models/questionnaireInstance';
@@ -23,8 +22,8 @@ export class QuestionnaireInstancesHandler {
     try {
       const result =
         await QuestionnaireInstancesInteractor.getQuestionnaireInstance(
-          request.auth.credentials as AccessToken,
-          request.params['id'] as number
+          request.auth.credentials,
+          request.params['id'] as unknown as number
         );
       return RESTPresenter.presentQuestionnaireInstance(result);
     } catch (err: unknown) {
@@ -40,7 +39,7 @@ export class QuestionnaireInstancesHandler {
     try {
       const result =
         await QuestionnaireInstancesInteractor.getQuestionnaireInstances(
-          request.auth.credentials as AccessToken,
+          request.auth.credentials,
           request.query['status'] as QuestionnaireInstanceStatus[]
         );
       return RESTPresenter.presentQuestionnaireInstances(result);
@@ -57,8 +56,8 @@ export class QuestionnaireInstancesHandler {
     try {
       const result =
         await QuestionnaireInstancesInteractor.getQuestionnaireInstancesForUser(
-          request.auth.credentials as AccessToken,
-          request.params['pseudonym'] as string
+          request.auth.credentials,
+          request.params['pseudonym']!
         );
       return RESTPresenter.presentQuestionnaireInstances(result);
     } catch (err) {
@@ -80,8 +79,8 @@ export class QuestionnaireInstancesHandler {
     try {
       const result =
         await QuestionnaireInstancesInteractor.updateQuestionnaireInstance(
-          request.auth.credentials as AccessToken,
-          request.params['id'] as number,
+          request.auth.credentials,
+          request.params['id'] as unknown as number,
           status,
           progress,
           release_version

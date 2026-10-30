@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { NativeDateAdapter } from '@angular/material/core';
 import { Injectable } from '@angular/core';
+import { NativeDateAdapter } from '@angular/material/core';
 
 @Injectable()
 export class CustomDateAdapter extends NativeDateAdapter {

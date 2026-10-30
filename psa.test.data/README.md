@@ -33,12 +33,12 @@ The number of questionnaires per study is set to 1. You can set `--questionnaire
 or an array of values to set how many questionnaires each study should have. For example when settings
 `--studies-count 4` you can set `--questionnaires-count 2,2,4,1` to set the number of questionnaires for each study.
 
-For more information run `npm start -- --help` and `npm start -- help seed`
+For more information run `pnpm start -- --help` and `pnpm start -- help seed`
 
 **Example for creating 2000 probands, distributed across 4 studies, with answers for e.g. load testing:**
 
 ```shell
- npm start -- seed \
+ pnpm start -- seed \
   --host some-host.local \
   --admin-user sysadmin \
   --admin-password 123456 \

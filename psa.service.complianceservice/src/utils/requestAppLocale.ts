@@ -5,11 +5,10 @@
  */
 
 import { Request } from '@hapi/hapi';
-import { AccessToken } from '@pia/lib-service-core';
 
 export function withAppLocale(request: Request): Request {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
-  request.app.locale = (request.auth.credentials as AccessToken).locale;
+  request.app.locale = request.auth.credentials.locale;
   return request;
 }

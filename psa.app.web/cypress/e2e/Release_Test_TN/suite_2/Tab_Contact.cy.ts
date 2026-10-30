@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import short from 'short-uuid';
+
 import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
 import {
   changePassword,
@@ -16,13 +18,12 @@ import {
   getCredentialsForProbandByUsername,
   login,
 } from '../../../support/commands';
+import { expectLocation } from '../../../support/helper.commands';
 import {
   createProfessionalUser,
   loginProfessional,
   UserCredentials,
 } from '../../../support/user.commands';
-import { expectLocation } from '../../../support/helper.commands';
-import short from 'short-uuid';
 
 const translator = short();
 
@@ -86,7 +87,7 @@ describe('Release Test, role: "Proband", Tab: Contact', () => {
 
     cy.get<UserCredentials>('@probandCred').then((cred) => {
       login(cred.username, cred.password);
-      changePassword(cred.password, newPassword);
+      changePassword(newPassword);
     });
 
     cy.contains('[data-e2e="e2e-sidenav-content"]', 'Kontakt')
@@ -123,7 +124,7 @@ describe('Release Test, role: "Proband", Tab: Contact', () => {
 
       cy.get<UserCredentials>('@probandCred').then((cred) => {
         login(cred.username, cred.password);
-        changePassword(cred.password, newPassword);
+        changePassword(newPassword);
       });
 
       cy.wait('@getText');
@@ -174,8 +175,7 @@ describe('Release Test, role: "Proband", Tab: Contact', () => {
       cy.contains('[data-e2e="e2e-sidenav-content"]', 'Laborergebnisse');
       cy.get('[data-e2e="e2e-sidenav-content"]').click();
 
-      cy.get('[data-e2e="e2e-logout"]').click();
-      cy.get('#confirmButton').click();
+      cy.logoutParticipant();
 
       expectLocation(probandAuthFormUrl);
 

@@ -5,6 +5,7 @@
  */
 
 import { Component } from '@angular/core';
+
 import { CurrentUser } from '../../../_services/current-user.service';
 
 @Component({

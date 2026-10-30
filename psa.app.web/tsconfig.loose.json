@@ -1,0 +1,27 @@
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noImplicitOverride": false, // set to true if possible
+    "noPropertyAccessFromIndexSignature": false, // set to true if possible
+    "strictFunctionTypes": false, // set to true if possible
+    "useUnknownInCatchVariables": false, // set to true if possible
+    "noImplicitAny": false, // set to true if possible
+    "strictNullChecks": false, // set to true if possible
+    "strictPropertyInitialization": false, // set to true if possible - depends on strictNullChecks
+    "noUnusedParameters": false // set to true if possible
+  },
+  "angularCompilerOptions": {
+    "strictTemplates": false // set to true if possible, then you can remove the following flags
+    // "strictInputTypes": true,
+    // "strictNullInputTypes": true,
+    // "strictAttributeTypes": true,
+    // "strictSafeNavigationTypes": true,
+    // "strictDomLocalRefTypes": true,
+    // "strictOutputEventTypes": true,
+    // "strictDomEventTypes": true,
+    // "strictContextGenerics": true,
+    // "strictLiteralTypes": true
+  }
+}

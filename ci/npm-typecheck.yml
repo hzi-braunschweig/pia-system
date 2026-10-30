@@ -1,0 +1,25 @@
+include:
+  - local: ci/rules.yml
+  - local: ci/k8s.yml
+
+typecheck:
+  extends:
+    - .job-exclude-schedules-pipelines
+    - .no-cpu-request
+  stage: test
+  image: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/$FOLDER-npm-install:$IMAGE_ID
+  script:
+    - ln -s $NODE_PATH $FOLDER/node_modules
+    - cd $FOLDER
+    - pnpm run typecheck
+  needs:
+    - job: npm-install
+      artifacts: false
+  parallel:
+    matrix:
+      - FOLDER: !reference [.modules, array, typescript]
+  rules:
+    - if: $CI_MERGE_REQUEST_IID
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH =~ /^develop/
+    - if: $CI_COMMIT_BRANCH =~ /^release/

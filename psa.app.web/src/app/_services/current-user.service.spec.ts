@@ -4,14 +4,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType } from 'keycloak-angular';
+import Keycloak from 'keycloak-js';
+import { MockProvider } from 'ng-mocks';
+
 import { CurrentUser } from './current-user.service';
 import { JwtService } from './jwt.service';
-import { MockProvider } from 'ng-mocks';
+
 import SpyObj = jasmine.SpyObj;
-import Keycloak from 'keycloak-js';
-import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType } from 'keycloak-angular';
-import { signal } from '@angular/core';
 
 describe('CurrentUser', () => {
   let currentUser: CurrentUser;

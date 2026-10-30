@@ -4,7 +4,7 @@ include:
 
 npm-install:
   stage: prepare
-  image: docker:28.4.0@sha256:2ceb471176ad51e37145d43ce7cbf0fa5d644a2b185bd537f0ef695fb3a37497
+  image: docker:29.5.0@sha256:8e3fae900cbfbdc14e8abca89a9e44363065cb535f34a09283c59cc0dde2de20
   variables:
     DOCKER_HOST: null
   before_script:

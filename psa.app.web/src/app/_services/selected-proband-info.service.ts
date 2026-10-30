@@ -10,7 +10,9 @@
 
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
+
 import { SelectedProbandData } from '../psa.app.core/models/selectedProbandData';
+
 @Injectable()
 export class SelectedProbandInfoService {
   private readonly sideNavInfoSelectedProband: BehaviorSubject<SelectedProbandData> =

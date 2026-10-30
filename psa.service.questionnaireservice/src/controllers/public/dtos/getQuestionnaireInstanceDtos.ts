@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { StudyName } from '@pia/lib-publicapi';
+import type { StudyName } from '@pia/lib-publicapi';
 import { QuestionnaireInstance } from '../../../entities/questionnaireInstance';
 import { CustomName } from '../../../models/questionnaire';
 

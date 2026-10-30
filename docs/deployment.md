@@ -87,7 +87,7 @@ Execute all commands on your deployment machine.
 
    - Execute locally (faster, but requires [Node.js](https://nodejs.org/) installed on your machine):
      ```sh
-     npm ci && npm run --silent generate-internal-secrets > deployment/overlays/<your-deployment-name>/internal-secrets.yaml
+     pnpm install --frozen-lockfile && pnpm run --silent generate-internal-secrets > deployment/overlays/<your-deployment-name>/internal-secrets.yaml
      ```
    - Execute in Docker (slower, but no Node.js required):
      ```sh

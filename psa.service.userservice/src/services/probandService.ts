@@ -6,7 +6,7 @@
 
 import { ITask } from 'pg-promise';
 
-import { runTransaction } from '../db';
+import { dataSource, runTransaction } from '../db';
 import postgresqlHelper, {
   getPendingComplianceChangesOfStudy,
   getPendingProbandDeletionsOfStudy,
@@ -32,13 +32,7 @@ import {
   ProbandDto,
 } from '../models/proband';
 import { SecureRandomPasswordService } from './secureRandomPasswordService';
-import {
-  EntityManager,
-  getConnection,
-  getManager,
-  getRepository,
-  In,
-} from 'typeorm';
+import { EntityManager, FindOptionsWhere, In } from 'typeorm';
 import { RepositoryOptions } from '@pia/lib-service-core';
 import { Proband } from '../entities/proband';
 import { Study } from '../entities/study';
@@ -46,7 +40,6 @@ import { ProbandStatus } from '../models/probandStatus';
 import { ProbandAccountService } from './probandAccountService';
 import { AccountStatus } from '../models/accountStatus';
 import assert from 'assert';
-import { FindConditions } from 'typeorm/find-options/FindConditions';
 import { generateRandomPseudonym } from '../helpers/generateRandomPseudonym';
 import { PlannedProband } from '../entities/plannedProband';
 import {
@@ -84,7 +77,7 @@ interface SaveProbandAndCreateAccountParams {
   pseudonym: string;
   study: Study;
   newProbandData: CreateProbandRequest;
-  existingIdsProband?: Proband;
+  existingIdsProband: Proband | null;
   usePlannedProband: boolean;
 }
 
@@ -104,7 +97,9 @@ export class ProbandService {
     );
 
     return (
-      await getRepository(Proband).find({ study: { name: studyName } })
+      await dataSource
+        .getRepository(Proband)
+        .findBy({ study: { name: studyName } })
     ).map((proband) => ({
       ...proband,
       study: studyName,
@@ -248,12 +243,14 @@ export class ProbandService {
     studyName: string,
     ids: string
   ): Promise<void> {
-    const createdParticipant = await getConnection().transaction(
+    const createdParticipant = await dataSource.transaction(
       async (transactionEM): Promise<ParticipantCreatedEventData> => {
         const probandRepo = transactionEM.getRepository(Proband);
 
         // Check if pseudonym already exists
-        const existingPseudonymProband = await probandRepo.findOne(ids);
+        const existingPseudonymProband = await probandRepo.findOneBy({
+          pseudonym: ids,
+        });
         if (existingPseudonymProband) {
           throw new PseudonymAlreadyExistsError(
             'The pseudonym is already assigned'
@@ -263,13 +260,13 @@ export class ProbandService {
         // Check if study exists
         const study = await transactionEM
           .getRepository(Study)
-          .findOne(studyName);
+          .findOneBy({ name: studyName });
         if (!study) {
           throw new StudyNotFoundError(`Study "${studyName}" does not exist`);
         }
 
         // Check if IDS already exists
-        const existingIdsProband = await probandRepo.findOne({
+        const existingIdsProband = await probandRepo.findOneBy({
           ids: ids,
         });
         if (existingIdsProband) {
@@ -320,7 +317,7 @@ export class ProbandService {
   public static async createProbandForRegistration(
     emailAsUsername: string
   ): Promise<string> {
-    const createdParticipant = await getConnection().transaction(
+    const createdParticipant = await dataSource.transaction(
       async (entityManager): Promise<ParticipantCreatedEventData> => {
         const probandRepo = entityManager.getRepository(Proband);
         const account = await ProbandAccountService.getProbandAccount(
@@ -329,7 +326,7 @@ export class ProbandService {
 
         const study = await entityManager
           .getRepository(Study)
-          .findOneOrFail(account.study);
+          .findOneByOrFail({ name: account.study });
 
         const newPseudonym = await this.generatePseudonym(study);
 
@@ -394,7 +391,7 @@ export class ProbandService {
     usePlannedProband: boolean,
     temporaryPassword: boolean
   ): Promise<CreateProbandResponse> {
-    const result = await getConnection().transaction(async (transactionEM) => {
+    const result = await dataSource.transaction(async (transactionEM) => {
       const { study, existingIdsProband, pseudonym } =
         await this.prepareProbandCreation(
           transactionEM,
@@ -446,7 +443,7 @@ export class ProbandService {
     studyAccess: string[],
     patch: ProbandDataPatch
   ): Promise<ProbandDto> {
-    await getRepository(Proband).update(
+    await dataSource.getRepository(Proband).update(
       {
         pseudonym,
         study: { name: In(studyAccess) },
@@ -459,7 +456,7 @@ export class ProbandService {
   public static async revokeComplianceContact(
     pseudonym: string
   ): Promise<void> {
-    await getManager().transaction(async (entityManager) => {
+    await dataSource.transaction(async (entityManager) => {
       const studyName = await this.getStudyNameByProband(
         pseudonym,
         entityManager
@@ -471,11 +468,14 @@ export class ProbandService {
         );
       }
 
-      await entityManager.getRepository(Proband).update(pseudonym, {
-        complianceContact: false,
-        status: ProbandStatus.DEACTIVATED,
-        deactivatedAt: new Date(),
-      });
+      await entityManager.getRepository(Proband).update(
+        { pseudonym },
+        {
+          complianceContact: false,
+          status: ProbandStatus.DEACTIVATED,
+          deactivatedAt: new Date(),
+        }
+      );
 
       await ProbandAccountService.deleteProbandAccount(pseudonym);
       await messageQueueService.sendProbandDeactivated(pseudonym, studyName);
@@ -541,13 +541,15 @@ export class ProbandService {
     newProbandData: CreateProbandRequest
   ): Promise<{
     study: Study;
-    existingIdsProband?: Proband;
+    existingIdsProband: Proband | null;
     pseudonym: string;
   }> {
     const probandRepo = transactionEM.getRepository(Proband);
 
     // Check if study exists
-    const study = await transactionEM.getRepository(Study).findOne(studyName);
+    const study = await transactionEM
+      .getRepository(Study)
+      .findOneBy({ name: studyName });
     if (!study) {
       throw new StudyNotFoundError(`Study "${studyName}" does not exist`);
     }
@@ -557,7 +559,9 @@ export class ProbandService {
 
     if (newProbandData.pseudonym) {
       // Check if pseudonym already exists
-      const existingPseudonymProband = await probandRepo.findOne(pseudonym);
+      const existingPseudonymProband = await probandRepo.findOneBy({
+        pseudonym,
+      });
       if (existingPseudonymProband) {
         throw new PseudonymAlreadyExistsError(
           'The pseudonym is already in use'
@@ -566,9 +570,9 @@ export class ProbandService {
     }
 
     // Find Proband by IDS
-    let existingIdsProband: undefined | Proband = undefined;
+    let existingIdsProband: Proband | null = null;
     if (newProbandData.ids) {
-      existingIdsProband = await probandRepo.findOne({
+      existingIdsProband = await probandRepo.findOneBy({
         ids: newProbandData.ids,
       });
     }
@@ -637,9 +641,12 @@ export class ProbandService {
       }
       // change pseudonym from ids to pseudonym
       await probandRepo
-        .update(existingIdsProband.pseudonym, {
-          pseudonym: pseudonym,
-        })
+        .update(
+          { pseudonym: existingIdsProband.pseudonym },
+          {
+            pseudonym: pseudonym,
+          }
+        )
         .catch((e) => {
           throw new ProbandSaveError('could not update the proband', e);
         });
@@ -685,10 +692,10 @@ export class ProbandService {
   }
 
   private static async getProband(
-    where: FindConditions<Proband>
+    where: FindOptionsWhere<Proband>
   ): Promise<ProbandDto> {
     return this.mapProbandToProbandDto(
-      await getRepository(Proband).findOneOrFail({
+      await dataSource.getRepository(Proband).findOneOrFail({
         where,
         loadRelationIds: {
           relations: ['study'],
@@ -703,7 +710,7 @@ export class ProbandService {
    */
   private static async getStudyNameByProband(
     pseudonym: string,
-    entityManager = getManager()
+    entityManager = dataSource.manager
   ): Promise<string | null> {
     const proband = await entityManager
       .getRepository(Proband)
@@ -740,21 +747,21 @@ export class ProbandService {
   }
 
   private static async generatePseudonym(study: Study): Promise<string> {
-    if (!study.pseudonym_prefix) {
+    if (!study.pseudonymPrefix) {
       throw new CannotGeneratePseudonymError(
-        `study is missing pseudonym_prefix`
+        `study is missing pseudonymPrefix`
       );
     }
 
-    if (!study.pseudonym_suffix_length) {
+    if (!study.pseudonymSuffixLength) {
       throw new CannotGeneratePseudonymError(
-        `study is missing pseudonym_suffix_length`
+        `study is missing pseudonymSuffixLength`
       );
     }
 
     return await generateRandomPseudonym(
-      study.pseudonym_prefix,
-      study.pseudonym_suffix_length
+      study.pseudonymPrefix,
+      study.pseudonymSuffixLength
     );
   }
 

@@ -3,9 +3,9 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { Plugin, Server } from '@hapi/hapi';
-import StatusCodes from 'http-status-codes';
 import Boom from '@hapi/boom';
+import type { Plugin, Server } from '@hapi/hapi';
+import StatusCodes from 'http-status-codes';
 import { hasNonNullishProperty } from '../utils/typeGuards';
 
 /**

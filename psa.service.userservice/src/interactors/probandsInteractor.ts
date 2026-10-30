@@ -4,26 +4,26 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import Boom from '@hapi/boom';
+import { RequestAuthCredentials } from '@pia/lib-service-core';
+import {
+  AccountCreateError,
+  IdsAlreadyExistsError,
+  ParticipantNotFoundError,
+  PlannedProbandNotFoundError,
+  ProbandSaveError,
+  PseudonymAlreadyExistsError,
+  StudyNotFoundError,
+} from '../errors';
 import {
   CreateProbandRequest,
   CreateProbandResponse,
   ProbandDto,
 } from '../models/proband';
-import Boom from '@hapi/boom';
 import {
   ProbandSelfDeletionType,
   ProbandService,
 } from '../services/probandService';
-import {
-  AccountCreateError,
-  IdsAlreadyExistsError,
-  PlannedProbandNotFoundError,
-  ParticipantNotFoundError,
-  ProbandSaveError,
-  PseudonymAlreadyExistsError,
-  StudyNotFoundError,
-} from '../errors';
-import { AccessToken } from '@pia/lib-service-core';
 
 export class ProbandsInteractor {
   public static async getAllProbandsOfStudy(
@@ -96,7 +96,7 @@ export class ProbandsInteractor {
   }
 
   public static async deleteAccount(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string,
     selfDeletionType: ProbandSelfDeletionType
   ): Promise<null> {

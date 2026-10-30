@@ -5,10 +5,9 @@
  */
 
 import { Lifecycle } from '@hapi/hapi';
-import { AccessToken } from '@pia/lib-service-core';
 
-import { PendingDeletionsInteractor } from '../interactors/pendingDeletionsInteractor';
 import { handleError } from '../handleError';
+import { PendingDeletionsInteractor } from '../interactors/pendingDeletionsInteractor';
 import { PendingDeletionReq } from '../models/pendingDeletion';
 
 export class PendingDeletionsHandler {
@@ -17,7 +16,7 @@ export class PendingDeletionsHandler {
    */
   public static getAllOfStudy: Lifecycle.Method = async (request) => {
     return PendingDeletionsInteractor.getPendingDeletions(
-      request.params['studyName'] as string
+      request.params['studyName']!
     ).catch((err: Error) =>
       handleError(request, 'Could not get pending deletion:', err)
     );
@@ -28,8 +27,8 @@ export class PendingDeletionsHandler {
    */
   public static getOne: Lifecycle.Method = async (request) => {
     return PendingDeletionsInteractor.getPendingDeletion(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string
+      request.auth.credentials,
+      request.params['pseudonym']!
     ).catch((err: Error) =>
       handleError(request, 'Could not get pending deletion:', err)
     );
@@ -40,7 +39,7 @@ export class PendingDeletionsHandler {
    */
   public static createOne: Lifecycle.Method = async (request) => {
     return PendingDeletionsInteractor.createPendingDeletion(
-      request.auth.credentials as AccessToken,
+      request.auth.credentials,
       request.payload as PendingDeletionReq
     ).catch((err: Error) =>
       handleError(request, 'Could not create pending deletion:', err)
@@ -52,8 +51,8 @@ export class PendingDeletionsHandler {
    */
   public static updateOne: Lifecycle.Method = async (request) => {
     return PendingDeletionsInteractor.executePendingDeletion(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string
+      request.auth.credentials,
+      request.params['pseudonym']!
     ).catch((err: Error) =>
       handleError(request, 'Could not update pending deletion:', err)
     );
@@ -64,8 +63,8 @@ export class PendingDeletionsHandler {
    */
   public static deleteOne: Lifecycle.Method = async (request) => {
     return PendingDeletionsInteractor.deletePendingDeletion(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string
+      request.auth.credentials,
+      request.params['pseudonym']!
     )
       .then(() => null)
       .catch((err: Error) =>

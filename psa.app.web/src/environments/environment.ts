@@ -20,14 +20,13 @@ import 'zone.js/plugins/zone-error'; // Included with Angular CLI.
 export const environment: Environment = {
   ...baseEnvironment,
   production: false,
-  baseUrl: window.location.origin,
+  baseUrl: `${window.location.origin}/admin`,
   defaultLanguage: 'en-US',
-  isSormasEnabled: true,
   isDevelopmentSystem: true,
   isE2ETestSystem: false,
   authserver: {
-    url: `${window.location.protocol}//${window.location.hostname}/api/v1/auth`,
-    realm: 'pia-proband-realm',
-    clientId: 'pia-proband-web-app-client',
+    url: `${window.location.protocol}//pia-app/api/v1/auth`,
+    realm: 'pia-admin-realm',
+    clientId: 'pia-admin-web-app-client',
   },
 };

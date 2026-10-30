@@ -6,11 +6,12 @@
 
 import { Component, OnInit } from '@angular/core';
 import { MediaChange, MediaObserver } from '@angular/flex-layout';
-import { environment } from '../environments/environment';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
 import { first } from 'rxjs/operators';
 import { register } from 'swiper/element/bundle';
+
+import { environment } from '../environments/environment';
 
 register();
 

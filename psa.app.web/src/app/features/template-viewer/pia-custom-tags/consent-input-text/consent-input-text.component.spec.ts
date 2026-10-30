@@ -10,13 +10,14 @@ import {
   TestBed,
   tick,
 } from '@angular/core/testing';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { TranslateModule } from '@ngx-translate/core';
+import { MockModule } from 'ng-mocks';
+
+import { SegmentType } from '../../../../psa.app.core/models/Segments';
 
 import { ConsentInputTextComponent } from './consent-input-text.component';
-import { MockModule } from 'ng-mocks';
-import { TranslateModule } from '@ngx-translate/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { SegmentType } from '../../../../psa.app.core/models/Segments';
 
 describe('ConsentInputTextComponent', () => {
   let component: ConsentInputTextComponent;

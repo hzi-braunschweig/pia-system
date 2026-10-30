@@ -2,20 +2,27 @@
   "name": "@pia/lib-publicapi",
   "version": "1.0.0",
   "description": "Types with annotations for tsoa for use in a public API",
-  "main": "src/index.ts",
+  "main": "",
+  "types": "types/index.d.ts",
+  "files": [
+    "types"
+  ],
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "lint": "eslint ."
   },
   "license": "AGPL-3.0-or-later",
   "devDependencies": {
-    "@pia/eslint-config": "file:../psa.eslint-config",
-    "@pia/lib-service-core": "file:../psa.lib.service-core",
-    "ts-node": "^10.9.1",
-    "eslint": "^8.27.0",
-    "@typescript-eslint/eslint-plugin": "^5.43.0",
-    "eslint-config-prettier": "^8.5.0",
-    "eslint-plugin-no-only-tests": "^3.1.0",
-    "eslint-plugin-security": "^1.5.0",
+    "@pia/eslint-config": "workspace:*",
+    "@pia/lib-service-core": "workspace:*",
+    "@pia/tsconfig": "workspace:*",
+    "@typescript-eslint/eslint-plugin": "^5.62.0",
+    "@typescript-eslint/parser": "^5.62.0",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^8.10.2",
+    "eslint-plugin-no-only-tests": "^3.4.0",
+    "eslint-plugin-security": "^1.7.1",
+    "ts-node": "^10.9.2",
     "typescript": "~4.8.4"
   }
 }

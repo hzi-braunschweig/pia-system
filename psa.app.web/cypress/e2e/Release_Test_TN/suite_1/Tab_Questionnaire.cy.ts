@@ -4,6 +4,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import short from 'short-uuid';
+
+import {
+  createProfessionalUser,
+  loginProfessional,
+  ProfessionalUser,
+  UserCredentials,
+} from 'cypress/support/user.commands';
+
+import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
 import {
   changePassword,
   createPlannedProband,
@@ -15,15 +25,6 @@ import {
   getCredentialsForProbandByUsername,
   login,
 } from '../../../support/commands';
-import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
-import {
-  createProfessionalUser,
-  loginProfessional,
-  ProfessionalUser,
-  UserCredentials,
-} from 'cypress/support/user.commands';
-
-import short from 'short-uuid';
 
 const translator = short();
 
@@ -386,7 +387,7 @@ describe('Release Test, role: "Proband", Tab: Questionnaire', () => {
   it('should only display questionnaires that belong to study', () => {
     cy.visit(appUrl);
     login(proband.pseudonym, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-sidenav-content"]').click();
 
@@ -415,7 +416,7 @@ describe('Release Test, role: "Proband", Tab: Questionnaire', () => {
   it('should fill out any questionnaire, submit it and the finished questionnaire should contain the correct values', () => {
     cy.visit(appUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-sidenav-content"]').click();
 
@@ -488,7 +489,7 @@ describe('Release Test, role: "Proband", Tab: Questionnaire', () => {
   it('should display second questionnaire only if condition defined in the first questionnaire is fulfilled', () => {
     cy.visit(appUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-sidenav-content"]').click();
 
@@ -685,7 +686,7 @@ describe('Release Test, role: "Proband", Tab: Questionnaire', () => {
 
     cy.visit(appUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-sidenav-content"]').click();
 

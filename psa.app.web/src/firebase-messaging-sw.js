@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-/* eslint-disable no-undef */ // upgrade as soon as possible: https://firebase.google.com/docs/web/modular-upgrade
+// upgrade as soon as possible: https://firebase.google.com/docs/web/modular-upgrade
 
 importScripts(
   'https://www.gstatic.com/firebasejs/9.2.0/firebase-app-compat.js'
@@ -23,7 +23,9 @@ const firebaseConfig = {
   appId: '1:1012552142126:web:1cdd40ece476ebfea83ebf',
 };
 
+// eslint-disable-next-line no-undef
 firebase.initializeApp(firebaseConfig);
+// eslint-disable-next-line no-undef
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
@@ -46,6 +48,7 @@ messaging.onBackgroundMessage((payload) => {
 });
 
 self.addEventListener('notificationclick', function (event) {
+  // eslint-disable-next-line no-undef
   const promiseChain = clients.openWindow(
     '/home?notification_id=' + event.notification.data.id
   );

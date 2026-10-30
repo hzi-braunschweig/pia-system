@@ -6,29 +6,31 @@
 
 import { Component, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
-import { AlertService } from '../../../_services/alert.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DialogExportDataComponent } from '../../../dialogs/export-dialog/export-dialog.component';
-import {
-  DialogSelectForPartialDeletionComponent,
-  DialogSelectForPartialDeletionData,
-  DialogSelectForPartialDeletionResult,
-} from '../../../dialogs/dialog-partial-deletion/select/dialog-select-for-partial-deletion.component';
+
+import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
+
 import {
   DialogPopUpComponent,
   DialogPopUpData,
 } from '../../../_helpers/dialog-pop-up';
+import { AlertService } from '../../../_services/alert.service';
+import {
+  DialogConfirmPartialDeletionComponent,
+  DialogConfirmPartialDeletionData,
+  DialogConfirmPartialDeletionResult,
+} from '../../../dialogs/dialog-partial-deletion/confirm/dialog-confirm-partial-deletion.component';
 import {
   DialogCreatePartialDeletionComponent,
   DialogCreatePartialDeletionData,
   DialogCreatePartialDeletionResult,
 } from '../../../dialogs/dialog-partial-deletion/create/dialog-create-partial-deletion.component';
 import {
-  DialogConfirmPartialDeletionComponent,
-  DialogConfirmPartialDeletionData,
-  DialogConfirmPartialDeletionResult,
-} from '../../../dialogs/dialog-partial-deletion/confirm/dialog-confirm-partial-deletion.component';
+  DialogSelectForPartialDeletionComponent,
+  DialogSelectForPartialDeletionData,
+  DialogSelectForPartialDeletionResult,
+} from '../../../dialogs/dialog-partial-deletion/select/dialog-select-for-partial-deletion.component';
+import { DialogExportDataComponent } from '../../../dialogs/export-dialog/export-dialog.component';
 import { ProbandsListComponent } from '../../../features/probands-list/probands-list.component';
 
 @Component({

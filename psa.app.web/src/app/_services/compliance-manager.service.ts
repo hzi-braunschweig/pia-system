@@ -5,13 +5,16 @@
  */
 
 import { Injectable } from '@angular/core';
+import { Subject } from 'rxjs';
+
+import { ComplianceService } from 'src/app/psa.app.core/providers/compliance-service/compliance-service';
+
 import {
   ComplianceDataRequest,
   ComplianceDataResponse,
   ComplianceType,
 } from '../psa.app.core/models/compliance';
-import { ComplianceService } from 'src/app/psa.app.core/providers/compliance-service/compliance-service';
-import { Subject } from 'rxjs';
+
 import { CurrentUser } from './current-user.service';
 
 @Injectable({

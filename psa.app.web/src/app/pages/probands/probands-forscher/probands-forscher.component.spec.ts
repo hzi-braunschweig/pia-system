@@ -5,23 +5,24 @@
  */
 
 import { ComponentFixture, fakeAsync } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MockBuilder, MockInstance, MockRender } from 'ng-mocks';
 import { Subject } from 'rxjs';
-import { ProbandsForscherComponent } from './probands-forscher.component';
+
 import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
+
+import {
+  DialogPopUpComponent,
+  DialogPopUpData,
+} from '../../../_helpers/dialog-pop-up';
 import { AppModule } from '../../../app.module';
 import {
   DialogConfirmPartialDeletionComponent,
   DialogConfirmPartialDeletionData,
   DialogConfirmPartialDeletionResult,
 } from '../../../dialogs/dialog-partial-deletion/confirm/dialog-confirm-partial-deletion.component';
-import {
-  DialogPopUpComponent,
-  DialogPopUpData,
-} from '../../../_helpers/dialog-pop-up';
 import {
   DialogCreatePartialDeletionComponent,
   DialogCreatePartialDeletionResult,
@@ -30,6 +31,9 @@ import {
   DialogSelectForPartialDeletionComponent,
   DialogSelectForPartialDeletionResult,
 } from '../../../dialogs/dialog-partial-deletion/select/dialog-select-for-partial-deletion.component';
+
+import { ProbandsForscherComponent } from './probands-forscher.component';
+
 import Spy = jasmine.Spy;
 import createSpy = jasmine.createSpy;
 

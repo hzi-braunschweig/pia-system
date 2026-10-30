@@ -5,7 +5,7 @@
  */
 
 import Boom from '@hapi/boom';
-import { AccessToken } from 'dist/src';
+import { RequestAuthCredentials } from '@pia/lib-service-core';
 
 import * as postgresqlHelper from '../services/postgresqlHelper';
 
@@ -17,7 +17,7 @@ export class MaterialInteractor {
    * request new material
    */
   public static async requestNewMaterial(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     username: string
   ): Promise<null> {
     if (username !== decodedToken.username) {

@@ -5,7 +5,8 @@
  */
 
 import Boom from '@hapi/boom';
-import { EntityNotFoundError, getConnection, getRepository } from 'typeorm';
+import { EntityNotFoundError } from 'typeorm';
+import { dataSource } from '../db';
 import { StudyAccess } from '../entities/studyAccess';
 import { StudyAccessDto } from '../models/studyAccessDto';
 import { ProfessionalAccountService } from '../services/professionalAccountService';
@@ -19,7 +20,7 @@ export class StudyAccessesInteractor {
   public static async getStudyAccesses(
     studyName: string
   ): Promise<StudyAccessDto[]> {
-    return await getRepository(StudyAccess).find({
+    return await dataSource.getRepository(StudyAccess).findBy({
       studyName,
     });
   }
@@ -35,7 +36,7 @@ export class StudyAccessesInteractor {
     await this.assertNotSysAdmin(studyAccessDto.username);
 
     try {
-      return await getConnection().transaction(async (transactionEM) => {
+      return await dataSource.transaction(async (transactionEM) => {
         const studyAccessRepo = transactionEM.getRepository(StudyAccess);
         await studyAccessRepo.insert(studyAccessDto);
         await ProfessionalAccountService.grantStudyAccess(
@@ -75,8 +76,8 @@ export class StudyAccessesInteractor {
     };
 
     try {
-      const studyAccessRepo = getRepository(StudyAccess);
-      await studyAccessRepo.findOneOrFail(compositeKey);
+      const studyAccessRepo = dataSource.getRepository(StudyAccess);
+      await studyAccessRepo.findOneByOrFail(compositeKey);
       await studyAccessRepo.update(compositeKey, studyAccessDto);
       return studyAccessDto;
     } catch (err) {
@@ -107,9 +108,9 @@ export class StudyAccessesInteractor {
     };
 
     try {
-      return await getConnection().transaction(async (transactionEM) => {
+      return await dataSource.transaction(async (transactionEM) => {
         const studyAccessRepo = transactionEM.getRepository(StudyAccess);
-        await studyAccessRepo.findOneOrFail(compositeKey);
+        await studyAccessRepo.findOneByOrFail(compositeKey);
         await studyAccessRepo.delete(compositeKey);
         await ProfessionalAccountService.revokeStudyAccess(username, studyName);
       });

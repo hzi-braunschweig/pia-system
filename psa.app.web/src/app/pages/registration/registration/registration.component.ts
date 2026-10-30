@@ -4,10 +4,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { DOCUMENT } from '@angular/common';
 import { Component, inject, Inject, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import Keycloak from 'keycloak-js';
-import { DOCUMENT } from '@angular/common';
+
 import { environment } from '../../../../environments/environment';
 
 @Component({

@@ -29,7 +29,8 @@ import {
   PseudonymAlreadyExistsError,
   StudyNotFoundError,
 } from '../../errors';
-import { getRepository, IsNull, Not } from 'typeorm';
+import { IsNull, Not } from 'typeorm';
+import { dataSource } from '../../db';
 import { Proband } from '../../entities/proband';
 import { ProbandStatus } from '../../models/probandStatus';
 import { ProbandsRepository } from '../../repositories/probandsRepository';
@@ -148,7 +149,8 @@ export class InternalProbandsInteractor {
   public static async lookupMappingId(pseudonym: string): Promise<string> {
     try {
       return (
-        await getRepository(Proband).findOneOrFail(pseudonym, {
+        await dataSource.getRepository(Proband).findOneOrFail({
+          where: { pseudonym },
           select: ['mappingId'],
         })
       ).mappingId;
@@ -165,8 +167,9 @@ export class InternalProbandsInteractor {
   public static async getProbandExternalCompliance(
     pseudonym: string
   ): Promise<ExternalCompliance | null> {
-    const repo = getRepository(Proband);
-    const proband = await repo.findOne(pseudonym, {
+    const repo = dataSource.getRepository(Proband);
+    const proband = await repo.findOne({
+      where: { pseudonym },
       select: [
         'complianceBloodsamples',
         'complianceContact',
@@ -181,7 +184,8 @@ export class InternalProbandsInteractor {
     username: string
   ): Promise<string[]> {
     return (
-      await getRepository(Proband)
+      await dataSource
+        .getRepository(Proband)
         .createQueryBuilder('proband')
         .select('proband.pseudonym')
         .innerJoin(
@@ -201,8 +205,8 @@ export class InternalProbandsInteractor {
     pseudonym: string,
     attributes: ProbandComplianceContactPatch | ProbandStatusPatch
   ): Promise<void> {
-    const repo = getRepository(Proband);
-    const proband = await repo.findOne(pseudonym);
+    const repo = dataSource.getRepository(Proband);
+    const proband = await repo.findOneBy({ pseudonym });
 
     if (!proband) {
       throw Boom.notFound('proband not found');
@@ -240,12 +244,12 @@ export class InternalProbandsInteractor {
     study: string,
     complianceContact: boolean
   ): Promise<ProbandExternalIdResponse[]> {
-    const probandRepo = getRepository(Proband);
+    const probandRepo = dataSource.getRepository(Proband);
     return probandRepo.find({
       select: ['pseudonym', 'externalId'],
       where: {
         externalId: Not(IsNull()),
-        study,
+        study: { name: study },
         complianceContact,
       },
     });

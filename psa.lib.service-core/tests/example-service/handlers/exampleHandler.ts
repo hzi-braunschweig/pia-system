@@ -9,6 +9,6 @@ import { ExampleInteractor } from '../interactors/exampleInteractor';
 
 export class ExampleHandler {
   public static getExample: Lifecycle.Method = (request) => {
-    return ExampleInteractor.getExample(request.params['name'] as string);
+    return ExampleInteractor.getExample(request.params['name']!);
   };
 }

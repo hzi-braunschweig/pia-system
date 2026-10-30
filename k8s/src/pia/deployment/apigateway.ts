@@ -31,10 +31,9 @@ import { QuestionnaireService } from './questionnaireservice';
 import { AnalyzerService } from './analyzerservice';
 import { NotificationService } from './notificationservice';
 import { SampleTrackingService } from './sampletrackingservice';
-import { FeedbackStatisticService } from './feedbackstatisticservice';
-import { SormasService } from './sormasservice';
 import { IngressWithIngressClassName } from '../../k8s/ingressWithIngressClassName';
 import { MobileappServer } from './mobileappserver';
+import { InformationService } from './informationservice';
 
 export class ApiGateway extends Chart {
   public readonly ingress: Ingress;
@@ -54,10 +53,9 @@ export class ApiGateway extends Chart {
       analyzerService,
       notificationService,
       sampleTrackingService,
-      feedbackStatisticService,
-      sormasService,
       publicApiServer,
       eventHistoryServer,
+      informationService,
     }: {
       webappServer: WebappServer;
       mobileappServer: MobileappServer;
@@ -70,10 +68,9 @@ export class ApiGateway extends Chart {
       analyzerService: AnalyzerService;
       notificationService: NotificationService;
       sampleTrackingService: SampleTrackingService;
-      feedbackStatisticService: FeedbackStatisticService;
-      sormasService: SormasService;
       publicApiServer: PublicApiServer;
       eventHistoryServer: EventHistoryServer;
+      informationService: InformationService;
     }
   ) {
     const serviceName = 'apigateway';
@@ -97,13 +94,9 @@ export class ApiGateway extends Chart {
       sampleTrackingService.service.name,
       'sampletrackingservice'
     );
-    assert.strictEqual(
-      feedbackStatisticService.service.name,
-      'feedbackstatisticservice'
-    );
-    assert.strictEqual(sormasService.service.name, 'sormasservice');
     assert.strictEqual(publicApiServer.service.name, 'publicapiserver');
     assert.strictEqual(eventHistoryServer.service.name, 'eventhistoryserver');
+    assert.strictEqual(informationService.service.name, 'informationservice');
 
     const deployment = new DeploymentWithoutServiceLinks(this, 'deployment', {
       podMetadata: configuration.getMetadata(),
@@ -134,12 +127,10 @@ export class ApiGateway extends Chart {
             LOGGINGSERVICE_PORT: loggingService.service.port,
             COMPLIANCESERVICE_PORT: complianceService.service.port,
             ANALYZERSERVICE_PORT: analyzerService.service.port,
-            SORMASSERVICE_PORT: sormasService.service.port,
-            FEEDBACKSTATISTICSERVICE_PORT:
-              feedbackStatisticService.service.port,
             AUTHSERVER_PORT: authServer.service.port,
             PUBLICAPISERVER_PORT: publicApiServer.service.port,
             EVENTHISTORYSERVER_PORT: eventHistoryServer.service.port,
+            INFORMATIONSERVICE_PORT: informationService.service.port,
 
             X_FRAME_OPTIONS: configuration.variables.xFrameOptions,
             CONTENT_SECURITY_POLICY:

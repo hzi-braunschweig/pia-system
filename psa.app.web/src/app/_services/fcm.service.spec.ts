@@ -4,19 +4,21 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { AngularFireMessaging } from '@angular/fire/compat/messaging';
 import { DOCUMENT } from '@angular/common';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AngularFireMessaging } from '@angular/fire/compat/messaging';
+import { Router } from '@angular/router';
+import firebase from 'firebase/compat';
 import { MockBuilder } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of, Subject, throwError } from 'rxjs';
-import firebase from 'firebase/compat';
 
-import { FCMService } from './fcm.service';
 import { AppModule } from '../app.module';
 import { NotificationService } from '../psa.app.core/providers/notification-service/notification-service';
-import { CurrentUser } from './current-user.service';
+
 import { AuthenticationManager } from './authentication-manager.service';
+import { CurrentUser } from './current-user.service';
+import { FCMService } from './fcm.service';
+
 import Spy = jasmine.Spy;
 import MessagePayload = firebase.messaging.MessagePayload;
 import SpyObj = jasmine.SpyObj;

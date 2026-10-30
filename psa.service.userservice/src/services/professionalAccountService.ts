@@ -9,7 +9,11 @@ import { adminAuthClient } from '../clients/authServerClient';
 import { ProfessionalRole, professionalRoles } from '../models/role';
 import { ProfessionalAccount } from '../models/account';
 import { asyncMap } from '@pia/lib-service-core';
-import { AccountService, SafeUserRepresentation } from './accountService';
+import {
+  AccountService,
+  GroupsByName,
+  SafeUserRepresentation,
+} from './accountService';
 import { assert } from 'ts-essentials';
 
 export interface Page {
@@ -158,9 +162,14 @@ export class ProfessionalAccountService extends AccountService {
 
   public static async hasGroupRealmRoleMapping(
     roleName: string,
-    groupName: string
+    groupName: string,
+    groups?: GroupsByName
   ): Promise<boolean> {
-    const { id } = await this.getGroupByNameOrFail(groupName, adminAuthClient);
+    const { id } = await this.getGroupByNameOrFail(
+      groupName,
+      adminAuthClient,
+      groups
+    );
     const roles = await adminAuthClient.groups.listRealmRoleMappings({
       id,
       realm: adminAuthClient.realm,

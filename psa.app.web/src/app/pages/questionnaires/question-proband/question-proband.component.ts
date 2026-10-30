@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { DOCUMENT, Location } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   ElementRef,
@@ -16,9 +18,48 @@ import {
   ViewChildren,
   QueryList,
 } from '@angular/core';
+import {
+  AbstractControl,
+  FormArray,
+  FormControl,
+  FormGroup,
+} from '@angular/forms';
+import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import {
+  DateAdapter,
+  MAT_DATE_FORMATS,
+  MAT_DATE_LOCALE,
+} from '@angular/material/core';
+import { MatDialog } from '@angular/material/dialog';
+import { MatRadioButton } from '@angular/material/radio';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { addDays, format, isAfter } from 'date-fns';
 import { Observable, retry } from 'rxjs';
+import { filter, map, startWith } from 'rxjs/operators';
+import { SwiperContainer } from 'swiper/element';
+
+import {
+  HistoryItem,
+  QuestionItem,
+} from 'src/app/psa.app.core/models/historyItem';
+import { Study } from 'src/app/psa.app.core/models/study';
 import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
 import { SampleTrackingService } from 'src/app/psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+
+import { ComponentCanDeactivate } from '../../../_guards/pending-changes.guard';
+import {
+  APP_DATE_FORMATS_SHORT,
+  AppDateAdapter,
+} from '../../../_helpers/date-adapter';
+import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
+import { AlertService } from '../../../_services/alert.service';
+import { CurrentUser } from '../../../_services/current-user.service';
+import { SelectedProbandInfoService } from '../../../_services/selected-proband-info.service';
+import { Answer } from '../../../psa.app.core/models/answer';
+import { AnswerOption, Value } from '../../../psa.app.core/models/answerOption';
+import { AnswerType } from '../../../psa.app.core/models/answerType';
+import { Question } from '../../../psa.app.core/models/question';
 import {
   Condition,
   ConditionLink,
@@ -26,54 +67,16 @@ import {
   ConditionType,
   Questionnaire,
 } from '../../../psa.app.core/models/questionnaire';
-import { Question } from '../../../psa.app.core/models/question';
-import { AlertService } from '../../../_services/alert.service';
-import {
-  AbstractControl,
-  FormArray,
-  FormControl,
-  FormGroup,
-} from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AnswerOption, Value } from '../../../psa.app.core/models/answerOption';
-import { Answer } from '../../../psa.app.core/models/answer';
-import { SwiperContainer } from 'swiper/element';
-import { ComponentCanDeactivate } from '../../../_guards/pending-changes.guard';
-import { TranslateService } from '@ngx-translate/core';
-import {
-  DateAdapter,
-  MAT_DATE_FORMATS,
-  MAT_DATE_LOCALE,
-} from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
-import {
-  APP_DATE_FORMATS_SHORT,
-  AppDateAdapter,
-} from '../../../_helpers/date-adapter';
-import { QuestionnaireInstanceQueue } from '../../../psa.app.core/models/questionnaireInstanceQueue';
-import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
-import { DOCUMENT, Location } from '@angular/common';
-import { filter, map, startWith } from 'rxjs/operators';
-import { Tools } from './tools';
-import {
-  HistoryItem,
-  QuestionItem,
-} from 'src/app/psa.app.core/models/historyItem';
-import { Study } from 'src/app/psa.app.core/models/study';
-import { RequiredAnswerValidator } from './required-answer-validator';
-import { HttpErrorResponse } from '@angular/common/http';
-import { SelectedProbandInfoService } from '../../../_services/selected-proband-info.service';
-import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
-import { AnswerType } from '../../../psa.app.core/models/answerType';
 import {
   QuestionnaireInstance,
   QuestionnaireStatus,
 } from '../../../psa.app.core/models/questionnaireInstance';
-import { CurrentUser } from '../../../_services/current-user.service';
-import { MatRadioButton } from '@angular/material/radio';
+import { QuestionnaireInstanceQueue } from '../../../psa.app.core/models/questionnaireInstanceQueue';
+import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
 import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
-import { addDays, format, isAfter } from 'date-fns';
-import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+
+import { RequiredAnswerValidator } from './required-answer-validator';
+import { Tools } from './tools';
 
 export enum DisplayStatus {
   QUESTIONS,
@@ -381,21 +384,14 @@ export class QuestionProbandComponent
         help_text: new FormControl(question.help_text),
         is_mandatory: new FormControl(is_mandatory),
         show_question: new FormControl(
-          !(
-            question &&
-            question.condition &&
-            question.condition.condition_type === 'internal_this'
-          )
+          question?.condition?.condition_type !== 'internal_this'
         ),
         show_question_answer_condition: new FormControl(true),
         counterOfDisabledAnswerOptionsInQuestion: new FormControl(0),
         answer_options: new FormArray([]),
       })
     );
-    if (
-      question.condition &&
-      question.condition.condition_type === 'internal_this'
-    ) {
+    if (question.condition?.condition_type === 'internal_this') {
       this.addQuestionCondition(questionIndex, question.condition);
     }
   }
@@ -482,11 +478,7 @@ export class QuestionProbandComponent
         question_id: new FormControl(question_id),
         answer_type_id: new FormControl(answer_type_id),
         show_answer_option: new FormControl(
-          !(
-            answerOption &&
-            answerOption.condition &&
-            answerOption.condition.condition_type === 'internal_this'
-          )
+          answerOption?.condition?.condition_type !== 'internal_this'
         ),
         is_condition_target: new FormControl(is_condition_target),
         value: new FormControl(answer_value),
@@ -628,10 +620,7 @@ export class QuestionProbandComponent
       }
     }
 
-    if (
-      answerOption.condition &&
-      answerOption.condition.condition_type === 'internal_this'
-    ) {
+    if (answerOption.condition?.condition_type === 'internal_this') {
       this.addAnswerCondition(
         questionIndex,
         answerIndex,
@@ -934,11 +923,7 @@ export class QuestionProbandComponent
       newHistoryItem.question_items.push(questionItemToPush);
     }
 
-    if (
-      newHistoryItem &&
-      newHistoryItem.question_items &&
-      newHistoryItem.question_items.length > 0
-    ) {
+    if (newHistoryItem?.question_items?.length > 0) {
       const historyItemToPush = JSON.parse(JSON.stringify(newHistoryItem));
       this.currentHistory.push(historyItemToPush);
     }
@@ -1210,8 +1195,7 @@ export class QuestionProbandComponent
           questionIndexFromList
         ) as FormGroup;
         if (
-          question.condition &&
-          question.condition.condition_type === 'internal_this' &&
+          question.condition?.condition_type === 'internal_this' &&
           question.condition.condition_target_answer_option ===
             answerControlActiveQuestion.id
         ) {
@@ -1303,8 +1287,7 @@ export class QuestionProbandComponent
                     answerOptionIndex
                   );
                 if (
-                  answerOption.condition &&
-                  answerOption.condition.condition_type === 'internal_this' &&
+                  answerOption.condition?.condition_type === 'internal_this' &&
                   answerOption.condition.condition_target_answer_option ===
                     answerControlActiveQuestion.id
                 ) {

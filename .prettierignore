@@ -18,3 +18,5 @@ psa.server.auth/templates/
 **/*.generated.ts
 k8s/deployment/base/app.yaml
 k8s/utils/overlay-template.yaml
+pnpm-lock.yaml
+.turbo

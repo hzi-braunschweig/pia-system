@@ -68,6 +68,17 @@ const routes: ProxyRouteConfig[] = [
       port: ConfigUtils.getEnvVariableInt('QUESTIONNAIRESERVICE_PORT'),
     },
   },
+  {
+    path:
+      publicApiPath + 'studies/:studyName/questionnaire/:identifier/answers',
+    upstream: {
+      host: 'questionnaireservice',
+      path:
+        publicUpstreamPath +
+        'studies/:studyName/questionnaire/:identifier/answers',
+      port: ConfigUtils.getEnvVariableInt('QUESTIONNAIRESERVICE_PORT'),
+    },
+  },
 
   {
     path: apiPath + 'user/',
@@ -127,13 +138,12 @@ const routes: ProxyRouteConfig[] = [
       port: ConfigUtils.getEnvVariableInt('SAMPLETRACKINGSERVICE_PORT'),
     },
   },
-
   {
-    path: apiPath + 'sormas/',
+    path: publicApiPath + 'studies/:studyName/sample/:sampleId/result',
     upstream: {
-      host: 'sormasservice',
-      path: upstreamPath,
-      port: ConfigUtils.getEnvVariableInt('SORMASSERVICE_PORT'),
+      host: 'sampletrackingservice',
+      path: publicUpstreamPath + 'studies/:studyName/sample/:sampleId/result',
+      port: ConfigUtils.getEnvVariableInt('SAMPLETRACKINGSERVICE_PORT'),
     },
   },
 
@@ -163,6 +173,15 @@ const routes: ProxyRouteConfig[] = [
         publicUpstreamPath +
         'studies/:studyName/participants/:pseudonym/personal-data',
       port: ConfigUtils.getEnvVariableInt('PERSONALDATASERVICE_PORT'),
+    },
+  },
+
+  {
+    path: apiPath + 'informationportal/',
+    upstream: {
+      host: 'informationservice',
+      path: upstreamPath + 'informationportal/',
+      port: ConfigUtils.getEnvVariableInt('INFORMATIONSERVICE_PORT'),
     },
   },
 
@@ -199,24 +218,6 @@ const routes: ProxyRouteConfig[] = [
       port: ConfigUtils.getEnvVariableInt('LOGGINGSERVICE_PORT'),
     },
   },
-
-  {
-    path: apiPath + 'feedbackstatistic/',
-    upstream: {
-      host: 'feedbackstatisticservice',
-      path: '/',
-      port: ConfigUtils.getEnvVariableInt('FEEDBACKSTATISTICSERVICE_PORT'),
-    },
-  },
-  {
-    path: adminApiPath + 'feedbackstatistic/',
-    upstream: {
-      host: 'feedbackstatisticservice',
-      path: adminUpstreamPath,
-      port: ConfigUtils.getEnvVariableInt('FEEDBACKSTATISTICSERVICE_PORT'),
-    },
-  },
-
   {
     path: adminApiPath + 'event-history/',
     upstream: {

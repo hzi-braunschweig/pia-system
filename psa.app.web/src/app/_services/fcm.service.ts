@@ -4,14 +4,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Inject, Injectable, NgZone, OnDestroy } from '@angular/core';
-import { Router } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
+import { Inject, Injectable, NgZone, OnDestroy } from '@angular/core';
 import { AngularFireMessaging } from '@angular/fire/compat/messaging';
-
-import { NotificationService } from '../psa.app.core/providers/notification-service/notification-service';
+import { Router } from '@angular/router';
 import { Observable, of, Subscription } from 'rxjs';
 import { catchError, first, mergeMap, tap } from 'rxjs/operators';
+
+import { NotificationService } from '../psa.app.core/providers/notification-service/notification-service';
+
 import { CurrentUser } from './current-user.service';
 
 @Injectable()

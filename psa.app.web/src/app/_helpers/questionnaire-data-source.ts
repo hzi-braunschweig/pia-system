@@ -4,13 +4,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { DataSource } from '@angular/cdk/collections';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
-import { Questionnaire } from '../psa.app.core/models/questionnaire';
-import { DataSource } from '@angular/cdk/collections';
 import { BehaviorSubject, merge, Observable } from 'rxjs';
-import { QuestionnaireDatabase } from './questionnaire-database';
 import { map } from 'rxjs/operators';
+
+import { Questionnaire } from '../psa.app.core/models/questionnaire';
+
+import { QuestionnaireDatabase } from './questionnaire-database';
 
 /**
  * Data source to provide what data should be rendered in the table. Note that the data source

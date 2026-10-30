@@ -8,26 +8,26 @@ import Boom from '@hapi/boom';
 import validator from 'email-validator';
 
 import {
-  AccessToken,
   getPrimaryRealmRole,
   MailContent,
   MailService,
   Nullable,
+  RequestAuthCredentials,
 } from '@pia/lib-service-core';
-import pgHelper from '../services/postgresqlHelper';
-import { config } from '../config';
 import { loggingserviceClient } from '../clients/loggingserviceClient';
+import { config } from '../config';
 import { runTransaction } from '../db';
+import { AccountNotFound } from '../errors';
+import { getArrayIntersection } from '../helpers/arrayIntersection';
+import { ProfessionalAccount } from '../models/account';
 import {
   PendingComplianceChange,
   PendingComplianceChangeRequest,
 } from '../models/pendingComplianceChange';
 import { DbStudy } from '../models/study';
-import { ProfessionalAccountService } from '../services/professionalAccountService';
-import { ProfessionalAccount } from '../models/account';
-import { AccountNotFound } from '../errors';
+import pgHelper from '../services/postgresqlHelper';
 import { ProbandService } from '../services/probandService';
-import { getArrayIntersection } from '../helpers/arrayIntersection';
+import { ProfessionalAccountService } from '../services/professionalAccountService';
 
 /**
  * @description interactor that handles pending deletion requests based on users permissions
@@ -37,7 +37,7 @@ export class PendingComplianceChangesInteractor {
    * Gets a pending compliance change from DB if user is allowed to
    */
   public static async getPendingComplianceChange(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: string
   ): Promise<PendingComplianceChange> {
     let pendingComplianceChange: PendingComplianceChange;
@@ -76,7 +76,7 @@ export class PendingComplianceChangesInteractor {
    * Creates the pending compliance change in DB if it does not exist and the requester is allowed to
    */
   public static async createPendingComplianceChange(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     data: PendingComplianceChangeRequest
   ): Promise<PendingComplianceChangeRequest> {
     const userName = decodedToken.username;
@@ -194,7 +194,7 @@ export class PendingComplianceChangesInteractor {
    * Updates a pending compliance change in DB, confirms changes and changes all data
    */
   public static async updatePendingComplianceChange(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: string
   ): Promise<PendingComplianceChange> {
     let pendingComplianceChange: PendingComplianceChange;
@@ -235,7 +235,7 @@ export class PendingComplianceChangesInteractor {
    * Deletes a pending compliance change and cancels the change request
    */
   public static async deletePendingComplianceChange(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: string
   ): Promise<PendingComplianceChange> {
     try {

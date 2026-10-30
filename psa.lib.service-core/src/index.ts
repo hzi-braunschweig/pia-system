@@ -4,13 +4,21 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-export * from './auth/assertStudyAccess';
-export * from './auth/registerAuthStrategies';
-export * from './auth/getProbandStudy';
-export * from './auth/authModel';
-export * from './auth/realmRole';
-export * from './auth/publicApiAuthenticator';
-export * from './auth/tsoaAuthenticator';
+import './hapi-extension';
+
+export * from './auth/hapi-native/credentials';
+export * from './auth/hapi-native/registerAuthStrategies';
+export * from './auth/tsoa/accessToken';
+export * from './auth/tsoa/tsoaAuthenticator';
+export * from './auth/tsoa/publicApiAuthenticator';
+export * from './auth/tsoa/probandApiAuthenticator';
+export * from './auth/tsoa/combineAuthenticators';
+export * from './auth/shared/authErrors';
+export * from './auth/tsoa/authScope';
+export * from './auth/shared/realmRole';
+export * from './auth/tsoa/apiPermissions';
+export * from './auth/shared/assertStudyAccess';
+export * from './auth/shared/getProbandStudy';
 export * from './config/configModel';
 export * from './config/configUtils';
 export * from './config/globalConfig';
@@ -38,3 +46,4 @@ export * from './utils/sanitizeHtml';
 export * from './utils/writeIntoArrayStream';
 export * from './utils/types';
 export * from './utils/streamTimeout';
+export * from './utils/lockAnalyzer';

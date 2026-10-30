@@ -20,7 +20,7 @@ export class StudyAccessesHandler {
     request
   ): Promise<StudyAccessDto[]> => {
     return await StudyAccessesInteractor.getStudyAccesses(
-      request.params['studyName'] as string
+      request.params['studyName']!
     );
   };
 
@@ -32,7 +32,7 @@ export class StudyAccessesHandler {
   ): Promise<StudyAccessDto> => {
     return await StudyAccessesInteractor.createStudyAccess({
       ...(request.payload as StudyAccessDto),
-      studyName: request.params['studyName'] as string,
+      studyName: request.params['studyName']!,
     });
   };
 
@@ -44,8 +44,8 @@ export class StudyAccessesHandler {
   ): Promise<StudyAccessDto> => {
     return await StudyAccessesInteractor.updateStudyAccessLevel({
       ...(request.payload as StudyAccessDto),
-      studyName: request.params['studyName'] as string,
-      username: request.params['username'] as string,
+      studyName: request.params['studyName']!,
+      username: request.params['username']!,
     });
   };
 
@@ -56,8 +56,8 @@ export class StudyAccessesHandler {
     request
   ): Promise<null> => {
     await StudyAccessesInteractor.deleteStudyAccess(
-      request.params['studyName'] as string,
-      request.params['username'] as string
+      request.params['studyName']!,
+      request.params['username']!
     );
     return null;
   };

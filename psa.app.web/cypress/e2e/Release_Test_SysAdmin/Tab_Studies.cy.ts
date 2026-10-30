@@ -4,16 +4,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import short from 'short-uuid';
 import { TOTP } from 'totp-generator';
 
-import { generateRandomStudy, login, logout } from '../../support/commands';
+import { generateRandomStudy, login } from '../../support/commands';
 import {
   createProfessionalUser,
   loginSysAdmin,
   ProfessionalUser,
   UserCredentials,
 } from '../../support/user.commands';
-import short from 'short-uuid';
 
 const translator = short();
 
@@ -56,7 +56,7 @@ describe('Release Test, role: "SysAdmin", Studies', () => {
 
     cy.get('[data-e2e="filter"]').type(study.name);
     cy.get('[data-e2e="study-list"]').contains(study.name);
-    logout(false);
+    cy.logoutProfessional();
 
     // Login as Forscher and check if totp is required
     createProfessionalUser(forscher, study.name).then((credentials) => {

@@ -4,29 +4,31 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { StudyProfessionalSummaryComponent } from './study-professional-summary.component';
-import { CurrentUser } from '../../../_services/current-user.service';
-import { MockDirective, MockPipe, MockProvider } from 'ng-mocks';
-import { createStudy } from '../../../psa.app.core/models/instance.helper.spec';
-import { MatCardHarness } from '@angular/material/card/testing';
+import { CdkCopyToClipboard } from '@angular/cdk/clipboard';
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { MatCardModule } from '@angular/material/card';
-import { MatDividerModule } from '@angular/material/divider';
+import { ChangeDetectionStrategy } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonModule } from '@angular/material/button';
-import { TranslatePipe } from '@ngx-translate/core';
-import { StudyStatusPipe } from '../../../pipes/study-status.pipe';
 import { MatButtonHarness } from '@angular/material/button/testing';
-import { By } from '@angular/platform-browser';
-import { MatTooltip } from '@angular/material/tooltip';
-import { CdkCopyToClipboard } from '@angular/cdk/clipboard';
-import { NgLetDirective } from '../../../_directives/ng-let.directive';
+import { MatCardModule } from '@angular/material/card';
+import { MatCardHarness } from '@angular/material/card/testing';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
+import { By } from '@angular/platform-browser';
+import { TranslatePipe } from '@ngx-translate/core';
+import { MockDirective, MockPipe, MockProvider } from 'ng-mocks';
+
+import { NgLetDirective } from '../../../_directives/ng-let.directive';
+import { CurrentUser } from '../../../_services/current-user.service';
+import { StudyStatusPipe } from '../../../pipes/study-status.pipe';
+import { createStudy } from '../../../psa.app.core/models/instance.helper.spec';
+
+import { StudyProfessionalSummaryComponent } from './study-professional-summary.component';
+
 import SpyObj = jasmine.SpyObj;
 import createSpyObj = jasmine.createSpyObj;
-import { ChangeDetectionStrategy } from '@angular/core';
 
 describe('StudyProfessionalSummaryComponent', () => {
   let component: StudyProfessionalSummaryComponent;

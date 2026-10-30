@@ -12,9 +12,11 @@ import {
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
+
 import { ComplianceService } from 'src/app/psa.app.core/providers/compliance-service/compliance-service';
-import { ComplianceManager } from '../_services/compliance-manager.service';
+
 import { AlertService } from '../_services/alert.service';
+import { ComplianceManager } from '../_services/compliance-manager.service';
 import { CurrentUser } from '../_services/current-user.service';
 
 @Injectable({

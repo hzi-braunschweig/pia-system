@@ -171,7 +171,7 @@ describe('AnswerValidatorService', () => {
     };
 
     for (const [key, typeTestCases] of Object.entries(testCases)) {
-      const answerType = parseInt(key);
+      const answerType = Number.parseInt(key);
       const answerTypeString = AnswerService.getAnswerTypeString(answerType);
 
       context(`answer type "${answerTypeString}"`, () => {

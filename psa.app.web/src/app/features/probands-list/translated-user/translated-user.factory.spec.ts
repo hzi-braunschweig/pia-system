@@ -4,14 +4,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { TestBed } from '@angular/core/testing';
 import { DatePipe } from '@angular/common';
+import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
-import { TranslatedUserFactory } from './translated-user.factory';
+
 import { AccountStatusPipe } from '../../../pipes/account-status.pipe';
-import { TranslatedUser } from './translated-user.model';
 import { createProband } from '../../../psa.app.core/models/instance.helper.spec';
 import { ProbandOrigin } from '../../../psa.app.core/models/proband';
+
+import { TranslatedUserFactory } from './translated-user.factory';
+import { TranslatedUser } from './translated-user.model';
 
 describe('TranslatedUserFactory', () => {
   let service: TranslatedUserFactory;

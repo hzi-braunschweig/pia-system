@@ -4,14 +4,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { login } from '../../../support/commands';
+import { createRandomMailAddress } from '../../../support/helper.commands';
+import { Study } from '../../../support/study.commands';
 import {
   createRandomProband,
-  fetchEmailVerificationLinkForUserFromMailHog,
-  fetchWelcomeMailForUserFromMailHog,
+  fetchEmailVerificationLinkForUser,
+  fetchWelcomeMailForUser,
 } from '../../../support/user.commands';
-import { login } from '../../../support/commands';
-import { Study } from '../../../support/study.commands';
-import { createRandomMailAddress } from '../../../support/helper.commands';
 
 describe('Registration', () => {
   const pseudonymRegex = /dev-\d{8}/m;
@@ -44,7 +44,7 @@ describe('Registration', () => {
         'Sie müssen Ihre E-Mail-Adresse verifizieren, um den Account zu aktivieren.'
       );
 
-      fetchEmailVerificationLinkForUserFromMailHog(probandMail).then(
+      fetchEmailVerificationLinkForUser(probandMail).then(
         (verificationLink) => {
           cy.wait(1000);
 
@@ -78,11 +78,11 @@ describe('Registration', () => {
         'Sie müssen Ihre E-Mail-Adresse verifizieren, um den Account zu aktivieren.'
       );
 
-      fetchEmailVerificationLinkForUserFromMailHog(probandMail)
+      fetchEmailVerificationLinkForUser(probandMail)
         .then((verificationLink) => {
           cy.wait(1000); // wait for registration event to be processed
           cy.visit(verificationLink);
-          return fetchWelcomeMailForUserFromMailHog(probandMail);
+          return fetchWelcomeMailForUser(probandMail);
         })
         .then((body) => {
           expect(body).contains(
@@ -143,7 +143,7 @@ describe('Registration', () => {
   });
 
   it('should not be possible to register for a non-existing study', () => {
-    cy.createRandomStudy(false).then((study) => {
+    cy.createRandomStudy(false).then(() => {
       cy.visit('/registration/this-is-a-invalid-group-id');
 
       cy.get('[data-e2e="auth-content"]').contains(

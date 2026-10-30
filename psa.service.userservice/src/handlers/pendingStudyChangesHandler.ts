@@ -4,9 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { PendingStudyChangesInteractor } from '../interactors/pendingStudyChangesInteractor';
 import { Lifecycle } from '@hapi/hapi';
-import { AccessToken } from '@pia/lib-service-core';
+import { PendingStudyChangesInteractor } from '../interactors/pendingStudyChangesInteractor';
 import { PendingStudyChangeRequest } from '../models/pendingStudyChange';
 
 export class PendingStudyChangesHandler {
@@ -15,7 +14,7 @@ export class PendingStudyChangesHandler {
    */
   public static createOne: Lifecycle.Method = async (request) => {
     return PendingStudyChangesInteractor.createPendingStudyChange(
-      request.auth.credentials as AccessToken,
+      request.auth.credentials,
       request.payload as PendingStudyChangeRequest
     );
   };
@@ -25,8 +24,8 @@ export class PendingStudyChangesHandler {
    */
   public static updateOne: Lifecycle.Method = async (request) => {
     return PendingStudyChangesInteractor.updatePendingStudyChange(
-      request.auth.credentials as AccessToken,
-      request.params['id'] as number
+      request.auth.credentials,
+      request.params['id'] as unknown as number
     );
   };
 
@@ -35,8 +34,8 @@ export class PendingStudyChangesHandler {
    */
   public static deleteOne: Lifecycle.Method = async (request) => {
     return PendingStudyChangesInteractor.deletePendingStudyChange(
-      request.auth.credentials as AccessToken,
-      request.params['id'] as number
+      request.auth.credentials,
+      request.params['id'] as unknown as number
     );
   };
 }

@@ -4,13 +4,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { DialogChangeComplianceComponent } from './dialog-change-compliance';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { AppModule } from '../app.module';
 import { fakeAsync, tick } from '@angular/core/testing';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+
+import { AppModule } from '../app.module';
 import { DialogChangeComplianceData } from '../pages/probands/probands-personal-info/probands-personal-info.component';
 import { UserService } from '../psa.app.core/providers/user-service/user.service';
+
+import { DialogChangeComplianceComponent } from './dialog-change-compliance';
+
 import createSpyObj = jasmine.createSpyObj;
 import SpyObj = jasmine.SpyObj;
 import createSpy = jasmine.createSpy;

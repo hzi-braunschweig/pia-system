@@ -44,7 +44,7 @@ export class NotificationHandler {
   public static async getOne(this: void, request: Request): Promise<unknown> {
     return NotificationInteractor.getNotification(
       request.auth.credentials,
-      request.params['id'] as number
+      request.params['id'] as unknown as number
     );
   }
 }

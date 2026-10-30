@@ -5,16 +5,19 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { ComplianceGuard } from './compliance.guard';
-import { MockBuilder } from 'ng-mocks';
-import { AppModule } from '../app.module';
-import { ComplianceService } from '../psa.app.core/providers/compliance-service/compliance-service';
 import {
   ActivatedRouteSnapshot,
   Router,
   RouterStateSnapshot,
 } from '@angular/router';
+import { MockBuilder } from 'ng-mocks';
+
 import { CurrentUser } from '../_services/current-user.service';
+import { AppModule } from '../app.module';
+import { ComplianceService } from '../psa.app.core/providers/compliance-service/compliance-service';
+
+import { ComplianceGuard } from './compliance.guard';
+
 import SpyObj = jasmine.SpyObj;
 import createSpyObj = jasmine.createSpyObj;
 

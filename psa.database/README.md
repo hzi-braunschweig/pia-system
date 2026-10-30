@@ -1,8 +1,6 @@
 # psa.database
 
-### Connect to DB in local container
-
-`export PGPASSWORD=superpassword && psql -h localhost -p 5432 -d pia_database -U superuser`
+QPIA medical research data
 
 ## Creating migrations
 
@@ -17,7 +15,7 @@
 ### Migrating a service to its own DB schema
 
 The long term goal is that every microservice owns its own database schema. In qPIA this is already the case for
-loggingservice and sormasservice. In order to migrate more services to its own schemas, the following script should be
+loggingservice. In order to migrate more services to its own schemas, the following script should be
 used as a template for creating the corresponding database role. Create a new migration script, add the following lines
 and replace `<servicename>` by the name of the specific microservice for which the role should be created.
 
@@ -55,7 +53,7 @@ Therefore, the migration.patch has to be updated.
 
 ```bash
 # extract the entrypoint from the postgres image that should be used
-docker run -v $PWD:/data -it --rm postgres:<version> cp docker-entrypoint.sh /data
+docker run -v $PWD:/data -it --rm postgres:<version> cp /usr/local/bin/docker-entrypoint.sh /data
 
 # create a copy for later comparison
 cp docker-entrypoint.sh docker-entrypoint.sh.original
@@ -75,3 +73,43 @@ diff -u docker-entrypoint.sh.original docker-entrypoint.sh | sed 's/docker-entry
 ## Cron-Jobs (implemented using Jobber)
 
 - Every sunday on 23:45 we are running a vacuumdb --full.
+
+## Running SQL commands in the database
+
+The database container includes a convenience script `/usr/bin/sql` that provides easy access to the PostgreSQL database without needing to manually specify connection parameters or expose passwords.
+
+### Accessing the database in Kubernetes
+
+To run SQL commands in the database pod, first identify the pod name - it should be `qpiaservice-0` for qPIA:
+
+```bash
+kubectl get pods
+```
+
+Then execute the `sql` command inside the container. This will open a PostgreSQL session connected to the `pia_database` database as the `superuser`.
+
+### Running SQL commands
+
+**Interactive mode:**
+
+```bash
+kubectl exec -it qpiaservice-0 -- sql
+```
+
+**Execute a single SQL command:**
+
+```bash
+kubectl exec -it qpiaservice-0 -- sql -c "SELECT version();"
+```
+
+**Execute SQL from a file:**
+
+```bash
+kubectl exec -i qpiaservice-0 -- sql < your-script.sql
+```
+
+**Execute SQL from stdin:**
+
+```bash
+echo "SELECT COUNT(*) FROM your_table;" | kubectl exec -i qpiaservice-0 -- sql
+```

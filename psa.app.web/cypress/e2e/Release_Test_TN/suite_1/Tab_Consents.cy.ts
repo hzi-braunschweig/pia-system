@@ -4,6 +4,17 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import path from 'path';
+
+import short from 'short-uuid';
+
+import {
+  createProfessionalUser,
+  loginProfessional,
+  UserCredentials,
+} from 'cypress/support/user.commands';
+
+import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
 import {
   changePassword,
   createConsentForStudy,
@@ -15,13 +26,6 @@ import {
   getCredentialsForProbandByUsername,
   login,
 } from '../../../support/commands';
-import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
-import {
-  createProfessionalUser,
-  loginProfessional,
-  UserCredentials,
-} from 'cypress/support/user.commands';
-import short from 'short-uuid';
 
 const translator = short();
 
@@ -39,9 +43,13 @@ const testProbandConsent = {
 };
 
 const probandAppUrl = '/';
+const downloadsFolder = Cypress.config('downloadsFolder');
 
 describe('Vorlage_test_TN_web_210127 -> release_test_TN_web -> Reiter: Einwilligungen', () => {
   beforeEach(() => {
+    // Clean up downloads folder to avoid file accumulation
+    cy.task('deleteFolder', downloadsFolder);
+
     study = generateRandomStudy();
     proband = generateRandomProbandForStudy();
     ut = {
@@ -82,7 +90,7 @@ describe('Vorlage_test_TN_web_210127 -> release_test_TN_web -> Reiter: Einwillig
   it('Ohne Zustimmung zur App-Nutzung darf Appnutzung nicht möglich sein', () => {
     cy.visit(probandAppUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.expectPathname('/compliance');
     cy.get('[data-e2e="e2e-sidenav-content"]').contains('Startseite').click();
@@ -100,7 +108,7 @@ describe('Vorlage_test_TN_web_210127 -> release_test_TN_web -> Reiter: Einwillig
   it('Prüfen, ob nur Buttons vorhanden sind, die dort sein dürfen', () => {
     cy.visit(probandAppUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-compliance-edit-component-header"]').contains(
       study.name
@@ -153,7 +161,7 @@ describe('Vorlage_test_TN_web_210127 -> release_test_TN_web -> Reiter: Einwillig
   it('Die Menüpunkte (z.B. Laborergebnisse) werden enstprechend der Einwilligung angezeigt bzw. nicht angezeigt.', () => {
     cy.visit(probandAppUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
     cy.get('[data-e2e="e2e-sidenav-content"]').click();
     cy.get('[data-e2e="e2e-sidenav-content"]')
       .contains('Laborergebnisse')
@@ -207,7 +215,7 @@ describe('Vorlage_test_TN_web_210127 -> release_test_TN_web -> Reiter: Einwillig
   it('Bei Zustimmung: Einwilligungstext wird angezeigt', () => {
     cy.visit(probandAppUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-consent-name-lastname"]')
       .find('label')
@@ -281,7 +289,7 @@ describe('Vorlage_test_TN_web_210127 -> release_test_TN_web -> Reiter: Einwillig
   it('Bei Zustimmung:  Einwilligung ist als PDF downloadbar', () => {
     cy.visit(probandAppUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-consent-name-lastname"]').find('input').type('Doe');
     cy.get('[data-e2e="e2e-consent-name-firstname"]')
@@ -311,5 +319,18 @@ describe('Vorlage_test_TN_web_210127 -> release_test_TN_web -> Reiter: Einwillig
       .contains(/Einwilligung|Consents/)
       .click();
     cy.get('[data-e2e="e2e-compliance-edit-download-pdf-button"]').click();
+
+    // Verify the PDF download completed successfully
+    // The filename is dynamic: Einwilligung_<study-name>_<pseudonym>.pdf
+    // The task will retry for up to 60 seconds waiting for the file to appear
+    cy.task('findPdfInFolder', downloadsFolder).then((pdfFileName) => {
+      expect(pdfFileName).to.not.be.null;
+      expect(pdfFileName).to.match(/^Einwilligung_.*\.pdf$/);
+
+      // Verify the file is readable and has content
+      cy.readFile(path.join(downloadsFolder, pdfFileName as string), 'binary')
+        .should('exist')
+        .and('have.length.greaterThan', 0);
+    });
   });
 });

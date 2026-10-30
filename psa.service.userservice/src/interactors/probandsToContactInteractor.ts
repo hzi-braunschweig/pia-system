@@ -4,19 +4,19 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import pgHelper from '../services/postgresqlHelper';
-import { AccessToken, asyncMap } from '@pia/lib-service-core';
+import { asyncMap, RequestAuthCredentials } from '@pia/lib-service-core';
+import { AccountStatus } from '../models/accountStatus';
 import {
   ProbandsToContactRequest,
   ProbandToContact,
   ProbandToContactDto,
 } from '../models/probandsToContact';
+import pgHelper from '../services/postgresqlHelper';
 import { ProbandAccountService } from '../services/probandAccountService';
-import { AccountStatus } from '../models/accountStatus';
 
 export class ProbandsToContactInteractor {
   public static async getProbandsToContact(
-    decodedToken: AccessToken
+    decodedToken: RequestAuthCredentials
   ): Promise<ProbandToContactDto[]> {
     try {
       const probandsToContact = (await pgHelper.getProbandsToContact(

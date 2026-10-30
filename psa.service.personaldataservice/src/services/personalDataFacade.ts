@@ -4,13 +4,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { StudyName, Pseudonym } from '@pia/lib-publicapi';
+import type { StudyName, Pseudonym } from '@pia/lib-publicapi';
 import {
   PersonalDataPatchRequestDto,
   PersonalDataPatchResponseDto,
   mapPersonalDataDtoToPersonalDataModel,
   mapPersonalDataModelToPersonalDataDto,
-} from '../controllers/dtos/personalDataRequestDto';
+} from '../controllers/public/dtos/personalDataRequestDto';
 import { PersonalDataService } from './personalDataService';
 import { userserviceClient } from '../clients/userserviceClient';
 import { ParticipantNotFoundError, StudyNotFoundError } from '../errors';

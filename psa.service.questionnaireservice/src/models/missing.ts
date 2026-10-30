@@ -4,18 +4,20 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-export enum Missing {
+export const Missing = {
   // answer is missing because the question was optional
-  Unobtainable = '-9999',
+  Unobtainable: -9999,
   // answer is missing because the question or questionnaire was not shown due to a condition
-  NotApplicable = '-8888',
+  NotApplicable: -8888,
   // answer is missing because the question was multiple choice and the option was not selected
-  NoOrUnobtainable = '-7777',
+  NoOrUnobtainable: -7777,
   // answer is missing because the questionnaire was not released
-  NotReleased = '-6666',
-}
+  NotReleased: -6666,
+} as const;
 
-export function getMissingString(missing: number | Missing): string {
+export type MissingCode = (typeof Missing)[keyof typeof Missing];
+
+export function getMissingString(missing: number): string {
   switch (missing) {
     case Missing.NotApplicable:
       return 'notapplicable';

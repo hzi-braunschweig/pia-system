@@ -4,17 +4,17 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { AccessToken } from '@pia/lib-service-core';
+import Boom from '@hapi/boom';
+import { RequestAuthCredentials } from '@pia/lib-service-core';
 import { QuestionnaireInstanceQueue } from '../models/questionnaireInstanceQueue';
 import pgHelper from '../services/postgresqlHelper';
-import Boom from '@hapi/boom';
 
 export class QueuesInteractor {
   /**
    * Gets all queues for a proband
    */
   public static async getAllQueues(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     username: string
   ): Promise<QuestionnaireInstanceQueue[]> {
     if (decodedToken.username !== username) {
@@ -29,7 +29,7 @@ export class QueuesInteractor {
   }
 
   public static async deleteOneQueue(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string,
     instanceId: string
   ): Promise<void> {

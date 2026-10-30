@@ -6,14 +6,15 @@
 
 import Boom from '@hapi/boom';
 
-import complianceInteractor from '../interactors/complianceInteractor';
 import {
   Lifecycle,
+  Request,
   ResponseObject,
   ResponseToolkit,
-  Request,
 } from '@hapi/hapi';
-import { AccessToken, hasRealmRole } from '@pia/lib-service-core';
+import { hasRealmRole } from '@pia/lib-service-core';
+
+import complianceInteractor from '../interactors/complianceInteractor';
 import { ComplianceReq, ComplianceRes } from '../model/compliance';
 import { withAppLocale } from '../utils/requestAppLocale';
 
@@ -27,15 +28,15 @@ export class ComplianceHandler {
 
       return complianceInteractor.getComplianceAgree(
         request,
-        request.params['studyName'] as string,
-        request.params['pseudonym'] as string
+        request.params['studyName']!,
+        request.params['pseudonym']!
       );
     } else if (hasRealmRole('Untersuchungsteam', request.auth.credentials)) {
       return ComplianceHandler.mapToComplianceAgreeWithoutData(
         await complianceInteractor.getComplianceAgree(
           request,
-          request.params['studyName'] as string,
-          request.params['pseudonym'] as string
+          request.params['studyName']!,
+          request.params['pseudonym']!
         )
       );
     } else {
@@ -46,20 +47,20 @@ export class ComplianceHandler {
   public static getComplianceAgreeById: Lifecycle.Method = async (request) => {
     return await complianceInteractor.getComplianceAgreeByComplianceId(
       request.params['id'],
-      request.params['studyName'] as string
+      request.params['studyName']!
     );
   };
 
   public static getCompliancesForProfessional: Lifecycle.Method = async (
     request
   ) => {
-    const { studies } = request.auth.credentials as AccessToken;
+    const { studies } = request.auth.credentials;
 
     return complianceInteractor.getCompliancesForProfessional(request, studies);
   };
 
   public static postComplianceAgree: Lifecycle.Method = async (request) => {
-    const decodedToken = request.auth.credentials as AccessToken;
+    const decodedToken = request.auth.credentials;
 
     if (hasRealmRole('Proband', decodedToken)) {
       this.assertRequestedPseudonymMatchesUsername(request);
@@ -67,8 +68,8 @@ export class ComplianceHandler {
 
     return complianceInteractor.createComplianceAgree(
       withAppLocale(request),
-      request.params['studyName'] as string,
-      request.params['pseudonym'] as string,
+      request.params['studyName']!,
+      request.params['pseudonym']!,
       request.payload as ComplianceReq
     );
   };
@@ -81,8 +82,8 @@ export class ComplianceHandler {
 
     const pdfBuffer = await complianceInteractor.getComplianceAgreePdf(
       request,
-      request.params['studyName'] as string,
-      request.params['pseudonym'] as string
+      request.params['studyName']!,
+      request.params['pseudonym']!
     );
     return ComplianceHandler._createPdfResponse(pdfBuffer, h);
   };
@@ -94,8 +95,8 @@ export class ComplianceHandler {
     const pdfBuffer =
       await complianceInteractor.getComplianceAgreePdfByComplianceId(
         request,
-        request.params['id'] as number,
-        request.params['studyName'] as string
+        request.params['id'] as unknown as number,
+        request.params['studyName']!
       );
     return ComplianceHandler._createPdfResponse(pdfBuffer, h);
   };
@@ -107,15 +108,15 @@ export class ComplianceHandler {
 
     return complianceInteractor.getComplianceAgreeNeeded(
       withAppLocale(request),
-      request.params['studyName'] as string,
-      request.params['pseudonym'] as string
+      request.params['studyName']!,
+      request.params['pseudonym']!
     );
   };
 
   private static assertRequestedPseudonymMatchesUsername(
     request: Request
   ): void {
-    if (request.params['pseudonym'] !== request.auth.credentials['username']) {
+    if (request.params['pseudonym'] !== request.auth.credentials.username) {
       throw Boom.forbidden('Probands can only access own compliances');
     }
   }

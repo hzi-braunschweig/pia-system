@@ -35,10 +35,11 @@
       </mat-form-field>
 
       <div class="test-proband-filter">
-        <label>
+        <label for="test-proband-filter">
           <small>{{ 'PROBANDEN.TESTPROBAND' | translate }}</small>
         </label>
         <mat-radio-group
+          id="test-proband-filter"
           (change)="updateFilter()"
           [(ngModel)]="activeFilter.isTestproband"
         >
@@ -152,6 +153,7 @@
             <td mat-cell *matCellDef="let row">
               <ng-container *ngFor="let button of action.value.buttons">
                 <button
+                  id="action-button-{{ button.label }}"
                   mat-button
                   *ngIf="isShown(row.userObject, button)"
                   color="accent"
@@ -160,7 +162,9 @@
                   data-e2e="e2e-compliance-management-show-consent-button"
                 >
                   <mat-icon>{{ button.icon }}</mat-icon>
-                  <label>{{ button.label }}</label>
+                  <label for="action-button-{{ button.label }}">{{
+                    button.label
+                  }}</label>
                 </button>
               </ng-container>
             </td>

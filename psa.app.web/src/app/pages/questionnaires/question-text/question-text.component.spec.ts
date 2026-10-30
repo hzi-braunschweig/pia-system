@@ -6,6 +6,7 @@
 import { MatIcon } from '@angular/material/icon';
 import { MockBuilder, MockInstance, MockRender, ngMocks } from 'ng-mocks';
 import { MarkdownComponent } from 'ngx-markdown';
+
 import { QuestionTextComponent } from './question-text.component';
 
 describe('QuestionTextComponent', () => {

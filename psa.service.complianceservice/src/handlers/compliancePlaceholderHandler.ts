@@ -18,7 +18,7 @@ export class CompliancePlaceholderHandler {
     async (request) => {
       return compliancePlaceholderInteractor.getComplianceQuestionnairePlaceholders(
         withAppLocale(request),
-        request.params['studyName'] as string
+        request.params['studyName']!
       );
     };
 
@@ -26,7 +26,7 @@ export class CompliancePlaceholderHandler {
     async (request) => {
       return compliancePlaceholderInteractor.createNewComplianceQuestionnairePlaceholder(
         withAppLocale(request),
-        request.params['studyName'] as string,
+        request.params['studyName']!,
         request.payload as GenericFieldDescription
       );
     };

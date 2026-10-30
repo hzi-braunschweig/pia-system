@@ -4,13 +4,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { fakeAsync, tick } from '@angular/core/testing';
+import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
 
 import { AppModule } from '../../../app.module';
-import { ScanDialogComponent } from './scan-dialog.component';
 import { Study } from '../../../psa.app.core/models/study';
+
+import { ScanDialogComponent } from './scan-dialog.component';
 
 describe('ScanDialogComponent', () => {
   let fixture: MockedComponentFixture;

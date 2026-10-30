@@ -4,15 +4,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {
-  createProfessionalUser,
-  loginProfessional,
-  ProfessionalUser,
-  UserCredentials,
-} from '../../support/user.commands';
-import 'cypress-file-upload';
 import path from 'path';
+
 import short from 'short-uuid';
+
+import { ADMIN_APP_URL } from 'cypress/support/constants';
+import { Study } from 'cypress/support/study.commands';
+
 import { CreateProbandRequest } from '../../../src/app/psa.app.core/models/proband';
 import {
   changePassword,
@@ -25,8 +23,12 @@ import {
   login,
 } from '../../support/commands';
 import { expectLocation } from '../../support/helper.commands';
-import { ADMIN_APP_URL } from 'cypress/support/constants';
-import { Study } from 'cypress/support/study.commands';
+import {
+  createProfessionalUser,
+  loginProfessional,
+  ProfessionalUser,
+  UserCredentials,
+} from '../../support/user.commands';
 
 const translator = short();
 
@@ -171,13 +173,13 @@ describe('Release Test, role: "Forscher", Administration', () => {
       .eq(0)
       .click();
 
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('Wie heißen Sie?');
 
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -190,13 +192,13 @@ describe('Release Test, role: "Forscher", Administration', () => {
       .parent()
       .click();
 
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(1)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('Wie alt sind Sie?');
 
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(1)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -205,18 +207,17 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('[data-e2e="e2e-save-questionnaire-button"]').click();
     cy.get('#confirmbutton').click();
 
-    cy.get('[data-e2e="e2e-logout"]').click();
+    cy.logoutProfessional();
 
     cy.visit(probandAppUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-sidenav-content"]').contains('Fragebögen').click();
 
     cy.get('[data-e2e="e2e-questionnaire-name"]').contains('Test Fragebogen');
 
-    cy.get('[data-e2e="e2e-logout"]').click();
-    cy.get('#confirmButton').click();
+    cy.logoutParticipant();
 
     const proband2 = generateRandomProbandForStudy();
 
@@ -228,7 +229,7 @@ describe('Release Test, role: "Forscher", Administration', () => {
         getCredentialsForProbandByUsername(proband2.pseudonym, token).then(
           (creds) => {
             login(creds.username, creds.password);
-            changePassword(creds.password, newPassword);
+            changePassword(newPassword);
           }
         );
       });
@@ -262,12 +263,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="button"]')
       .eq(0)
       .click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('Wie alt sind Sie?');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -317,11 +318,11 @@ describe('Release Test, role: "Forscher", Administration', () => {
       .parent()
       .click();
 
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('Bitte beschreiben sie Ihre Symptome');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
 
@@ -330,12 +331,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('[data-e2e="e2e-save-questionnaire-button"]').click();
     cy.get('#confirmbutton').click();
 
-    cy.get('[data-e2e="e2e-logout"]').click();
+    cy.logoutProfessional();
 
     // Login as Proband
     cy.visit(probandAppUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-sidenav-content"]').contains('Fragebögen').click();
 
@@ -391,7 +392,7 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="button"]')
       .eq(0)
       .click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
@@ -405,7 +406,7 @@ describe('Release Test, role: "Forscher", Administration', () => {
     );
 
     // Open answer option, set to single choice and edit text fields
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -667,12 +668,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
       .first()
       .parent()
       .click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('What is your name?');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -707,8 +708,9 @@ describe('Release Test, role: "Forscher", Administration', () => {
 
     cy.get('[data-e2e="publish-mode-adapt"]').click();
 
-    cy.get('[data-e2e="file-input"]').attachFile(
-      'questionnnaire_for_importing.json'
+    cy.get('[data-e2e="file-input"]').selectFile(
+      'cypress/fixtures/questionnnaire_for_importing.json',
+      { force: true }
     );
 
     cy.get('[data-e2e="import-button"]').click();
@@ -860,12 +862,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
       .first()
       .parent()
       .click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('Where are you from?');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -915,12 +917,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
       .first()
       .parent()
       .click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('How old are you?');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -930,12 +932,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('#confirmbutton').click();
 
     // Logout
-    cy.get('[data-e2e="e2e-logout"]').click();
+    cy.logoutProfessional();
 
     // Login as Proband
     cy.visit(probandAppUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-sidenav-content"]').contains('Fragebögen').click();
 
@@ -948,8 +950,7 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('[data-e2e="e2e-save-questionnaire-and-exit"]').click();
 
     // Logout
-    cy.get('[data-e2e="e2e-logout"]').click();
-    cy.get('#confirmButton').click();
+    cy.logoutParticipant();
     expectLocation(probandAuthFormUrl);
 
     // Login as forscher
@@ -974,12 +975,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('[data-e2e="e2e-add-new-question-button"]').click();
 
     cy.get('[data-e2e="e2e-question-expansion-panel"]').first().click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .first()
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('Are you over 18');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .first()
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -1007,7 +1008,7 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('#confirmbutton').click();
 
     // Logout
-    cy.get('[data-e2e="e2e-logout"]').click();
+    cy.logoutProfessional();
 
     // Login as Proband
     cy.visit(probandAppUrl);
@@ -1024,8 +1025,7 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('[data-e2e="e2e-save-questionnaire-and-exit"]').click();
 
     // Logout
-    cy.get('[data-e2e="e2e-logout"]').click();
-    cy.get('#confirmButton').click();
+    cy.logoutParticipant();
     expectLocation(probandAuthFormUrl);
 
     const proband1 = generateRandomProbandForStudy();
@@ -1040,7 +1040,7 @@ describe('Release Test, role: "Forscher", Administration', () => {
       })
       .then((cred) => {
         login(cred.username, cred.password);
-        changePassword(cred.password, newPassword);
+        changePassword(newPassword);
 
         cy.get('[data-e2e="e2e-sidenav-content"]')
           .contains('Fragebögen')
@@ -1085,12 +1085,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
       .first()
       .parent()
       .click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('Where are you from?');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -1100,12 +1100,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('#confirmbutton').click();
 
     // Logout
-    cy.get('[data-e2e="e2e-logout"]').click();
+    cy.logoutProfessional();
 
     // Login as Proband A
     cy.visit(probandAppUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-sidenav-content"]').contains('Fragebögen').click();
 
@@ -1178,12 +1178,11 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('#confirmButton').click();
 
     // Logout
-    cy.get('[data-e2e="e2e-logout"]').click();
-    cy.get('#confirmButton').click();
+    cy.logoutParticipant();
 
     // Login as Proband B
     login(probandCredentialsB.username, probandCredentialsB.password);
-    changePassword(probandCredentialsB.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-sidenav-content"]').contains('Fragebögen').click();
 
@@ -1227,12 +1226,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
 
     // Add Free text
     cy.get('#mat-expansion-panel-header-0').click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('Where are you from?');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -1289,36 +1288,36 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="button"]')
       .eq(3)
       .click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(3)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('What is a gender?');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(3)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
     cy.get('[data-e2e="option"]').contains('Einzelauswahl').click();
 
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(3)
       .find('mat-form-field:has(label:contains("Wert 1"))')
       .find('input')
       .focus()
       .type('Male');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(3)
       .find('mat-form-field:has(label:contains("Code 1"))')
       .find('input')
       .focus()
       .type('0');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(3)
       .find('mat-form-field:has(label:contains("Wert 2"))')
       .find('input')
       .focus()
       .type('Female');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(3)
       .find('mat-form-field:has(label:contains("Code 2"))')
       .find('input')
@@ -1330,12 +1329,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="button"]')
       .eq(4)
       .click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(4)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('When is your birthday?');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(4)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -1346,12 +1345,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="button"]')
       .eq(5)
       .click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(5)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('Pleas scan the probe');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(5)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -1362,12 +1361,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="button"]')
       .eq(6)
       .click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(6)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('PZN');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(6)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -1378,12 +1377,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="button"]')
       .eq(7)
       .click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(7)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('Please upload your Photo');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(7)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -1394,12 +1393,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
     cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="button"]')
       .eq(8)
       .click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(8)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('Please add Timestamp');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(8)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();
@@ -1438,12 +1437,12 @@ describe('Release Test, role: "Forscher", Administration', () => {
       .first()
       .parent()
       .click();
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-question-text-input"]')
       .focus()
       .type('Where are you from?');
-    cy.get('[data-e2e="e2e-question-expansion-panel"] > [role="region"]')
+    cy.get('[data-e2e="e2e-question-expansion-panel"] > * > [role="region"]')
       .eq(0)
       .find('[data-e2e="e2e-answer-type-select-dropdown"]')
       .click();

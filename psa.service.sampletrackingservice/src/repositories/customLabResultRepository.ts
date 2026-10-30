@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { EntityRepository, getRepository, Repository } from 'typeorm';
+import type { Pseudonym } from '@pia/lib-publicapi';
+import { Repository } from 'typeorm';
 import { LabResult, StudyStatus } from '../entities/labResult';
 import {
   LabResultDeleted,
@@ -12,17 +13,20 @@ import {
   LabResultNotFound,
 } from '../errors';
 import { SampleId } from '../models/customTypes';
-import { Pseudonym } from '@pia/lib-publicapi';
 
-@EntityRepository(LabResult)
-export class CustomLabResultRepository extends Repository<LabResult> {
+export class CustomLabResultRepository {
+  public constructor(private readonly repository: Repository<LabResult>) {}
+
+  public async save(labResult: LabResult): Promise<LabResult> {
+    return await this.repository.save(labResult);
+  }
+
   public async findOneForParticipant(
     id: SampleId,
     pseudonym: Pseudonym,
     dummyId?: SampleId
   ): Promise<LabResult> {
-    const repository = getRepository(LabResult);
-    const labResult = await repository.findOne({
+    const labResult = await this.repository.findOne({
       where: { id, pseudonym },
     });
 

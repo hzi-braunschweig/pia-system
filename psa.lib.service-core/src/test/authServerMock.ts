@@ -36,12 +36,16 @@ import { StatusCodes } from 'http-status-codes';
  * For more examples
  * @see tests/integration/auth.spec.ts
  */
-export class AuthServerMock {
-  private readonly instance: Interceptor = nock('http://authserver:5000').post(
-    `/realms/${this.realmName}/protocol/openid-connect/token/introspect`
-  );
+const authServerBaseUrl = 'http://authserver:5000';
 
-  private constructor(private readonly realmName: string) {}
+export class AuthServerMock {
+  private readonly instance: Interceptor;
+
+  private constructor(private readonly realmName: string) {
+    this.instance = nock(authServerBaseUrl).post(
+      `/realms/${this.realmName}/protocol/openid-connect/token/introspect`
+    );
+  }
 
   public static probandRealm(this: void): AuthServerMock {
     return new AuthServerMock('pia-proband-realm');

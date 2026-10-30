@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {
-  createProfessionalUser,
-  loginProfessional,
-  ProfessionalUser,
-  UserCredentials,
-} from '../../support/user.commands';
+import short from 'short-uuid';
+
+import { updateLabResultTemplateText } from 'cypress/support/sample-tracking.commands';
+import { createStudy, selectStudy } from 'cypress/support/study.commands';
+
+import { CreateProbandRequest } from '../../../src/app/psa.app.core/models/proband';
 import {
   changePassword,
   createPlannedProband,
@@ -18,13 +18,14 @@ import {
   generateRandomStudy,
   getCredentialsForProbandByUsername,
   login,
-  logout,
   RandomStudy,
 } from '../../support/commands';
-import { CreateProbandRequest } from '../../../src/app/psa.app.core/models/proband';
-import { createStudy, selectStudy } from 'cypress/support/study.commands';
-import { updateLabResultTemplateText } from 'cypress/support/sample-tracking.commands';
-import short from 'short-uuid';
+import {
+  createProfessionalUser,
+  loginProfessional,
+  ProfessionalUser,
+  UserCredentials,
+} from '../../support/user.commands';
 
 const translator = short();
 
@@ -107,12 +108,12 @@ describe('Release Test, role: "Forscher", Tab: Study Labresult Text', () => {
     );
     cy.get('[data-e2e="publish-text-button"]').click();
     cy.get('#confirmbutton').click();
-    logout(false);
+    cy.logoutProfessional();
 
     // updated text is shown to proband
     cy.visit(probandAppUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-sidenav-content"]').click();
     cy.get('[data-e2e="e2e-sidenav-content"]')
@@ -123,6 +124,6 @@ describe('Release Test, role: "Forscher", Tab: Study Labresult Text', () => {
 
     cy.contains('e2e template test text').should('exist');
 
-    logout();
+    cy.logoutParticipant();
   });
 });

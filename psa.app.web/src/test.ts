@@ -6,21 +6,27 @@
 
 // This file is required by karma.conf.js and loads recursively all the .spec and framework files
 
-import 'zone.js/testing';
+import { Direction, Directionality } from '@angular/cdk/bidi';
+import { EventEmitter } from '@angular/core';
 import { getTestBed } from '@angular/core/testing';
 import {
   BrowserDynamicTestingModule,
   platformBrowserDynamicTesting,
 } from '@angular/platform-browser-dynamic/testing';
 import { MockInstance, ngMocks } from 'ng-mocks';
-import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 
 Error.stackTraceLimit = 0;
-Zone.assertZonePatched = function () {};
+Zone.assertZonePatched = function (): void {};
 
 // @see https://ng-mocks.sudo.eu/extra/auto-spy
 ngMocks.autoSpy('jasmine');
-ngMocks.globalExclude(NgxMaterialTimepickerModule);
+
+// Ensure Angular Material gets a Directionality with a change observable in tests
+ngMocks.defaultMock([Directionality], () => {
+  const change = new EventEmitter<Direction>();
+  const value: Direction = 'ltr';
+  return { value, change };
+});
 
 // auto restore MockInstances
 jasmine.getEnv().addReporter({
@@ -37,8 +43,5 @@ beforeAll(() => {
 // First, initialize the Angular testing environment.
 getTestBed().initTestEnvironment(
   BrowserDynamicTestingModule,
-  platformBrowserDynamicTesting(),
-  {
-    teardown: { destroyAfterEach: false },
-  }
+  platformBrowserDynamicTesting()
 );

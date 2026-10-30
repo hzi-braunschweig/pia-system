@@ -4,18 +4,20 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { TestBed } from '@angular/core/testing';
-import { ComplianceService } from './compliance-service';
-import { GenericFieldDescription } from '../../models/compliance';
-import { SegmentType, TemplateSegment } from '../../models/Segments';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
 import {
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+
+import { GenericFieldDescription } from '../../models/compliance';
+import { SegmentType, TemplateSegment } from '../../models/Segments';
+
+import { ComplianceService } from './compliance-service';
 
 describe('ComplianceService', () => {
   let httpMock: HttpTestingController;

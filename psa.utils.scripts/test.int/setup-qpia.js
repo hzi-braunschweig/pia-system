@@ -22,15 +22,6 @@ const setupQpia = {
       dbLogPassword: random.createRandomString(16),
       dbLogName: random.createRandomString(16),
 
-      dbSormasUser: 'sormas_' + random.createRandomString(16),
-      dbSormasPassword: random.createRandomString(16),
-      dbSormasName: random.createRandomString(16),
-
-      dbFeedbackStatisticUser:
-        'feedbackstatistic_' + random.createRandomString(16),
-      dbFeedbackStatisticPassword: random.createRandomString(16),
-      dbFeedbackStatisticName: random.createRandomString(16),
-
       dbEventHistoryUser: 'eventhistory_' + random.createRandomString(16),
       dbEventHistoryPassword: random.createRandomString(16),
       dbEventHistoryName: random.createRandomString(16),
@@ -51,19 +42,6 @@ const setupQpia = {
     config.env.DB_LOG_USER = config.dbLogUser;
     config.env.DB_LOG_PASSWORD = config.dbLogPassword;
     config.env.DB_LOG_DB = config.dbName;
-
-    config.env.DB_SORMAS_HOST = 'localhost';
-    config.env.DB_SORMAS_PORT = config.dbPort.toString();
-    config.env.DB_SORMAS_USER = config.dbSormasUser;
-    config.env.DB_SORMAS_PASSWORD = config.dbSormasPassword;
-    config.env.DB_SORMAS_DB = config.dbName;
-
-    config.env.DB_FEEDBACKSTATISTIC_HOST = 'localhost';
-    config.env.DB_FEEDBACKSTATISTIC_PORT = config.dbPort.toString();
-    config.env.DB_FEEDBACKSTATISTIC_USER = config.dbFeedbackStatisticUser;
-    config.env.DB_FEEDBACKSTATISTIC_PASSWORD =
-      config.dbFeedbackStatisticPassword;
-    config.env.DB_FEEDBACKSTATISTIC_DB = config.dbName;
 
     config.env.DB_EVENTHISTORY_HOST = 'localhost';
     config.env.DB_EVENTHISTORY_PORT = config.dbPort.toString();

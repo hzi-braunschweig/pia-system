@@ -128,6 +128,18 @@ export class UserserviceClient extends ServiceClient {
     return proband?.study ?? null;
   }
 
+  /**
+   * Returns whether the information portal is enabled for the given study
+   * (`StudyInternalDto.has_information_portal_enabled`).
+   *
+   * An unknown study (404) or a missing flag resolves to `false`; any other
+   * error (e.g. 5xx or transport failures) propagates to the caller.
+   */
+  public async isInformationPortalEnabled(studyName: string): Promise<boolean> {
+    const study = await this.getStudy(studyName);
+    return study?.has_information_portal_enabled ?? false;
+  }
+
   public async deleteProbanddata(
     pseudonym: string,
     keepUsageData: boolean,
@@ -164,9 +176,12 @@ export class UserserviceClient extends ServiceClient {
   }
 
   public async getStudy(studyName: string): Promise<StudyInternalDto | null> {
-    return await this.httpClient.get(`/user/studies/${studyName}`, {
-      returnNullWhenNotFound: true,
-    });
+    return await this.httpClient.get(
+      `/user/studies/${encodeURIComponent(studyName)}`,
+      {
+        returnNullWhenNotFound: true,
+      }
+    );
   }
 
   public async patchProband(

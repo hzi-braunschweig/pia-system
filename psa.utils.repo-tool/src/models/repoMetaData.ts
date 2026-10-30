@@ -28,13 +28,17 @@ export interface RepoMetaData {
   }[];
   /**
    * A List of all second level folders that contain a package.json with at least one of the scripts
-   * 'lint', 'test.unit' or 'test.int' which all need a `npm install`
+   * 'lint', 'test.unit' or 'test.int' which all need a `pnpm install`
    */
   npm: string[];
   /**
    * A List of all second level folders that contain a package.json with a 'lint' script
    */
   lint: string[];
+  /**
+   * A List of all second level folders that contain a package.json with a 'typecheck' script
+   */
+  typescript: string[];
   /**
    * A List of all second level folders that contain a package.json with a 'test.unit' script
    */

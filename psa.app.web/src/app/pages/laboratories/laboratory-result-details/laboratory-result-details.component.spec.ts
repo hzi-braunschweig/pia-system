@@ -16,12 +16,14 @@ import {
   Router,
 } from '@angular/router';
 import { MockBuilder } from 'ng-mocks';
-import SpyObj = jasmine.SpyObj;
 
-import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
-import { LaboratoryResultDetailsComponent } from './laboratory-result-details.component';
 import { CurrentUser } from '../../../_services/current-user.service';
 import { AppModule } from '../../../app.module';
+import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+
+import { LaboratoryResultDetailsComponent } from './laboratory-result-details.component';
+
+import SpyObj = jasmine.SpyObj;
 
 describe('LaboratoryResultDetailsComponent', () => {
   let component: LaboratoryResultDetailsComponent;

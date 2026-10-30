@@ -1,0 +1,22 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      '@types/k6':
+        specifier: ^0.35.2
+        version: 0.35.2
+
+packages:
+
+  '@types/k6@0.35.2':
+    resolution: {integrity: sha512-5R8PRMHszrPJBvLSX4CJoxu3aUzzRKg0wFwTapiNj3hQ1cr/DPgayl6fmR4MXegI/G/zer4QalppMoSxIvrUVg==}
+
+snapshots:
+
+  '@types/k6@0.35.2': {}

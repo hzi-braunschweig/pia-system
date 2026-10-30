@@ -140,7 +140,6 @@ export function createQuestionnaire(
         answerOptions: create5AnswerOptions(id + 20),
       }),
     ],
-    sortOrder: null,
     ...overwrite,
   };
 }
@@ -163,7 +162,6 @@ export function createQuestionnaireInstance(
     progress: 0,
     releaseVersion: 0,
     questionnaire: createQuestionnaire(),
-    sortOrder: null,
     ...overwrite,
   };
 }

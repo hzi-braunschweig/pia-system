@@ -4,24 +4,25 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { runTransaction } from '../db';
-import labResultRepository from '../repositories/labResultRepository';
-import labObservationRepository from '../repositories/labObservationRepository';
 import { LabResult } from '../models/LabResult';
+import { getConnection, Repository } from 'typeorm';
+import {
+  LabResult as LabResultEntity,
+  LabResultStatus,
+} from '../entities/labResult';
+import { LabObservation as LabObservationEntity } from '../entities/labObservation';
 
-type ImportSuccess =
+export type ImportSuccess =
   | undefined
   | 'imported_for_existing_sample'
   | 'existing_sample_already_had_labresult'
   | 'imported_for_new_unassigned_sample'
   | 'unassigned_sample_already_had_labresult';
 
-// will be used by the new import api
-// has to be refactored to use type-orm!
 export class StoreLabResultsService {
   private static readonly TAG = 'LAB RESULT IMPORT - LABRESULT STORER:';
 
-  public async store(labResult: LabResult): Promise<ImportSuccess> {
+  public static async store(labResult: LabResult): Promise<ImportSuccess> {
     if (!labResult.id) {
       console.log(
         StoreLabResultsService.TAG,
@@ -33,14 +34,22 @@ export class StoreLabResultsService {
     for (const obs of labResult.lab_observations ?? []) {
       obs.lab_result_id = labResult.id;
     }
-    return await runTransaction<ImportSuccess>(
-      async (transaction): Promise<ImportSuccess> => {
-        const oldResult = (await labResultRepository.getLabResult(
-          labResult.id,
-          {
-            transaction,
-          }
-        )) as LabResult | null;
+
+    const connection = getConnection();
+    return await connection.manager
+      .transaction<ImportSuccess>(async (manager): Promise<ImportSuccess> => {
+        const labResultRepository = manager.getRepository(LabResultEntity);
+        const labObservationRepository =
+          manager.getRepository(LabObservationEntity);
+
+        const oldResult = await labResultRepository.findOne({
+          where: {
+            id: labResult.id,
+          },
+          relations: {
+            labObservations: true,
+          },
+        });
 
         if (oldResult) {
           if (oldResult.status === 'analyzed') {
@@ -50,27 +59,26 @@ export class StoreLabResultsService {
               labResult.id,
               'is already analyzed. Skip import'
             );
-            if (oldResult.user_id) {
+            if (oldResult.pseudonym) {
               return 'existing_sample_already_had_labresult';
             } else {
               return 'unassigned_sample_already_had_labresult';
             }
           }
-          const labResultUpdate = {
-            id: labResult.id,
-            order_id: labResult.order_id,
-            status: 'analyzed',
-            performing_doctor: labResult.performing_doctor,
-          };
-          await labResultRepository.updateLabResult(labResultUpdate, {
-            transaction,
-          });
-          await labObservationRepository.createLabObservations(
-            labResult.lab_observations,
+
+          await labResultRepository.update(
+            { id: labResult.id },
             {
-              transaction,
+              orderId: labResult.order_id,
+              status: LabResultStatus.Analyzed,
+              performingDoctor: labResult.performing_doctor,
             }
           );
+          await StoreLabResultsService.storeObservations(
+            labResult,
+            labObservationRepository
+          );
+
           console.log(
             StoreLabResultsService.TAG,
             'Stored lab result for sample with ID:',
@@ -79,22 +87,18 @@ export class StoreLabResultsService {
           return 'imported_for_existing_sample';
         } else {
           // New lab result that was not assigned to a proband before, should be imported as well
-          const newLabResult = {
+          await labResultRepository.insert({
             id: labResult.id,
-            user_id: null,
-            order_id: labResult.order_id,
-            status: 'analyzed',
-            new_samples_sent: false,
-            performing_doctor: labResult.performing_doctor,
-          };
-          await labResultRepository.createLabResults(newLabResult, {
-            transaction,
+            pseudonym: undefined,
+            orderId: labResult.order_id,
+            status: LabResultStatus.Analyzed,
+            newSamplesSent: false,
+            performingDoctor: labResult.performing_doctor,
           });
-          await labObservationRepository.createLabObservations(
-            labResult.lab_observations,
-            {
-              transaction,
-            }
+
+          await StoreLabResultsService.storeObservations(
+            labResult,
+            labObservationRepository
           );
           console.log(
             StoreLabResultsService.TAG,
@@ -103,16 +107,46 @@ export class StoreLabResultsService {
           );
           return 'imported_for_new_unassigned_sample';
         }
-      }
-    ).catch((e) => {
-      console.log(
-        StoreLabResultsService.TAG,
-        'Error while storing lab result with id:',
-        labResult.id,
-        e
-      );
+      })
+      .catch((e) => {
+        console.log(
+          StoreLabResultsService.TAG,
+          'Error while storing lab result with id:',
+          labResult.id,
+          e
+        );
 
-      return undefined;
-    });
+        return undefined;
+      });
+  }
+
+  private static async storeObservations(
+    this: void,
+    labResult: LabResult,
+    labObservationRepository: Repository<LabObservationEntity>
+  ): Promise<void> {
+    if (labResult.lab_observations) {
+      await labObservationRepository.upsert(
+        labResult.lab_observations.map((observation) => {
+          return {
+            labResult: () => labResult.id,
+            nameId: observation.name_id,
+            name: observation.name,
+            resultValue: observation.result_value,
+            comment: observation.comment,
+            dateOfAnalysis: observation.date_of_analysis,
+            dateOfDelivery: observation.date_of_delivery,
+            dateOfAnnouncement: observation.date_of_announcement,
+            labName: observation.lab_name,
+            material: observation.material,
+            resultString: observation.result_string,
+            unit: observation.unit,
+            otherUnit: observation.other_unit,
+            kitName: observation.kit_name,
+          };
+        }),
+        ['labResult', 'name', 'dateOfAnalysis', 'labName']
+      );
+    }
   }
 }

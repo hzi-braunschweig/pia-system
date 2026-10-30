@@ -5,8 +5,9 @@
  */
 
 import { Component, inject, Input, OnInit } from '@angular/core';
-import { Role } from '../../psa.app.core/models/user';
 import Keycloak from 'keycloak-js';
+
+import { Role } from '../../psa.app.core/models/user';
 
 @Component({
   selector: 'app-account-info',

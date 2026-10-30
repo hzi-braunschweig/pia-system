@@ -5,12 +5,14 @@
  */
 
 import { mock } from 'ts-mockito';
+
+import { CycleUnit } from '../../../psa.app.core/models/questionnaire';
 import {
   QuestionnaireInstance,
   QuestionnaireStatus,
 } from '../../../psa.app.core/models/questionnaireInstance';
+
 import { compareQuestionnaireInstances } from './compare-questionnaire-instances';
-import { CycleUnit } from '../../../psa.app.core/models/questionnaire';
 
 describe('compareQuestionnaireInstances', () => {
   describe('status', () => {

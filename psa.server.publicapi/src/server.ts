@@ -7,14 +7,19 @@
 import Hapi from '@hapi/hapi';
 
 import {
-  defaultPublicRoutesPaths,
   registerAuthStrategies,
   registerPlugins,
   Server,
 } from '@pia/lib-service-core';
-import packageJson from '../package.json';
-import { config } from './config';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { adminAuthClient } from './clients/authServerClient';
+import { config } from './config';
+import { adminRoutes } from './routes/admin';
+
+const packageJson = JSON.parse(
+  readFileSync(path.join(__dirname, '../package.json'), 'utf-8')
+) as { name: string; version: string };
 
 export class PublicApiServer implements Server {
   private readonly instance: Hapi.Server;
@@ -41,7 +46,7 @@ export class PublicApiServer implements Server {
     await registerPlugins(this.instance, {
       name: packageJson.name,
       version: packageJson.version,
-      routes: defaultPublicRoutesPaths,
+      routes: adminRoutes,
     });
 
     await this.instance.start();

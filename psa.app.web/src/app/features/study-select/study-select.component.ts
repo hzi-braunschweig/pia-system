@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { CommonModule } from '@angular/common';
 import { Component, forwardRef, Input, OnDestroy, OnInit } from '@angular/core';
 import {
   ControlValueAccessor,
@@ -12,13 +13,13 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { Subscription } from 'rxjs';
-import { CurrentUser } from '../../_services/current-user.service';
-import { filter, startWith } from 'rxjs/operators';
-import { MatSelectSearchModule } from '../mat-select-search/mat-select-search.module';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslateModule } from '@ngx-translate/core';
-import { CommonModule } from '@angular/common';
+import { Subscription } from 'rxjs';
+import { filter, startWith } from 'rxjs/operators';
+
+import { CurrentUser } from '../../_services/current-user.service';
+import { MatSelectSearchModule } from '../mat-select-search/mat-select-search.module';
 
 const STUDY_SELECT_VALUE_ACCESSOR = {
   provide: NG_VALUE_ACCESSOR,

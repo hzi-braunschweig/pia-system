@@ -8,8 +8,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
+
 import { StudyWelcomeText } from 'src/app/psa.app.core/models/studyWelcomeText';
+
 import { Answer } from '../../models/answer';
+import { ExportRequestData } from '../../models/export';
 import {
   Questionnaire,
   QuestionnaireListResponse,
@@ -27,7 +30,6 @@ import {
 import { QuestionnaireInstanceQueue } from '../../models/questionnaireInstanceQueue';
 import { Study } from '../../models/study';
 import { StudyAddress } from '../../models/studyAddress';
-import { ExportRequestData } from '../../models/export';
 
 @Injectable()
 export class QuestionnaireService {

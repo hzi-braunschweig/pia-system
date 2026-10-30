@@ -11,7 +11,7 @@ int:
     - mkdir -p $FOLDER/tests/
     - ln -s $NODE_PATH $FOLDER/node_modules
     - cd $FOLDER
-    - npm run test.int
+    - pnpm run test.int
     - mv coverage/cobertura-coverage.xml coverage/coverage-int.xml || true
     - mv coverage/coverage-final.json coverage/coverage-int.json || true
     - mv tests/reports/xunit-test-report.xml tests/reports/xunit-test-report-int.xml || true
@@ -37,18 +37,6 @@ int:
     DB_LOG_HOST: databaseservice
     DB_LOG_PORT: '5433'
 
-    DB_SORMAS_USER: sormasservice
-    DB_SORMAS_PASSWORD: sormas
-    DB_SORMAS_DB: pia_database
-    DB_SORMAS_HOST: databaseservice
-    DB_SORMAS_PORT: '5433'
-
-    DB_FEEDBACKSTATISTIC_USER: feedbackstatisticservice
-    DB_FEEDBACKSTATISTIC_PASSWORD: feedbackstatistic
-    DB_FEEDBACKSTATISTIC_DB: pia_database
-    DB_FEEDBACKSTATISTIC_HOST: databaseservice
-    DB_FEEDBACKSTATISTIC_PORT: '5433'
-
     DB_EVENTHISTORY_USER: eventhistoryserver
     DB_EVENTHISTORY_PASSWORD: eventhistory
     DB_EVENTHISTORY_DB: pia_database
@@ -72,21 +60,18 @@ int:
     QPIA_DB: pia_database
     QPIA_HOST: databaseservice
     QPIA_PORT: '5433'
-    QPIA_INTERNAL_PORT: '5433'
 
     IPIA_USER: superuser
     IPIA_PASSWORD: superpassword
     IPIA_DB: pia_database
     IPIA_HOST: ipiaservice
     IPIA_PORT: '5434'
-    IPIA_INTERNAL_PORT: '5434'
 
     EWPIA_USER: superuser
     EWPIA_PASSWORD: superpassword
     EWPIA_DB: pia_database
     EWPIA_HOST: ewpiaservice
     EWPIA_PORT: '5435'
-    EWPIA_INTERNAL_PORT: '5435'
 
     POSTGRES_USER: $QPIA_USER
     POSTGRES_PASSWORD: $QPIA_PASSWORD
@@ -103,12 +88,18 @@ int:
     # don't use a variable for alias - it doesn't get resolved!
     - name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.database:$IMAGE_ID
       alias: databaseservice
+      variables:
+        PGPORT: '5433'
 
     - name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.database.ipia:$IMAGE_ID
       alias: ipiaservice
+      variables:
+        PGPORT: '5434'
 
     - name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.database.ewpia:$IMAGE_ID
       alias: ewpiaservice
+      variables:
+        PGPORT: '5435'
 
     - name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.server.messagequeue:$IMAGE_ID
       alias: messagequeue

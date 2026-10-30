@@ -4,10 +4,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Injectable } from '@angular/core';
-import { PersonalData } from '../../models/personalData';
 import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+
 import { PendingPersonalDataDeletion } from '../../models/pendingPersonalDataDeletion';
+import { PersonalData } from '../../models/personalData';
 
 @Injectable()
 export class PersonalDataService {

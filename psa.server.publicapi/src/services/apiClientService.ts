@@ -6,12 +6,18 @@
 import ClientRepresentation from '@keycloak/keycloak-admin-client/lib/defs/clientRepresentation';
 import UserRepresentation from '@keycloak/keycloak-admin-client/lib/defs/userRepresentation';
 import GroupRepresentation from '@keycloak/keycloak-admin-client/lib/defs/groupRepresentation';
-import { MarkRequired } from 'ts-essentials';
-import { asyncMap } from '@pia/lib-service-core';
+import { assert, MarkRequired } from 'ts-essentials';
+import {
+  asyncMap,
+  API_PERMISSION_ROLE_MAP,
+  ApiPermission,
+} from '@pia/lib-service-core';
 import { adminAuthClient } from '../clients/authServerClient';
+import { config } from '../config';
 import { ApiClient } from '../models/apiClientDto';
 import { ApiClientAlreadyExistsError, ApiClientNotFoundError } from '../errors';
 import { StatusCodes } from 'http-status-codes';
+import RoleRepresentation from '@keycloak/keycloak-admin-client/lib/defs/roleRepresentation';
 
 export type SafeClientRepresentation = MarkRequired<
   ClientRepresentation,
@@ -56,6 +62,7 @@ export class ApiClientService {
   public static async createApiClient(client: {
     name: string;
     studies: string[];
+    permissions: ApiPermission[];
   }): Promise<ApiClient> {
     try {
       const { id } = await adminAuthClient.clients.create({
@@ -76,7 +83,9 @@ export class ApiClientService {
         },
       });
       await this.addGroupMembershipsToTokenOfClient(id);
+      await this.addAudienceToTokenOfClient(id);
       await this.addGroupMembershipsToClient(id, client.studies);
+      await this.addPermissionsToClient(id, client.permissions);
       return await this.getApiClient(id);
     } catch (error) {
       if (
@@ -204,6 +213,100 @@ export class ApiClientService {
     );
   }
 
+  /**
+   * Adds the token introspection client to the audience of the client's tokens.
+   *
+   * Since Keycloak 26 the introspection endpoint only returns `active: true` for
+   * tokens that include the introspection client in their audience. Without this
+   * mapper, tokens issued to public API clients would be rejected by the
+   * services that validate them via the token introspection client.
+   */
+  private static async addAudienceToTokenOfClient(
+    clientOuid: string
+  ): Promise<void> {
+    await adminAuthClient.clients.addProtocolMapper(
+      {
+        id: clientOuid,
+        realm: adminAuthClient.realm,
+      },
+      {
+        protocol: 'openid-connect',
+        protocolMapper: 'oidc-audience-mapper',
+        name: 'audience introspection client',
+        config: {
+          'included.client.audience':
+            config.servers.authserver.adminTokenIntrospectionClient.clientId,
+          'access.token.claim': 'true',
+          'id.token.claim': 'true',
+        },
+      }
+    );
+  }
+
+  private static async addPermissionsToClient(
+    clientOuid: string,
+    permissions: ApiPermission[]
+  ): Promise<void> {
+    const serviceAccount = await this.getServiceAccountUserOrFail(clientOuid);
+    await asyncMap(permissions, async (permission) => {
+      const roleName = API_PERMISSION_ROLE_MAP[permission];
+      const role = await this.getRealmRoleByNameOrFail(roleName);
+      assert(
+        role.id && role.name,
+        `Realm role "${roleName}" does not contain id or name.`
+      );
+      await adminAuthClient.users.addRealmRoleMappings({
+        id: serviceAccount.id,
+        realm: adminAuthClient.realm,
+        roles: [
+          {
+            id: role.id,
+            name: role.name,
+          },
+        ],
+      });
+    });
+  }
+
+  private static async getPermissionsOfClient(
+    clientOuid: string
+  ): Promise<ApiPermission[]> {
+    const serviceAccount = await this.getServiceAccountUserOrFail(clientOuid);
+    const roles = await adminAuthClient.users.listRealmRoleMappings({
+      id: serviceAccount.id,
+      realm: adminAuthClient.realm,
+    });
+
+    const permissions: ApiPermission[] = [];
+    for (const role of roles) {
+      if (role.name) {
+        const permission = Object.entries(API_PERMISSION_ROLE_MAP).find(
+          ([_, roleName]) => roleName === role.name
+        )?.[0] as ApiPermission | undefined;
+
+        if (permission) {
+          permissions.push(permission);
+        }
+      }
+    }
+
+    return permissions;
+  }
+
+  private static async getRealmRoleByNameOrFail(
+    roleName: string
+  ): Promise<RoleRepresentation> {
+    const role = await adminAuthClient.roles.findOneByName({
+      realm: adminAuthClient.realm,
+      name: roleName,
+    });
+    assert(
+      role,
+      `Realm role "${roleName}" not found. Please ensure the role exists in Keycloak.`
+    );
+    return role;
+  }
+
   private static async mapSafeClientRepresentationToApiClient(
     client: SafeClientRepresentation
   ): Promise<ApiClient> {
@@ -211,6 +314,7 @@ export class ApiClientService {
       clientId: client.clientId,
       name: client.name,
       studies: await this.getGroupMembershipsOfClient(client.id),
+      permissions: await this.getPermissionsOfClient(client.id),
       secret: client.secret,
       createdAt: client.attributes?.[this.createdAtAttributeKey] as string,
     };

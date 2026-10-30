@@ -1,130 +1,94 @@
-FROM node:20.18.1-alpine@sha256:24fb6aa7020d9a20b00d6da6d1714187c45ed00d1eb4adb01395843c338b9372 AS base
+# syntax=docker/dockerfile:1.24@sha256:87999aa3d42bdc6bea60565083ee17e86d1f3339802f543c0d03998580f9cb89
+
+FROM dhi.io/node:24.18.0-alpine-dev@sha256:d508453231109fbe96a39045ecc794ac18f8b99ca218a0806833d65bb2750e03 AS base
 
 RUN apk --update --no-cache add curl tzdata bash chromium ttf-dejavu ttf-liberation ttf-freefont sed
-USER node
-WORKDIR /usr/src/node-app/
-
-#copy dependencies' package.json
-COPY --chown=node:node psa.lib.service-core/package*.json ../psa.lib.service-core/
-COPY --chown=node:node psa.lib.publicapi/package*.json ../psa.lib.publicapi/
-COPY --chown=node:node psa.lib.templatepipeline/package*.json ../psa.lib.templatepipeline/
-COPY --chown=node:node psa.lib.messagequeue/package*.json ../psa.lib.messagequeue/
-COPY --chown=node:node psa.lib.http-clients-internal/package*.json ../psa.lib.http-clients-internal/
-COPY --chown=node:node psa.lib.auth-server-client/package*.json ../psa.lib.auth-server-client/
-COPY --chown=node:node psa.lib.hapi-i18n-plugin/package*.json ../psa.lib.hapi-i18n-plugin/
 
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
-#copy dependencies' source
-COPY --chown=node:node psa.lib.service-core/dist ../psa.lib.service-core/dist
-COPY --chown=node:node psa.lib.publicapi/src/ ../psa.lib.publicapi/src
-COPY --chown=node:node psa.lib.templatepipeline/dist ../psa.lib.templatepipeline/dist
-COPY --chown=node:node psa.lib.messagequeue/dist ../psa.lib.messagequeue/dist
-COPY --chown=node:node psa.lib.http-clients-internal/dist ../psa.lib.http-clients-internal/dist
-COPY --chown=node:node psa.lib.auth-server-client/dist ../psa.lib.auth-server-client/dist
-COPY --chown=node:node psa.lib.hapi-i18n-plugin/dist ../psa.lib.hapi-i18n-plugin/dist
+
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME/bin:$PATH"
+RUN corepack enable pnpm && corepack prepare pnpm@11.13.0 --activate
 
 ################################################################
 
-FROM base AS install-npm-build-dependencies
+FROM base AS dev
 
-USER root
-RUN apk --update --no-cache add g++ make python3
-USER node
+RUN apk --update --no-cache add jq g++ make python3 rsync
 
-### workaround for npm 9 until we move to package registry
-### execute install in the local dependency folders
-WORKDIR /usr/src/psa.lib.service-core
-RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,mode=0775 npm ci --prefer-offline
-WORKDIR /usr/src/psa.lib.templatepipeline
-RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,mode=0775 npm ci --prefer-offline
-WORKDIR /usr/src/psa.lib.messagequeue
-RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,mode=0775 npm ci --prefer-offline
-WORKDIR /usr/src/psa.lib.http-clients-internal
-RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,mode=0775 npm ci --prefer-offline
-WORKDIR /usr/src/psa.lib.auth-server-client
-RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,mode=0775 npm ci --prefer-offline
-WORKDIR /usr/src/psa.lib.hapi-i18n-plugin
-RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,mode=0775 npm ci --prefer-offline
-
-WORKDIR /usr/src/node-app/
-###
+WORKDIR /repo
+ENV CYPRESS_INSTALL_BINARY=0
+ENV CHROME_BIN=/usr/bin/chromium-browser
 
 ################################################################
 
-FROM install-npm-build-dependencies AS install-production
+FROM dev AS pruner
+RUN pnpm install -g turbo@2.5.8
 
 ARG DIR=.
-COPY $DIR/package*.json ./
-
-RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,mode=0775 npm ci --omit=dev --prefer-offline
+RUN --mount=type=bind,source=.,target=/repo \
+    turbo prune $(jq -r '.name' /repo/$DIR/package.json) --out-dir /full && \
+    rsync -av --include '*/' --include 'pnpm-lock.yaml' --include='package.json' --exclude '*' --prune-empty-dirs /full/ /json/
 
 ################################################################
 
-FROM install-npm-build-dependencies AS install
+FROM dev AS build-deps
 
-#copy dev dependencies' package.json
-COPY --chown=node:node psa.eslint-config/package*.json ../psa.eslint-config/
+COPY --link --exclude='pnpm-lock.yaml' --exclude='pnpm-workspace.yaml' --exclude='**/package.json' --from=pruner /json/ .
+COPY --link ./pnpm-lock.yaml ./pnpm-lock.yaml
+COPY --link ./pnpm-workspace.yaml ./pnpm-workspace.yaml
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc pnpm fetch
 
-### workaround for npm 9 until we move to package registry
-### execute install in the local dependency folders
-WORKDIR /usr/src/psa.eslint-config
-RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,mode=0775 npm ci --prefer-offline
-WORKDIR /usr/src/node-app/
-###
+COPY --link --exclude='pnpm-lock.yaml' --exclude='pnpm-workspace.yaml' --from=pruner /json/ .
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc pnpm install --frozen-lockfile
+
+COPY --link --exclude='pnpm-lock.yaml' --exclude='pnpm-workspace.yaml' --from=pruner /full/ .
 
 ARG DIR=.
-COPY $DIR/package*.json ./
-
-RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,mode=0775 npm ci --prefer-offline
-
-#copy dev dependencies' source
-COPY --chown=node:node psa.lib.service-core/tsconfig.global.json ../psa.lib.service-core/
+RUN pnpm --filter {${DIR}}^... run --if-present build
 
 ################################################################
 
-FROM pandoc/latex:3.7.0.2-ubuntu@sha256:b035cf4b287f0582d73e31e881e4a8816a8ca902812da93ed86f72579f0cda79 AS convert-markdown
+FROM build-deps AS build
+
+ARG DIR=.
+RUN pnpm --filter {${DIR}} build
+
+################################################################
+
+FROM pandoc/latex:3.9.0.2-ubuntu@sha256:601777bf5e7b9642ce7acdd46eef1daa69b4efdc47a539254d8fc0942d6a7cfd AS convert-markdown
 
 ARG DIR=.
 WORKDIR /usr/resources/
 
-RUN --mount=type=bind,source=$DIR,target=/src/ \
-    if [ -d /src/resources/ ]; then cp -R /src/resources/. .; fi
+COPY --link ./${DIR}/resources*/ .
 
 RUN if [ -e README.md ] ; then pandoc README.md pandoc-styling.yml -o README.pdf; fi
 
 ################################################################
 
-FROM install AS npm-install
+FROM build-deps AS npm-install
 
-COPY --chown=node:node psa.eslint-config/*.js ../psa.eslint-config/
-
-ENV NODE_PATH=/usr/src/node-app/node_modules
-ENV PATH=$PATH:/usr/src/node-app/node_modules/.bin
-
-WORKDIR /usr/src/workdir/
-USER root
-
-################################################################
-
-FROM install AS build
-
-ARG DIR=.
-RUN --mount=type=bind,source=$DIR,target=/src/ \
-    cp /src/tsconfig*.json ./ && \
-    find /src -name tsoa\*.json -exec cp {} ./destination \; && \
-    cp -r /src/src ./src
-
-RUN npm run build
+ENV NODE_PATH=/repo/$DIR/node_modules
+ENV PATH=$PATH:/repo/$DIR/node_modules/.bin
 
 ################################################################
 
 FROM base AS final
 
-COPY --from=install-npm-build-dependencies /usr/src/ /usr/src/
-COPY --from=install-production /usr/src/node-app/ /usr/src/node-app/
-COPY --from=convert-markdown /usr/resources ./resources
-COPY --from=build /usr/src/node-app/dist/src ./src
+ARG DIR=.
+RUN --mount=type=bind,from=build,rw,source=/repo,target=/repo \
+    --mount=type=secret,id=npmrc,target=/root/.npmrc \
+    cd /repo && \
+    pnpm --filter {${DIR}} deploy --prod /app && \
+    chown -R node:node /app
+
+USER node
+WORKDIR /app
+ENV NODE_ENV=production
+
+COPY --link --from=convert-markdown --chown=1000:1000 /usr/resources ./resources
 
 ARG VERSION_INFO_PIPELINE_ID=-
 ENV VERSION_INFO_PIPELINE_ID=$VERSION_INFO_PIPELINE_ID
@@ -141,8 +105,9 @@ ENV INTERNAL_PORT=5000
 # this line can be removed if all rejected promises are handled
 ENV NODE_OPTIONS=--unhandled-rejections=warn
 
+# required for gitlab ci to notice that the service is running
 EXPOSE 4000
 
-COPY --chmod=0755 psa.utils.scripts/logs-masking/custom-entrypoint.sh /custom-entrypoint.sh
-ENTRYPOINT ["/custom-entrypoint.sh", "docker-entrypoint.sh"]
+COPY --link --chown=node:node --chmod=0755 psa.utils.scripts/logs-masking/custom-entrypoint.sh /custom-entrypoint.sh
+ENTRYPOINT ["/custom-entrypoint.sh"]
 CMD ["npm", "start"]

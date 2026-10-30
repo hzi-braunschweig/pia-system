@@ -4,14 +4,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComplianceViewListComponent } from './compliance-view-list.component';
-import { ComplianceViewListEntryComponent } from './compliance-view-list-entry.component';
-import { ComplianceData } from '../../../psa.app.core/models/compliance';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { MockPipe } from 'ng-mocks';
 import { TranslatePipe } from '@ngx-translate/core';
+import { MockPipe } from 'ng-mocks';
+
+import { ComplianceData } from '../../../psa.app.core/models/compliance';
+
+import { ComplianceViewListEntryComponent } from './compliance-view-list-entry.component';
+import { ComplianceViewListComponent } from './compliance-view-list.component';
 
 describe('ComplianceViewListComponent', () => {
   let component: ComplianceViewListComponent;

@@ -5,15 +5,21 @@
  */
 
 import { Component } from '@angular/core';
-import { finalize, Observable, switchMap } from 'rxjs';
-import { ApiClientDto, CreateApiClientRequestDto } from './api-client.model';
-import { PublicApiService } from './public-api.service';
-import { DialogYesNoComponent } from '../../dialogs/dialog-yes-no/dialog-yes-no';
-import { filter } from 'rxjs/operators';
 import { MatDialog } from '@angular/material/dialog';
-import { DialogAddApiClientComponent } from '../../dialogs/dialog-add-api-client/dialog-add-api-client.component';
+import { finalize, Observable, switchMap } from 'rxjs';
+import { filter } from 'rxjs/operators';
+
 import { AlertService } from '../../_services/alert.service';
+import { DialogAddApiClientComponent } from '../../dialogs/dialog-add-api-client/dialog-add-api-client.component';
+import { DialogYesNoComponent } from '../../dialogs/dialog-yes-no/dialog-yes-no';
 import { isSpecificHttpError } from '../../psa.app.core/models/specificHttpError';
+
+import {
+  ApiClientDto,
+  ApiClientPermission,
+  CreateApiClientRequestDto,
+} from './api-client.model';
+import { PublicApiService } from './public-api.service';
 
 @Component({
   selector: 'app-public-api',
@@ -25,6 +31,13 @@ export class PublicApiComponent {
   public isLoading = true;
   public apiClients: Observable<ApiClientDto[]> = this.getApiClients();
   public showSecretForClientId = null;
+
+  private readonly permissionLabels: Record<ApiClientPermission, string> = {
+    MDAT_LAB: 'PUBLIC_API.PERMISSION_MDAT_LAB',
+    MDAT: 'PUBLIC_API.PERMISSION_MDAT',
+    IDAT: 'PUBLIC_API.PERMISSION_IDAT',
+    METADATA: 'PUBLIC_API.PERMISSION_METADATA',
+  };
 
   constructor(
     private readonly publicApiService: PublicApiService,
@@ -39,6 +52,10 @@ export class PublicApiComponent {
   public toggleShowSecret(clientId: string): void {
     this.showSecretForClientId =
       this.showSecretForClientId === clientId ? null : clientId;
+  }
+
+  public getPermissionLabelKey(permission: ApiClientPermission): string {
+    return this.permissionLabels[permission] ?? permission;
   }
 
   public addApiClient(): void {

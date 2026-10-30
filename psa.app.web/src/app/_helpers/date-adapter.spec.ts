@@ -4,14 +4,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
+import { MAT_DATE_LOCALE } from '@angular/material/core';
+
 import {
   AppDateAdapter,
   APP_DATE_FORMATS_SHORT,
   APP_DATE_FORMATS_LONG,
 } from './date-adapter';
-import { DatePipe } from '@angular/common';
-import { MAT_DATE_LOCALE } from '@angular/material/core';
 
 describe('AppDateAdapter', () => {
   let dateAdapter: AppDateAdapter;

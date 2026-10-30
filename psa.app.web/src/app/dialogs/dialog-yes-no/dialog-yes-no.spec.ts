@@ -4,18 +4,19 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HarnessLoader } from '@angular/cdk/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
   MatDialog,
   MatDialogModule,
 } from '@angular/material/dialog';
 import { MatDialogHarness } from '@angular/material/dialog/testing';
-import { MatButtonModule } from '@angular/material/button';
-import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TranslateModule, TranslatePipe } from '@ngx-translate/core';
 import { MockModule, MockPipe, MockProvider } from 'ng-mocks';
+
 import { DialogYesNoComponent } from './dialog-yes-no';
 
 describe('DialogYesNoComponent', () => {

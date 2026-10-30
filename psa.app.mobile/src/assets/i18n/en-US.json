@@ -138,25 +138,5 @@
     "BUTTON_ALLOW": "Yes, allow",
     "BUTTON_DENY": "No, delete everything",
     "BUTTON_LOGOUT": "Go to sign-in"
-  },
-  "FEEDBACK_STATISTICS": {
-    "TITLE": "Statistics",
-    "READ_MORE": "Read more",
-    "NO_CHARTS": "There are no statistics available yet. Check back at a later time.",
-    "NO_DATA": "The graphic is not yet available. Check back at a later time.",
-    "CAPTION": "Data status: {{updatedAt}} (This is not quality assured raw data)"
-  },
-  "CHARTS": {
-    "FEEDBACK_STATISTIC": {
-      "RELATIVE_FREQUENCY": "Relative frequency",
-      "DAY": "Day",
-      "WEEK": "Week",
-      "MONTH": "Month",
-      "YEAR": "Year",
-      "DAYS": "Days",
-      "WEEKS": "Weeks",
-      "MONTHS": "Months",
-      "YEARS": "Years"
-    }
   }
 }

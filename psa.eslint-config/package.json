@@ -8,8 +8,8 @@
     "index.js"
   ],
   "dependencies": {
-    "@typescript-eslint/parser": "^5.43.0",
-    "eslint-config-prettier": "^8.5.0",
+    "@typescript-eslint/parser": "^5.62.0",
+    "eslint-config-prettier": "^8.10.2",
     "typescript": "~4.8.4"
   },
   "peerDependencies": {

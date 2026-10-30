@@ -4,21 +4,21 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { StatusCodes } from 'http-status-codes';
 import chai, { expect } from 'chai';
 import chaiAsPromised from 'chai-as-promised';
-import { createSandbox } from 'sinon';
 import fetchMocker from 'fetch-mock';
+import { StatusCodes } from 'http-status-codes';
+import { createSandbox } from 'sinon';
 
 import { HttpClient } from '../core/httpClient';
-import { UserserviceClient } from './userserviceClient';
 import {
   AccountStatus,
   ProbandInternalDto,
+  ProbandOrigin,
   ProbandRequestInternalDto,
   ProbandStatus,
 } from '../dtos/proband';
-import { ProbandOrigin } from '../../dist';
+import { UserserviceClient } from './userserviceClient';
 
 chai.use(chaiAsPromised);
 
@@ -414,6 +414,153 @@ describe('UserserviceClient', () => {
     });
   });
 
+  describe('isInformationPortalEnabled', () => {
+    it('should return true if the study has the information portal enabled', async () => {
+      // Arrange
+      fetchMock.get(
+        {
+          url: 'express:/user/studies/:studyName',
+        },
+        {
+          status: StatusCodes.OK,
+          body: JSON.stringify({
+            name: 'Teststudy',
+            has_information_portal_enabled: true,
+          }),
+        }
+      );
+
+      // Act
+      const result = await userserviceClient.isInformationPortalEnabled(
+        'Teststudy'
+      );
+
+      // Assert
+      expect(
+        fetchMock.called('express:/user/studies/Teststudy', { method: 'GET' })
+      ).to.be.true;
+      expect(result).to.be.true;
+    });
+
+    it('should return false if the study has the information portal disabled', async () => {
+      // Arrange
+      fetchMock.get(
+        {
+          url: 'express:/user/studies/:studyName',
+        },
+        {
+          status: StatusCodes.OK,
+          body: JSON.stringify({
+            name: 'Teststudy',
+            has_information_portal_enabled: false,
+          }),
+        }
+      );
+
+      // Act
+      const result = await userserviceClient.isInformationPortalEnabled(
+        'Teststudy'
+      );
+
+      // Assert
+      expect(result).to.be.false;
+    });
+
+    it('should return false if the study flag is null', async () => {
+      // Arrange
+      fetchMock.get(
+        {
+          url: 'express:/user/studies/:studyName',
+        },
+        {
+          status: StatusCodes.OK,
+          body: JSON.stringify({
+            name: 'Teststudy',
+            has_information_portal_enabled: null,
+          }),
+        }
+      );
+
+      // Act
+      const result = await userserviceClient.isInformationPortalEnabled(
+        'Teststudy'
+      );
+
+      // Assert
+      expect(result).to.be.false;
+    });
+
+    it('should return false if the study does not exist', async () => {
+      // Arrange
+      fetchMock.get(
+        {
+          url: 'express:/user/studies/:studyName',
+        },
+        {
+          status: StatusCodes.NOT_FOUND,
+        }
+      );
+
+      // Act
+      const result = await userserviceClient.isInformationPortalEnabled(
+        'Missingstudy'
+      );
+
+      // Assert
+      expect(
+        fetchMock.called('express:/user/studies/Missingstudy', {
+          method: 'GET',
+        })
+      ).to.be.true;
+      expect(result).to.be.false;
+    });
+
+    it('should throw if another error was returned', async () => {
+      // Arrange
+      fetchMock.get(
+        {
+          url: 'express:/user/studies/:studyName',
+        },
+        {
+          status: StatusCodes.INTERNAL_SERVER_ERROR,
+        }
+      );
+
+      // Act
+      const promise = userserviceClient.isInformationPortalEnabled('Teststudy');
+
+      // Assert
+      await expect(promise).to.eventually.be.rejected;
+      expect(
+        fetchMock.called('express:/user/studies/Teststudy', { method: 'GET' })
+      ).to.be.true;
+    });
+
+    it('should url-encode the study name', async () => {
+      // Arrange
+      fetchMock.get('http://userservice:5000/user/studies/NAKO%20Test', {
+        status: StatusCodes.OK,
+        body: JSON.stringify({
+          name: 'NAKO Test',
+          has_information_portal_enabled: true,
+        }),
+      });
+
+      // Act
+      const result = await userserviceClient.isInformationPortalEnabled(
+        'NAKO Test'
+      );
+
+      // Assert
+      expect(
+        fetchMock.called('http://userservice:5000/user/studies/NAKO%20Test', {
+          method: 'GET',
+        })
+      ).to.be.true;
+      expect(result).to.be.true;
+    });
+  });
+
   describe('deleteUserdata', () => {
     it('should call userservice to delete user data', async () => {
       // Arrange
@@ -621,12 +768,12 @@ describe('UserserviceClient', () => {
       accountStatus: AccountStatus.ACCOUNT,
       status: ProbandStatus.DEACTIVATED,
       ids: 'SOME_IDS',
+      isTestProband: false,
     };
   }
 
   function createProbandRequest(): ProbandRequestInternalDto {
     return {
-      pseudonym: 'TEST-1234',
       ids: 'SOME_IDS',
       complianceLabresults: true,
       complianceSamples: true,

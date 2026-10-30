@@ -14,7 +14,6 @@ resources:
 components:
   - ../../components/no-mailhog # Do not remove this for production environments
   - ../../components/no-servicemonitor # Remove, if you plan to use Prometheus
-  - ../../components/no-sormasservice # Remove, if you plan to connect to a SORMAS instance
 {customizeLogoComponent}
 
 images:
@@ -60,12 +59,6 @@ images:
   - name: registry.hzdr.de/pia-eresearch-system/pia/psa.service.sampletrackingservice
     newName: {dockerRegistryPath}/psa.service.sampletrackingservice
     newTag: {dockerImageTag}
-  - name: registry.hzdr.de/pia-eresearch-system/pia/psa.service.feedbackstatisticservice
-    newName: {dockerRegistryPath}/psa.service.feedbackstatisticservice
-    newTag: {dockerImageTag}
-  - name: registry.hzdr.de/pia-eresearch-system/pia/psa.service.sormasservice
-    newName: {dockerRegistryPath}/psa.service.sormasservice
-    newTag: {dockerImageTag}
   - name: registry.hzdr.de/pia-eresearch-system/pia/psa.server.apigateway
     newName: {dockerRegistryPath}/psa.server.apigateway
     newTag: {dockerImageTag}
@@ -83,6 +76,12 @@ images:
     newTag: {dockerImageTag}
   - name: registry.hzdr.de/pia-eresearch-system/pia/psa.server.jobscheduler
     newName: {dockerRegistryPath}/psa.server.jobscheduler
+    newTag: {dockerImageTag}
+  - name: registry.hzdr.de/pia-eresearch-system/pia/psa.service.informationservice
+    newName: {dockerRegistryPath}/psa.service.informationservice
+    newTag: {dockerImageTag}
+  - name: registry.hzdr.de/pia-eresearch-system/pia/psa.service.thsmock
+    newName: {dockerRegistryPath}/psa.service.thsmock
     newTag: {dockerImageTag}
 
 patches:
@@ -128,9 +127,12 @@ secretGenerator:
       - firebasePrivateKeyBase64={firebasePrivateKeyBase64}
       - firebaseProjectId={firebaseProjectId}
       - firebaseClientEmail={firebaseClientEmail}
-      - isSormasEnabled=false
       - notificationHour={notificationHour}
       - notificationMinute={notificationMinute}
       # optional https proxy
       # uncomment or leave empty if not used
       - httpsProxyUrl={httpsProxyUrl}
+      # information portal / trust agency adapter
+      - thsBaseUrl={thsBaseUrl}
+      - thsBearerToken={thsBearerToken}
+      - thsTimeoutMs={thsTimeoutMs}

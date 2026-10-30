@@ -13,9 +13,14 @@
 coverage
 node_modules
 .npm
+.npmrc
+.pnpm-store
 .sonar
 .scannerwork
+.turbo
 openapi-merge.json
+dist/
+tsconfig.tsbuildinfo
 
 **/__pycache__
 **/.nyc_output
@@ -23,3 +28,10 @@ openapi-merge.json
 **/xunit-test-report.xml
 
 .build.metadata.json
+
+.DS_Store
+
+# tsoa-generated OpenAPI specs are build artefacts; only the merged public
+# API spec under psa.server.apigateway/spec/ is checked in.
+psa.*/spec/
+!psa.server.apigateway/spec/

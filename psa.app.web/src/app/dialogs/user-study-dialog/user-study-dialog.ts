@@ -5,25 +5,27 @@
  */
 
 import { Component, Inject, OnDestroy } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import {
   MAT_DIALOG_DATA,
   MatDialog,
   MatDialogRef,
 } from '@angular/material/dialog';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { AlertService } from '../../_services/alert.service';
+import { TranslateService } from '@ngx-translate/core';
 import { Observable, Subscription } from 'rxjs';
+import { filter, map, shareReplay, startWith } from 'rxjs/operators';
+
 import {
   DialogOkCancelComponent,
   DialogOkCancelComponentData,
   DialogOkCancelComponentReturn,
 } from 'src/app/_helpers/dialog-ok-cancel';
-import { TranslateService } from '@ngx-translate/core';
-import { filter, map, shareReplay, startWith } from 'rxjs/operators';
-import { UserService } from '../../psa.app.core/providers/user-service/user.service';
-import { AccessLevel } from '../../psa.app.core/models/studyAccess';
+
+import { AlertService } from '../../_services/alert.service';
 import { ProfessionalAccount } from '../../psa.app.core/models/professionalAccount';
+import { AccessLevel } from '../../psa.app.core/models/studyAccess';
 import { ProfessionalRole } from '../../psa.app.core/models/user';
+import { UserService } from '../../psa.app.core/providers/user-service/user.service';
 
 export interface DialogUserStudyAccessComponentData {
   studyName: string;

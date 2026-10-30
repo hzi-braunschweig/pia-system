@@ -5,26 +5,28 @@
  */
 
 import { Component } from '@angular/core';
-import { UserService } from '../../psa.app.core/providers/user-service/user.service';
-import { Study } from '../../psa.app.core/models/study';
+import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, Router } from '@angular/router';
 import { from, merge, mergeMap, Observable, of, Subject, tap } from 'rxjs';
 import { filter, first, map, pluck } from 'rxjs/operators';
-import { ActivatedRoute, Router } from '@angular/router';
-import { StudyChangeService } from '../studies/study-change.service';
-import { MatDialog } from '@angular/material/dialog';
+
+import { DialogMarkdownLabresultEditorComponent } from 'src/app/dialogs/dialog-markdown-labresult-editor/dialog-markdown-labresult-editor.component';
+import { SampleTrackingService } from 'src/app/psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+
+import { DialogPopUpComponent } from '../../_helpers/dialog-pop-up';
+import { AlertService } from '../../_services/alert.service';
 import {
   DialogMarkdownEditorComponent,
   DialogMarkdownEditorData,
 } from '../../dialogs/dialog-markdown-editor/dialog-markdown-editor.component';
-import { DialogPopUpComponent } from '../../_helpers/dialog-pop-up';
-import { AlertService } from '../../_services/alert.service';
 import {
   DialogMarkdownMailEditorComponent,
   DialogMarkdownMailEditorData,
   DialogMarkdownMailEditorResponse,
 } from '../../dialogs/dialog-markdown-mail-editor/dialog-markdown-mail-editor.component';
-import { SampleTrackingService } from 'src/app/psa.app.core/providers/sample-tracking-service/sample-tracking.service';
-import { DialogMarkdownLabresultEditorComponent } from 'src/app/dialogs/dialog-markdown-labresult-editor/dialog-markdown-labresult-editor.component';
+import { Study } from '../../psa.app.core/models/study';
+import { UserService } from '../../psa.app.core/providers/user-service/user.service';
+import { StudyChangeService } from '../studies/study-change.service';
 
 @Component({
   selector: 'app-home-professional',

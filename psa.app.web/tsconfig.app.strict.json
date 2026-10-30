@@ -1,0 +1,13 @@
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
+/* Strict, full-rule view of the app project: inherits base strictness and owns
+ * the app file list. Will be the default tsconfig.app.json when
+ * tsconfig.loose.json has removed all relaxed flags. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/app",
+    "types": []
+  },
+  "files": ["src/main.ts"],
+  "include": ["src/**/*.d.ts"]
+}

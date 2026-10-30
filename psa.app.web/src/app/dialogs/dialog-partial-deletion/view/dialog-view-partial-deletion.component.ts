@@ -5,6 +5,7 @@
  */
 
 import { Component, Input, Output, EventEmitter } from '@angular/core';
+
 import { LabResult } from '../../../psa.app.core/models/labresult';
 import { QuestionnaireInstance } from '../../../psa.app.core/models/questionnaireInstance';
 

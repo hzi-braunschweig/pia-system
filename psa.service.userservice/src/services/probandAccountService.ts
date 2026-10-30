@@ -6,7 +6,11 @@
 
 import { ProbandAccount } from '../models/account';
 import { probandAuthClient } from '../clients/authServerClient';
-import { AccountService, SafeUserRepresentation } from './accountService';
+import {
+  AccountService,
+  GroupsByName,
+  SafeUserRepresentation,
+} from './accountService';
 import { AccountNotFound } from '../errors';
 import assert from 'assert';
 
@@ -34,11 +38,13 @@ export class ProbandAccountService extends AccountService {
   }
 
   public static async getProbandAccountsByStudyName(
-    studyName: string
+    studyName: string,
+    groups?: GroupsByName
   ): Promise<ProbandAccount[]> {
     const users = await this.getAccountsByStudyName(
       studyName,
-      probandAuthClient
+      probandAuthClient,
+      groups
     );
     return users.map((user) => ({
       username: user.username,
@@ -96,10 +102,14 @@ export class ProbandAccountService extends AccountService {
     }
   }
 
-  public static async getGroupIdOfStudy(studyName: string): Promise<string> {
+  public static async getGroupIdOfStudy(
+    studyName: string,
+    groups?: GroupsByName
+  ): Promise<string> {
     const { id } = await this.getGroupByNameOrFail(
       studyName,
-      probandAuthClient
+      probandAuthClient,
+      groups
     );
     return id;
   }
@@ -113,12 +123,13 @@ export class ProbandAccountService extends AccountService {
   }
 
   public static async getGroupAttributes(
-    groupName: string
+    studyName: string,
+    groups?: GroupsByName
   ): Promise<Record<string, unknown>> {
     const group = await this.getGroupByNameOrFail(
-      groupName,
+      studyName,
       probandAuthClient,
-      true
+      groups
     );
     return group.attributes ?? {};
   }
@@ -128,11 +139,7 @@ export class ProbandAccountService extends AccountService {
     attributeValue: string | number,
     groupName: string
   ): Promise<void> {
-    const group = await this.getGroupByNameOrFail(
-      groupName,
-      probandAuthClient,
-      true
-    );
+    const group = await this.getGroupByNameOrFail(groupName, probandAuthClient);
     await probandAuthClient.groups.update(
       {
         id: group.id,
@@ -152,11 +159,7 @@ export class ProbandAccountService extends AccountService {
     attributeName: string,
     groupName: string
   ): Promise<void> {
-    const group = await this.getGroupByNameOrFail(
-      groupName,
-      probandAuthClient,
-      true
-    );
+    const group = await this.getGroupByNameOrFail(groupName, probandAuthClient);
 
     assert(group.attributes);
     delete group.attributes[attributeName.toString()];

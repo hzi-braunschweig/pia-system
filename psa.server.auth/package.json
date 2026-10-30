@@ -15,9 +15,9 @@
   "author": "",
   "license": "AGPL-3.0-or-later",
   "devDependencies": {
-    "autoprefixer": "^10.4.13",
-    "postcss": "^8.4.19",
-    "postcss-cli": "^10.0.0",
-    "sass": "^1.56.1"
+    "autoprefixer": "^10.5.0",
+    "postcss": "^8.5.15",
+    "postcss-cli": "^10.1.0",
+    "sass": "^1.100.0"
   }
 }

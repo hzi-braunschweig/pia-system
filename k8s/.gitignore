@@ -5,6 +5,7 @@ node_modules
 dist/
 certs/
 dummy.key
+tsconfig.tsbuildinfo
 
 config/
 deployment/overlays/**/.dockerconfigjson

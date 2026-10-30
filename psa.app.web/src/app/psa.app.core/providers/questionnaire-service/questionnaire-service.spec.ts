@@ -4,16 +4,17 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { QuestionnaireService } from './questionnaire-service';
+import {
+  provideHttpClient,
+  withInterceptorsFromDi,
+} from '@angular/common/http';
 import {
   HttpTestingController,
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import {
-  provideHttpClient,
-  withInterceptorsFromDi,
-} from '@angular/common/http';
+
+import { QuestionnaireService } from './questionnaire-service';
 
 describe('QuestionnaireService', () => {
   let service: QuestionnaireService;

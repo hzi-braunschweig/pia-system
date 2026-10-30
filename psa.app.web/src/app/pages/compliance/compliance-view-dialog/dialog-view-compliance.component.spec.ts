@@ -4,16 +4,18 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { DialogViewComplianceComponent } from './dialog-view-compliance.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { ComplianceService } from '../../../psa.app.core/providers/compliance-service/compliance-service';
-import { ComplianceDataResponse } from '../../../psa.app.core/models/compliance';
-import { MockModule } from 'ng-mocks';
 import { TranslateModule } from '@ngx-translate/core';
+import { MockModule } from 'ng-mocks';
+
 import { AlertService } from '../../../_services/alert.service';
 import { AuthenticationManager } from '../../../_services/authentication-manager.service';
+import { ComplianceDataResponse } from '../../../psa.app.core/models/compliance';
+import { ComplianceService } from '../../../psa.app.core/providers/compliance-service/compliance-service';
+
+import { DialogViewComplianceComponent } from './dialog-view-compliance.component';
 
 describe('DialogViewComplianceComponent', () => {
   let component: DialogViewComplianceComponent;

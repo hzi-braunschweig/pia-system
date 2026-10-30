@@ -16,13 +16,12 @@ INPUT_FILES=
 handle_directory() {
   local dir=$1
   echo $dir
-  cd $dir
-  if [ -z "$(ls -A $SPEC_DIR/*.yaml)" ] || [ ! -z "$REBUILD_OPENAPI" ]
+  if [ -z "$(ls -A $dir/$SPEC_DIR/*.yaml)" ] || [ ! -z "$REBUILD_OPENAPI" ]
   then
-    npm i --prefer-offline --no-audit --progress=false
-    npm run build.openapi
+    pnpm i --filter {${dir}} --prefer-offline --frozen-lockfile
+    pnpm --filter {${dir}} run build.openapi
   fi
-  if [ -d "$SPEC_DIR" ]
+  if [ -d "$dir/$SPEC_DIR" ]
   then
     handle_spec_file $dir
   fi
@@ -30,7 +29,7 @@ handle_directory() {
 
 handle_spec_file() {
   local dir=$1
-  cd $SPEC_DIR
+  cd $dir/$SPEC_DIR
   for file in $(ls)
   do
     if [ "$file" = "$SPEC_FILE_NAME" ]

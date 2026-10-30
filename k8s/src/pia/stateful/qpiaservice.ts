@@ -21,13 +21,6 @@ export class QPiaService extends DatabaseChart {
         POSTGRES_DB: configuration.variables.qpia.db,
         DB_LOG_USER: configuration.variables.logUser,
         DB_LOG_PASSWORD: configuration.variables.logPassword,
-        DB_SORMAS_USER: configuration.variables.sormasUser,
-        DB_SORMAS_PASSWORD: configuration.variables.sormasPassword,
-
-        DB_FEEDBACKSTATISTIC_USER:
-          configuration.variables.feedbackStatisticUser,
-        DB_FEEDBACKSTATISTIC_PASSWORD:
-          configuration.variables.feedbackStatisticPassword,
 
         DB_EVENTHISTORY_USER: configuration.variables.eventHistoryUser,
         DB_EVENTHISTORY_PASSWORD: configuration.variables.eventHistoryPassword,

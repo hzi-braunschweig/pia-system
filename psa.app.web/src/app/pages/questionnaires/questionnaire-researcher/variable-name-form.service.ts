@@ -6,17 +6,19 @@
 
 import { Injectable, OnDestroy } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+
+import { AnswerOption } from '../../../psa.app.core/models/answerOption';
+import { AnswerType } from '../../../psa.app.core/models/answerType';
+import { Question } from '../../../psa.app.core/models/question';
+import { Questionnaire } from '../../../psa.app.core/models/questionnaire';
+
 import {
   AnswerOptionForm,
   QuestionForm,
   QuestionnaireForm,
 } from './questionnaire-form';
-import { Question } from '../../../psa.app.core/models/question';
-import { AnswerOption } from '../../../psa.app.core/models/answerOption';
-import { Questionnaire } from '../../../psa.app.core/models/questionnaire';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
-import { AnswerType } from '../../../psa.app.core/models/answerType';
 
 @Injectable()
 export class VariableNameFormService implements OnDestroy {

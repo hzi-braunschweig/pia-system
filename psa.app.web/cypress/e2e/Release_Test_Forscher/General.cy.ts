@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { fetchPasswordForUserFromMailHog } from '../../support/user.commands';
+import short from 'short-uuid';
+
 import {
   changePassword,
   createStudy,
@@ -12,8 +13,8 @@ import {
   generateRandomStudy,
   login,
 } from '../../support/commands';
+import { fetchPasswordForUser } from '../../support/user.commands';
 
-import short from 'short-uuid';
 const translator = short();
 
 let study;
@@ -35,7 +36,7 @@ describe('Release Test, role: "Forscher", General', () => {
 
     createStudy(study)
       .then(() => createUser(forscher))
-      .then(() => fetchPasswordForUserFromMailHog(forscher.username))
+      .then(() => fetchPasswordForUser(forscher.username))
       .then((cred) => {
         forscherCredentials.username = cred.username;
         forscherCredentials.password = cred.password;
@@ -45,13 +46,13 @@ describe('Release Test, role: "Forscher", General', () => {
   it('should login and change password', () => {
     cy.visit(appUrl);
     login(forscherCredentials.username, forscherCredentials.password);
-    changePassword(forscherCredentials.password, newPassword);
+    changePassword(newPassword);
     cy.expectPathname('/admin/home');
   });
   it('should include proper Menu items', () => {
     cy.visit(appUrl);
     login(forscherCredentials.username, forscherCredentials.password);
-    changePassword(forscherCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-sidenav-content"]')
       .contains('Studien')
@@ -69,7 +70,7 @@ describe('Release Test, role: "Forscher", General', () => {
   it('should logout', () => {
     cy.visit(appUrl);
     login(forscherCredentials.username, forscherCredentials.password);
-    changePassword(forscherCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-sidenav-content"]').contains('Abmelden').click();
     cy.get('[data-e2e="login-form"]');

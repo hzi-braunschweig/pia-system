@@ -5,8 +5,6 @@
  */
 
 import { Component, inject, OnInit, ViewEncapsulation } from '@angular/core';
-import { DateAdapter, MAT_DATE_FORMATS } from '@angular/material/core';
-import { MatDialogRef } from '@angular/material/dialog';
 import {
   AbstractControl,
   FormArray,
@@ -14,19 +12,23 @@ import {
   FormGroup,
   Validators,
 } from '@angular/forms';
+import { DateAdapter, MAT_DATE_FORMATS } from '@angular/material/core';
+import { MatDialogRef } from '@angular/material/dialog';
+import Keycloak from 'keycloak-js';
+import { combineLatest, concatMap, Observable, tap } from 'rxjs';
+import { map, startWith } from 'rxjs/operators';
+
+import { ExportRequestData } from 'src/app/psa.app.core/models/export';
 import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
-import { AlertService } from '../../_services/alert.service';
+
 import {
   APP_DATE_FORMATS_LONG,
   AppDateAdapter,
 } from '../../_helpers/date-adapter';
-import { combineLatest, concatMap, Observable, tap } from 'rxjs';
-import { map, startWith } from 'rxjs/operators';
-import { Proband } from '../../psa.app.core/models/proband';
+import { AlertService } from '../../_services/alert.service';
 import { CurrentUser } from '../../_services/current-user.service';
+import { Proband } from '../../psa.app.core/models/proband';
 import { ProbandService } from '../../psa.app.core/providers/proband-service/proband.service';
-import Keycloak from 'keycloak-js';
-import { ExportRequestData } from 'src/app/psa.app.core/models/export';
 
 interface StudyQuestionnaire {
   id: number;

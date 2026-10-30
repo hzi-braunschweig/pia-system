@@ -1,130 +1,108 @@
 #!/usr/bin/env node
-
 /*
- * SPDX-FileCopyrightText: 2021 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI) <PiaPost@helmholtz-hzi.de>
- *
+ * SPDX-FileCopyrightText: 2025 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import fs from 'fs/promises';
 import { Argument, Command, Option } from 'commander';
-import { LicenseCollector } from './licenseCollector';
-import { getDockerLicenses } from './dockerLicenseTexts';
-import { getAdditionalLicenses } from './additionalLicenseTexts';
-import { PackageLicense } from './packageLicense';
-import { asyncPassErrors } from './asyncWithErrors';
+import { writeFile } from 'node:fs/promises';
+import { collectLicenses } from './core/collector';
+import { createLicenseTextFile } from './core/textWriter';
+import { getUnusedCompleterEntries } from './resolver/usageTracking';
 
 export interface CommandOptions {
   target: string;
   excludePackages?: string;
   onlyProduction: boolean;
-  assertValidLicenseTexts: boolean;
   format: 'text' | 'json';
   addDocker: boolean;
+  allowNetwork: boolean;
+  reportUnusedCompleter: boolean;
 }
 
-class Program {
-  public static async main(): Promise<void> {
-    const program = new Command();
+async function main(): Promise<void> {
+  const program = new Command();
+  program
+    .description('Creating files with license information (pnpm native)')
+    .addOption(
+      new Option(
+        '-t, --target <target>',
+        'The path where to save the licenses'
+      ).default('./THIRD_PARTY_LICENSES')
+    )
+    .addOption(
+      new Option(
+        '-e, --excludePackages <excludePackages>',
+        "You can specify a list of packages separated by ';'"
+      )
+    )
+    .addOption(
+      new Option(
+        '-p, --onlyProduction',
+        'Use this option, if you only want to include production dependencies'
+      )
+    )
+    .addOption(
+      new Option('-f, --format <format>', 'json or text')
+        .choices(['json', 'text'])
+        .default('text')
+    )
+    .addOption(new Option('-d, --addDocker', 'Add additional Docker licenses'))
+    .addOption(
+      new Option(
+        '--allowNetwork',
+        'Allow network to fetch license texts'
+      ).default(false)
+    )
+    .addOption(
+      new Option(
+        '--reportUnusedCompleter',
+        'Report unused entries in LicenseTextCompleter map (for cleanup)'
+      ).default(false)
+    )
+    .addArgument(
+      new Argument('[root]', 'Set the root directory to scan').default('./')
+    )
+    .action(async (root: string, options: CommandOptions) => {
+      try {
+        const licenses = await collectLicenses({
+          root,
+          excludePackages: options.excludePackages,
+          onlyProduction: options.onlyProduction,
+          addDocker: options.addDocker,
+          allowNetwork: options.allowNetwork,
+        });
 
-    program
-      .description('Creating files with license information')
-      .addOption(
-        new Option(
-          '-t, --target <target>',
-          'The path where to save the licenses'
-        ).default('./THIRD_PARTY_LICENSES')
-      )
-      .addOption(
-        new Option(
-          '-e, --excludePackages <excludePackages>',
-          "You can specify a list of packages separated by ';'"
-        )
-      )
-      .addOption(
-        new Option(
-          '-p, --onlyProduction',
-          'Use this option, if you only want to include production dependencies'
-        )
-      )
-      .addOption(
-        new Option(
-          '-a, --assertValidLicenseTexts',
-          'Use this option, if you want the license collector also to check that ' +
-            "every license has a valid license text - the job fails if it doesn't"
-        )
-      )
-      .addOption(
-        new Option(
-          '-f, --format <format>',
-          'Select whether to get a json or plain text output'
-        )
-          .choices(['json', 'text'])
-          .default('text')
-      )
-      .addOption(
-        new Option(
-          '-d, --addDocker',
-          'Add additional Docker licenses stored fix in this lib'
-        )
-      )
-      .addArgument(
-        new Argument(
-          '[root]',
-          'Set the root directory, that should be scanned'
-        ).default('./', 'current directory')
-      )
-      .action(
-        asyncPassErrors(async (root: string, options: CommandOptions) => {
-          const licenses = await LicenseCollector.collectLicenses(
-            root,
-            options.excludePackages,
-            options.onlyProduction,
-            options.assertValidLicenseTexts
-          );
-          if (options.addDocker) {
-            licenses.push(...getDockerLicenses());
+        switch (options.format) {
+          case 'text':
+            // eslint-disable-next-line security/detect-non-literal-fs-filename
+            await writeFile(options.target, createLicenseTextFile(licenses));
+            break;
+          case 'json':
+            // eslint-disable-next-line security/detect-non-literal-fs-filename
+            await writeFile(options.target, JSON.stringify({ licenses }));
+            break;
+        }
+
+        // Report unused completer entries if requested
+        if (options.reportUnusedCompleter) {
+          const unused = getUnusedCompleterEntries();
+          if (unused.length > 0) {
+            console.log(
+              `\nUnused package-specific license files (${
+                unused.length
+              }):\n${unused.join('\n')}`
+            );
+          } else {
+            console.log('\nAll package-specific license files are in use.');
           }
-          licenses.push(...getAdditionalLicenses());
-          licenses.sort((a, b) => {
-            return a.packageName === b.packageName
-              ? 0
-              : a.packageName > b.packageName
-              ? 1
-              : -1;
-          });
-          switch (options.format) {
-            case 'text':
-              await fs.writeFile(
-                options.target,
-                this.createLicenseTextFile(licenses)
-              );
-              break;
-            case 'json':
-              await fs.writeFile(options.target, JSON.stringify({ licenses }));
-              break;
-          }
-        })
-      );
-    await program.parseAsync();
-  }
+        }
+      } catch (e) {
+        console.error(e);
+        process.exit(1);
+      }
+    });
 
-  private static createLicenseTextFile(licenses: PackageLicense[]): string {
-    let thirdPartyLicenses = '';
-    for (const license of licenses) {
-      const repo = license.repository ? ' [' + license.repository + ']' : '';
-      thirdPartyLicenses +=
-        '################################################################################\n' +
-        `# ${license.packageName} (${license.licenses.toString()})${repo}\n` +
-        '################################################################################\n\n' +
-        `${this.removeCarriageReturns(license.licenseText)}` +
-        '\n\n';
-    }
-    return thirdPartyLicenses;
-  }
-
-  private static removeCarriageReturns(licenseText: string): string {
-    return licenseText.replace(/\r/g, '');
-  }
+  await program.parseAsync();
 }
 
-void Program.main();
+void main();

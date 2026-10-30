@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { AccessToken, getProbandStudy } from '@pia/lib-service-core';
+import { getProbandStudy, RequestAuthCredentials } from '@pia/lib-service-core';
 import postgresqlHelper from '../services/postgresqlHelper';
 
 /**
@@ -14,7 +14,7 @@ export class FcmTokenInteractor {
    * @description checks the token and creates a new fcm token for user
    */
   public static async createFCMToken(
-    accessToken: AccessToken,
+    accessToken: RequestAuthCredentials,
     fcmToken: string
   ): Promise<{ fcm_token: string }> {
     const study = getProbandStudy(accessToken);

@@ -5,6 +5,7 @@
  */
 
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
+
 import { RequiredAnswerValidator } from './required-answer-validator';
 
 describe('RequiredAnswerValidator', () => {

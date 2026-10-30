@@ -4,92 +4,98 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Lifecycle, Request } from '@hapi/hapi';
-
-import { AccessToken } from '@pia/lib-service-core';
+import { Lifecycle } from '@hapi/hapi';
 import { StudiesInteractor } from '../interactors/studiesInteractor';
-import { Study } from '../models/study';
 import { StudyWelcomeMailTemplateRequestDto } from '../models/studyWelcomeEmail';
+import {
+  StudyRequestParams,
+  StudyRequestPayload,
+} from '../routes/studyRequestValidators';
 
 export class StudiesHandler {
   /**
    * @description gets the study if the user has access
    */
-  public static getOne: Lifecycle.Method = async (request: Request) => {
-    return await StudiesInteractor.getStudy(
-      request.params['studyName'] as string
-    );
+  public static readonly getOne: Lifecycle.Method<{
+    Params: StudyRequestParams;
+  }> = async (request) => {
+    return await StudiesInteractor.getStudy(request.params.studyName);
   };
 
   /**
    * @description get all studies the user has access to
    */
-  public static getAll: Lifecycle.Method = async (request: Request) => {
-    return await StudiesInteractor.getStudies(
-      request.auth.credentials as AccessToken
-    );
+  public static readonly getAll: Lifecycle.Method = async (request) => {
+    return await StudiesInteractor.getStudies(request.auth.credentials);
   };
 
   /**
    * @description creates the study if the user has access
    */
-  public static createOne: Lifecycle.Method = async (request: Request) => {
-    return await StudiesInteractor.createStudy(request.payload as Study);
+  public static readonly createOne: Lifecycle.Method<{
+    Payload: StudyRequestPayload;
+  }> = async (request) => {
+    return await StudiesInteractor.createStudy(request.payload);
   };
 
   /**
    * @description updates the study if the user has access
    */
-  public static updateOne: Lifecycle.Method = async (request: Request) => {
+  public static readonly updateOne: Lifecycle.Method<{
+    Params: StudyRequestParams;
+    Payload: StudyRequestPayload;
+  }> = async (request) => {
     return await StudiesInteractor.updateStudy(
-      request.params['studyName'] as string,
-      request.payload as Study
+      request.params.studyName,
+      request.payload
     );
   };
 
   /**
    * @description updates the study welcome text if the user has access
    */
-  public static updateStudyWelcomeText: Lifecycle.Method = async (
-    request: Request
-  ) => {
+  public static readonly updateStudyWelcomeText: Lifecycle.Method<{
+    Params: StudyRequestParams;
+    Payload: { welcome_text: string; language?: string };
+  }> = async (request) => {
     return await StudiesInteractor.updateStudyWelcomeText(
-      request.params['studyName'] as string,
-      (request.payload as { welcome_text: string }).welcome_text
+      request.params.studyName,
+      request.payload.welcome_text
     );
   };
 
   /**
    * @description gets the study welcome text if the user has access
    */
-  public static getStudyWelcomeText: Lifecycle.Method = async (
-    request: Request
-  ) => {
+  public static readonly getStudyWelcomeText: Lifecycle.Method<{
+    Params: StudyRequestParams;
+  }> = async (request) => {
     return await StudiesInteractor.getStudyWelcomeText(
-      request.params['studyName'] as string
+      request.params.studyName
     );
   };
 
   /**
    * @description updates the study welcome mail content
    */
-  public static updateStudyWelcomeMail: Lifecycle.Method = async (
-    request: Request
-  ) => {
+  public static readonly updateStudyWelcomeMail: Lifecycle.Method<{
+    Params: StudyRequestParams;
+    Payload: StudyWelcomeMailTemplateRequestDto;
+  }> = async (request) => {
     return await StudiesInteractor.updateStudyWelcomeMail(
-      request.params['studyName'] as string,
-      request.payload as StudyWelcomeMailTemplateRequestDto
+      request.params.studyName,
+      request.payload
     );
   };
 
   /**
    * @description gets the study welcome mail content
    */
-  public static getStudyWelcomeMail: Lifecycle.Method = async (
-    request: Request
-  ) => {
+  public static readonly getStudyWelcomeMail: Lifecycle.Method<{
+    Params: StudyRequestParams;
+  }> = async (request) => {
     return await StudiesInteractor.getStudyWelcomeMail(
-      request.params['studyName'] as string
+      request.params.studyName
     );
   };
 }

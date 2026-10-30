@@ -5,8 +5,10 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { AccountStatusPipe } from './account-status.pipe';
+
 import { createProband } from '../psa.app.core/models/instance.helper.spec';
+
+import { AccountStatusPipe } from './account-status.pipe';
 
 describe('AccountStatusPipe', () => {
   let pipe: AccountStatusPipe;

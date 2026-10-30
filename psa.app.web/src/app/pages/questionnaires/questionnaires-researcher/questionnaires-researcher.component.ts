@@ -4,19 +4,22 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Component, OnInit, ViewChild } from '@angular/core';
 import { SelectionModel } from '@angular/cdk/collections';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, MatPaginatorIntl } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
+import { Router } from '@angular/router';
+
 import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
-import { AlertService } from '../../../_services/alert.service';
+
+import { DialogDeleteComponent } from '../../../_helpers/dialog-delete';
+import { MatPaginatorIntlGerman } from '../../../_helpers/mat-paginator-intl';
 import { QuestionnaireDataSource } from '../../../_helpers/questionnaire-data-source';
 import { QuestionnaireDatabase } from '../../../_helpers/questionnaire-database';
-import { DialogDeleteComponent } from '../../../_helpers/dialog-delete';
-import { Router } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
-import { MatPaginatorIntlGerman } from '../../../_helpers/mat-paginator-intl';
+import { AlertService } from '../../../_services/alert.service';
 import { Questionnaire } from '../../../psa.app.core/models/questionnaire';
+
 import { DialogImportQuestionnaireComponentComponent } from './dialog-import-questionnaire-component/dialog-import-questionnaire-component.component';
 
 @Component({

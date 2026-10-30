@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { NativeDateAdapter } from '@angular/material/core';
-import { Injectable } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { Injectable } from '@angular/core';
+import { MatDateFormats, NativeDateAdapter } from '@angular/material/core';
 
 @Injectable()
 export class AppDateAdapter extends NativeDateAdapter {
@@ -72,16 +72,22 @@ export class AppDateAdapter extends NativeDateAdapter {
   }
 }
 
-export const APP_DATE_FORMATS_SHORT = {
+export const APP_DATE_FORMATS_SHORT: MatDateFormats = {
   parse: {
     dateInput: { month: 'short', year: 'numeric', day: 'numeric' },
+    timeInput: { hour: '2-digit', minute: '2-digit' },
   },
 
   display: {
     dateInput: 'shortDate',
+    timeInput: [
+      { matcher: /(de)|(fr)|(es)/, format: 'HH:mm' },
+      { matcher: null, format: 'h:mm a' },
+    ],
     monthYearLabel: { year: 'numeric', month: 'short' },
     dateA11yLabel: { year: 'numeric', month: 'long', day: 'numeric' },
     monthYearA11yLabel: { year: 'numeric', month: 'long' },
+    timeOptionLabel: 'HH:mm',
   },
 };
 

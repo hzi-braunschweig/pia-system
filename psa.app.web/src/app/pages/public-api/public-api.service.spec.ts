@@ -4,14 +4,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { HttpClientModule } from '@angular/common/http';
 import {
   HttpClientTestingModule,
   HttpTestingController,
 } from '@angular/common/http/testing';
-import { PublicApiService } from './public-api.service';
-import { ApiClientDto, CreateApiClientRequestDto } from './api-client.model';
 import { MockBuilder, ngMocks } from 'ng-mocks';
-import { HttpClientModule } from '@angular/common/http';
+
+import { ApiClientDto, CreateApiClientRequestDto } from './api-client.model';
+import { PublicApiService } from './public-api.service';
 
 describe('PublicApiService', () => {
   beforeEach(async () =>
@@ -47,6 +48,7 @@ describe('PublicApiService', () => {
     const newClient: CreateApiClientRequestDto = {
       name: 'client-name',
       studies: ['study-1', 'study-2'],
+      permissions: [],
     };
     const createdClient: ApiClientDto = createApiClient();
     const spy = jasmine.createSpy('success');
@@ -90,6 +92,7 @@ describe('PublicApiService', () => {
       clientId: 'client-id',
       name: 'client-name',
       studies: ['study-1', 'study-2'],
+      permissions: [],
       secret: 'client-secret',
       createdAt: new Date().toISOString(),
       ...overwrite,

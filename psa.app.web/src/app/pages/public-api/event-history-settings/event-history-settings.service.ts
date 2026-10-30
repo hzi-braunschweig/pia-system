@@ -4,10 +4,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+
 import { EventHistorySettingsDto } from './event-history-settings.dto';
-import { HttpClient } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root',

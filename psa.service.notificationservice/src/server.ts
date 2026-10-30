@@ -5,27 +5,32 @@
  */
 
 import * as Hapi from '@hapi/hapi';
-import { IClient } from 'pg-promise/typescript/pg-subset';
 import {
   DatabaseNotification,
-  defaultPublicRoutesPaths,
   ListeningDbClient,
   MailService,
   ParsedDatabasePayload,
   registerAuthStrategies,
   registerPlugins,
 } from '@pia/lib-service-core';
-
-import * as packageJson from '../package.json';
-import { db } from './db';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { IClient } from 'pg-promise/typescript/pg-subset';
 import { config } from './config';
-import { NotificationHelper } from './services/notificationHelper';
-import { FcmHelper } from './services/fcmHelper';
+import { Cronjobs } from './cronjobs';
+import { db } from './db';
+import { Cancelable } from './models/cancelable';
 import { LabResult } from './models/labResult';
 import { DbQuestionnaireInstance } from './models/questionnaireInstance';
+import { adminRoutes } from './routes/admin';
+import { probandRoutes } from './routes/proband';
+import { FcmHelper } from './services/fcmHelper';
 import { messageQueueService } from './services/messageQueueService';
-import { Cronjobs } from './cronjobs';
-import { Cancelable } from './models/cancelable';
+import { NotificationHelper } from './services/notificationHelper';
+
+const packageJson = JSON.parse(
+  readFileSync(path.join(__dirname, '../package.json'), 'utf-8')
+) as { name: string; version: string };
 
 export class Server {
   private static server: Hapi.Server;
@@ -55,7 +60,7 @@ export class Server {
     await registerPlugins(this.server, {
       name: packageJson.name,
       version: packageJson.version,
-      routes: defaultPublicRoutesPaths,
+      routes: [...adminRoutes, ...probandRoutes],
     });
 
     await this.server.start();

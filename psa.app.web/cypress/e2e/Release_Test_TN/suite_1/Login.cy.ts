@@ -3,11 +3,11 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-
-import Chainable = Cypress.Chainable;
-import { UserCredentials } from '../../../support/user.commands';
 import { login } from '../../../support/commands';
 import { Study } from '../../../support/study.commands';
+import { UserCredentials } from '../../../support/user.commands';
+
+import Chainable = Cypress.Chainable;
 
 describe('Login', () => {
   beforeEach(() => {

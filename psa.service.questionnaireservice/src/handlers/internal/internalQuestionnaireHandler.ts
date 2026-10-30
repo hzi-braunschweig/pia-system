@@ -12,20 +12,22 @@ import { Readable } from 'stream';
 export class InternalQuestionnaireHandler {
   public static getOne: Lifecycle.Method = async (request) => {
     return await InternalQuestionnaireInteractor.getQuestionnaire(
-      request.params['id'] as number,
-      request.params['version'] as number
+      request.params['id'] as unknown as number,
+      request.params['version'] as unknown as number
     );
   };
 
   public static getAnswers: Lifecycle.Method = async (request) => {
     return new Readable().wrap(
       await InternalQuestionnaireInteractor.getAnswers(
-        request.params['id'] as number,
+        request.params['id'] as unknown as number,
         {
           status: request.query['status'] as QuestionnaireInstanceStatus[],
-          minDateOfIssue: request.query['minDateOfIssue'] as Date,
-          maxDateOfIssue: request.query['maxDateOfIssue'] as Date,
-          answerOptionIds: request.query['answerOptionIds'] as number[],
+          minDateOfIssue: request.query['minDateOfIssue'] as unknown as Date,
+          maxDateOfIssue: request.query['maxDateOfIssue'] as unknown as Date,
+          answerOptionIds: request.query[
+            'answerOptionIds'
+          ] as unknown as number[],
           answerOptionVariableNames: request.query[
             'answerOptionVariableNames'
           ] as string[],

@@ -5,7 +5,7 @@
  */
 import { SpecificError } from '@pia/lib-service-core';
 import { StatusCodes } from 'http-status-codes';
-import { Pseudonym } from '@pia/lib-publicapi';
+import type { Pseudonym } from '@pia/lib-publicapi';
 
 export class ParticipantRefusesContactError extends SpecificError {
   public readonly statusCode = StatusCodes.FORBIDDEN;

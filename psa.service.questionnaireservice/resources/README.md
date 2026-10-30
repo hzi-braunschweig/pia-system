@@ -192,6 +192,12 @@ missing by special **missing codes**:
 **Missings will always be exported as code**, even if the corresponding question's answers would be exported as text
 otherwise.
 
+Please be aware of the **value types** used in the different export formats: while the CSV export contains all values
+as strings (text), **JSON based interfaces** (e.g. the answers endpoints of the public MDAT API) export missing codes
+as JSON **numbers** (e.g. `-9999`) whereas given answer values remain **strings** (e.g. `"49"`). Therefore, consumers
+must not rely on a uniform value type within one column: the same column can contain numbers for missings and strings
+for given answers. The missing codes listed above can be used to distinguish missings from given answers.
+
 Additionally, there are **two cases where questionnaire instances might have existed, but they do not appear** in the
 export:
 

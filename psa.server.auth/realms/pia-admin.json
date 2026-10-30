@@ -224,6 +224,22 @@
       {
         "name": "ProbandenManager",
         "description": "ProbandenManager:in"
+      },
+      {
+        "name": "public-api-mdat",
+        "description": "Access to MDAT (without laboratory)"
+      },
+      {
+        "name": "public-api-mdat-lab",
+        "description": "Access to MDAT laboratory"
+      },
+      {
+        "name": "public-api-idat",
+        "description": "Access to IDAT"
+      },
+      {
+        "name": "public-api-metadata",
+        "description": "Access to metadata"
       }
     ]
   },
@@ -350,6 +366,17 @@
             "access.token.claim": "true",
             "claim.name": "studies",
             "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience introspection client",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "pia-admin-token-introspection-client",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
           }
         }
       ],

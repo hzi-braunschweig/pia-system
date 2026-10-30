@@ -1,7 +1,6 @@
 {
-  "extends": "@pia/lib-service-core",
+  "extends": "@pia/tsconfig",
   "compilerOptions": {
-    "experimentalDecorators": true,
     // ONLY_FOR_JS:
     "allowJs": true
   }

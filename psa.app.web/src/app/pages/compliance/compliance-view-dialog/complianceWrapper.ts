@@ -4,9 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { TemplateSegment } from '../../../psa.app.core/models/Segments';
 import { FormControl, FormGroup } from '@angular/forms';
+
 import { ComplianceDataResponse } from '../../../psa.app.core/models/compliance';
+import { TemplateSegment } from '../../../psa.app.core/models/Segments';
 
 export class ComplianceWrapper {
   complianceText: string = null; // filled only in edit Mode

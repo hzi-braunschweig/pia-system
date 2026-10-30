@@ -7,3 +7,33 @@
 mat-form-field {
   width: 100%;
 }
+
+.permissions-label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.permissions-checkboxes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .permission-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    mat-checkbox {
+      margin: 0;
+      flex: 1;
+    }
+
+    .info-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: rgba(0, 0, 0, 0.54);
+      cursor: help;
+    }
+  }
+}

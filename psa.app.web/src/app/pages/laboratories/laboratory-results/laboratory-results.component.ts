@@ -5,11 +5,12 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
-import { LabResult } from '../../../psa.app.core/models/labresult';
 import { ActivatedRoute } from '@angular/router';
+
 import { AlertService } from '../../../_services/alert.service';
 import { CurrentUser } from '../../../_services/current-user.service';
+import { LabResult } from '../../../psa.app.core/models/labresult';
+import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
 
 @Component({
   templateUrl: './laboratory-results.component.html',

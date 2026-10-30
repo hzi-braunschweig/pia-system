@@ -7,13 +7,13 @@
 import Boom from '@hapi/boom';
 
 import {
-  AccessToken,
   assertStudyAccess,
   getPrimaryRealmRole,
+  RequestAuthCredentials,
 } from '@pia/lib-service-core';
+import { UserFile } from '../models/userFile';
 import { QuestionnaireInstanceRepository } from '../repositories/questionnaireInstanceRepository';
 import pgHelper from '../services/postgresqlHelper';
-import { UserFile } from '../models/userFile';
 
 /**
  * @description interactor that handles answers requests based on users permissions
@@ -21,7 +21,7 @@ import { UserFile } from '../models/userFile';
 export class FileInteractor {
   public static async getFileById(
     id: string,
-    decodedToken: AccessToken
+    decodedToken: RequestAuthCredentials
   ): Promise<UserFile> {
     let file: UserFile | null;
     try {

@@ -10,13 +10,13 @@ import {
   TestBed,
   tick,
 } from '@angular/core/testing';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { TranslateModule } from '@ngx-translate/core';
+import { MockModule } from 'ng-mocks';
 
 import { ConsentInputDateComponent } from './consent-input-date.component';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MockModule } from 'ng-mocks';
-import { TranslateModule } from '@ngx-translate/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatDatepickerModule } from '@angular/material/datepicker';
 
 describe('ConsentInputDateComponent', () => {
   let component: ConsentInputDateComponent;

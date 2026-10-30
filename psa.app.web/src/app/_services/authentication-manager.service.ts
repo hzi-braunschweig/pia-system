@@ -5,8 +5,9 @@
  */
 
 import { inject, Injectable } from '@angular/core';
-import { FCMService } from './fcm.service';
 import Keycloak from 'keycloak-js';
+
+import { FCMService } from './fcm.service';
 
 @Injectable()
 export class AuthenticationManager {

@@ -49,7 +49,13 @@ declare module 'hapi-auth-keycloak' {
     };
   }
 
-  export function register(server: Hapi.Server, opts: PluginOptions);
-
-  export const pkg: unknown;
+  // default export is the Hapi plugin object
+  const plugin: {
+    pkg: import('@hapi/hapi').PluginNameVersion;
+    register(
+      server: import('@hapi/hapi').Server,
+      opts: PluginOptions
+    ): void | Promise<void>;
+  };
+  export default plugin;
 }

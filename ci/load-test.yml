@@ -13,7 +13,7 @@
 
 generate-load-test-data:
   stage: performance
-  image: node:20.3.0-buster-slim@sha256:9f4d4a6ebe2aa2068f53347e17e37995f0b2b5f372094354d6f8a155fdd3a5e6
+  image: dhi.io/node:24.18.0-debian-dev@sha256:7e5e420f2c11437c25b3e0ebd42314800ad1d7849d006d9121c9100da80d71be
   cache:
     - key:
         files:
@@ -26,8 +26,8 @@ generate-load-test-data:
     - 'echo "HOST = $LOAD_TEST_HOST"'
     - 'echo "STAGE = $LOAD_TEST_STAGES"'
     - cd psa.test.data
-    - npm install
-    - npm start -- seed -u ${SYSADMIN_USER} -p ${SYSADMIN_PASSWORD} -ku ${KEYCLOAK_USER} -kp ${KEYCLOAK_PASSWORD} -h ${LOAD_TEST_HOST} --study-prefix LOADTEST --studies-count 4 --questionnaires-count 4 --probands-count 500 -sa -ci
+    - pnpm install
+    - pnpm start -- seed -u ${SYSADMIN_USER} -p ${SYSADMIN_PASSWORD} -ku ${KEYCLOAK_USER} -kp ${KEYCLOAK_PASSWORD} -h ${LOAD_TEST_HOST} --study-prefix LOADTEST --studies-count 4 --questionnaires-count 4 --probands-count 500 -sa -ci
   artifacts:
     paths:
       - psa.test.data/probands.json

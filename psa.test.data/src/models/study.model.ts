@@ -11,4 +11,5 @@ export interface Study {
   hub_email: string | null;
   has_required_totp: boolean;
   has_open_self_registration: boolean;
+  has_information_portal_enabled: boolean;
 }

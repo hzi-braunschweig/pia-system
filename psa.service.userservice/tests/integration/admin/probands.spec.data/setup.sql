@@ -4,11 +4,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-INSERT INTO studies (name)
-VALUES ('QTestStudy1'),
-       ('QTestStudy2'),
-       ('QTestStudy3'),
-       ('ZIFCO-Studie');
+INSERT INTO studies (name, pseudonym_prefix, pseudonym_suffix_length)
+VALUES ('QTestStudy1', 'qtest', 8),
+       ('QTestStudy2', 'qtest', 8),
+       ('QTestStudy3', 'qtest', 8),
+       ('ZIFCO-Studie', 'qtest', 8);
 
 INSERT INTO probands (pseudonym, ids, study, origin)
 VALUES ('qtest-proband1', NULL, 'QTestStudy1', 'investigator'),

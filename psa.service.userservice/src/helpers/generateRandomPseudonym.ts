@@ -5,7 +5,7 @@
  */
 
 import { PseudonymGenerator } from '../services/pseudonymGenerator';
-import { getRepository } from 'typeorm';
+import { dataSource } from '../db';
 import { Proband } from '../entities/proband';
 import { PlannedProband } from '../entities/plannedProband';
 import { CouldNotCreateNewRandomPseudonymError } from '../errors';
@@ -37,10 +37,14 @@ export async function generateRandomPseudonym(
 }
 
 async function doesPseudonymNotExist(pseudonym: string): Promise<boolean> {
-  const existingProband = await getRepository(Proband).findOne({ pseudonym });
-  const existingPlannedProband = await getRepository(PlannedProband).findOne({
-    pseudonym,
-  });
+  const existingProband = await dataSource
+    .getRepository(Proband)
+    .findOneBy({ pseudonym });
+  const existingPlannedProband = await dataSource
+    .getRepository(PlannedProband)
+    .findOneBy({
+      pseudonym,
+    });
 
-  return existingProband === undefined && existingPlannedProband === undefined;
+  return existingProband === null && existingPlannedProband === null;
 }

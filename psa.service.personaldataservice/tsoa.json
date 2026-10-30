@@ -1,7 +1,7 @@
 {
   "entryFile": "src/index.ts",
   "noImplicitAdditionalProperties": "throw-on-extras",
-  "controllerPathGlobs": ["src/controllers/**/*Controller.ts"],
+  "controllerPathGlobs": ["src/controllers/public/**/*Controller.ts"],
   "spec": {
     "outputDirectory": "spec",
     "specFileBaseName": "openapi",
@@ -21,7 +21,12 @@
         "flows": {
           "clientCredentials": {
             "tokenUrl": "api/v1/auth/realms/pia-admin-realm/protocol/openid-connect/token",
-            "scopes": {}
+            "scopes": {
+              "public-api-mdat-lab": "Access to MDAT laboratory",
+              "public-api-mdat": "Access to MDAT",
+              "public-api-idat": "Access to IDAT",
+              "public-api-metadata": "Access to metadata"
+            }
           }
         }
       }

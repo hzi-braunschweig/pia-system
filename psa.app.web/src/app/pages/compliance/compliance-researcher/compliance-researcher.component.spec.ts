@@ -10,27 +10,30 @@ import {
   TestBed,
   tick,
 } from '@angular/core/testing';
-import { ComplianceResearcherComponent } from './compliance-researcher.component';
+import { ReactiveFormsModule } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatSelectModule } from '@angular/material/select';
+import { By } from '@angular/platform-browser';
+import { TranslateModule } from '@ngx-translate/core';
+import { MockComponents, MockModule, MockProvider } from 'ng-mocks';
+import { Observable } from 'rxjs';
+
+import { AlertService } from '../../../_services/alert.service';
+import { LoadingSpinnerModule } from '../../../features/loading-spinner/loading-spinner.module';
+import { ComplianceTextInEditMode } from '../../../psa.app.core/models/compliance';
+import { createStudy } from '../../../psa.app.core/models/instance.helper.spec';
+import { Study } from '../../../psa.app.core/models/study';
 import { ComplianceService } from '../../../psa.app.core/providers/compliance-service/compliance-service';
 import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
-import { AlertService } from '../../../_services/alert.service';
-import { Study } from '../../../psa.app.core/models/study';
-import { ComplianceTextInEditMode } from '../../../psa.app.core/models/compliance';
-import { By } from '@angular/platform-browser';
-import { MockComponents, MockModule, MockProvider } from 'ng-mocks';
-import { ComplianceTextComponent } from './compliance-text/compliance-text.component';
+
 import { ComplianceRadioComponent } from './compliance-radio/compliance-radio.component';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { TranslateModule } from '@ngx-translate/core';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatCardModule } from '@angular/material/card';
-import { MatRadioModule } from '@angular/material/radio';
-import { ReactiveFormsModule } from '@angular/forms';
-import { Observable } from 'rxjs';
-import { LoadingSpinnerModule } from '../../../features/loading-spinner/loading-spinner.module';
-import { createStudy } from '../../../psa.app.core/models/instance.helper.spec';
+import { ComplianceResearcherComponent } from './compliance-researcher.component';
+import { ComplianceTextComponent } from './compliance-text/compliance-text.component';
+
 import SpyObj = jasmine.SpyObj;
 
 describe('ComplianceResearcherComponent', () => {

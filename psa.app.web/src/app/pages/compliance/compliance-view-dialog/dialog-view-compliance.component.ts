@@ -6,10 +6,12 @@
 
 import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { ComplianceService } from '../../../psa.app.core/providers/compliance-service/compliance-service';
+
 import { AlertService } from '../../../_services/alert.service';
-import { ComplianceWrapper } from './complianceWrapper';
 import { ComplianceDataResponse } from '../../../psa.app.core/models/compliance';
+import { ComplianceService } from '../../../psa.app.core/providers/compliance-service/compliance-service';
+
+import { ComplianceWrapper } from './complianceWrapper';
 
 export interface DialogViewComplianceComponentData {
   study: string;

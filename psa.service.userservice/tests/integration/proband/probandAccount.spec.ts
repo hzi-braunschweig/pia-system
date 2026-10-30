@@ -18,8 +18,7 @@ import { cleanup, setup } from './probandAccount.spec.data/setup.helper';
 import chai, { expect } from 'chai';
 import { StatusCodes } from 'http-status-codes';
 import chaiHttp from 'chai-http';
-import { db } from '../../../src/db';
-import { getRepository } from 'typeorm';
+import { dataSource, db } from '../../../src/db';
 import { Proband } from '../../../src/entities/proband';
 import { AuthServerMock, AuthTokenMockBuilder } from '@pia/lib-service-core';
 import { mockDeleteProbandAccount } from '../accountServiceRequestMock.helper.spec';
@@ -186,7 +185,9 @@ describe('/probands/{pseudonym}/account', () => {
           .delete(`/probands/${pseudonym}/account?deletionType=full`)
           .set(probandHeader);
         const timeAfterRequest = new Date();
-        const proband = await getRepository(Proband).findOne({ pseudonym });
+        const proband = await dataSource
+          .getRepository(Proband)
+          .findOneBy({ pseudonym });
 
         // Assert
         expect(proband?.deletedAt).to.be.above(timeBeforeRequest);
@@ -310,7 +311,9 @@ describe('/probands/{pseudonym}/account', () => {
           .delete(`/probands/${pseudonym}/account?deletionType=contact`)
           .set(probandHeader);
         const timeAfterRequest = new Date();
-        const proband = await getRepository(Proband).findOne({ pseudonym });
+        const proband = await dataSource
+          .getRepository(Proband)
+          .findOneBy({ pseudonym });
 
         // Assert
         expect(proband?.deactivatedAt).to.be.above(timeBeforeRequest);

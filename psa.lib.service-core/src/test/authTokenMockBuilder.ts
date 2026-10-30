@@ -4,11 +4,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { RealmRole } from '../auth/realmRole';
+import { RealmRole } from '../auth/shared/realmRole';
+import { ApiRole } from '../auth/tsoa/apiPermissions';
 
 export interface TokenAttributes {
-  username: string;
-  roles: RealmRole[];
+  username?: string;
+  roles: (RealmRole | ApiRole)[];
   studies: string[];
 }
 
@@ -46,7 +47,9 @@ export class AuthTokenMockBuilder {
     roles,
     studies,
   }: TokenAttributes): Record<string, unknown> {
-    this.assertLowerCase(username);
+    if (username) {
+      this.assertLowerCase(username);
+    }
     return {
       exp: 1700000000,
       iat: 1700000000,
@@ -69,9 +72,9 @@ export class AuthTokenMockBuilder {
       scope: 'openid profile email',
       studies: studies,
       client_id: 'pia-web-app-client',
-      username: username,
       locale: 'de-DE',
       active: true,
+      ...(username ? { username } : {}),
     };
   }
 

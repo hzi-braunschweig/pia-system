@@ -1,8 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:base", "docker:enableMajor", ":automergeMinor"],
+  "extends": ["config:recommended", "docker:enableMajor", ":automergeMinor"],
   "platform": "gitlab",
-  "gitLabAutomerge": true,
+  "platformAutomerge": true,
   "pinDigests": true,
   "rangeStrategy": "replace",
   "branchPrefix": "renovate/",
@@ -10,13 +10,13 @@
     "enabled": true
   },
   "gitlabci": {
-    "fileMatch": ["\\.gitlab-ci\\.yml$", "ci\\/.*\\.yml$"],
+    "managerFilePatterns": ["/\\.gitlab-ci\\.yml$/", "/ci\\/.*\\.yml$/"],
     "pinDigests": true
   },
   "dockerfile": {
-    "fileMatch": [
-      "(?i)(^|/|\\.)(D|d)ockerfile$",
-      "(^|/)(D|d)ockerfile\\.[^/]*$"
+    "managerFilePatterns": [
+      "/(?i)(^|/|\\.)(D|d)ockerfile$/",
+      "/(^|/)(D|d)ockerfile\\.[^/]*$/"
     ]
   },
   "npm": {
@@ -24,32 +24,32 @@
   },
   "packageRules": [
     {
-      "matchPackagePatterns": ["*"],
       "matchUpdateTypes": ["minor", "patch", "digest"],
       "groupName": "all non-major dependencies",
-      "groupSlug": "all-minor-patch"
+      "groupSlug": "all-minor-patch",
+      "matchPackageNames": ["*"]
     },
     {
-      "matchPackagePrefixes": ["@pia/"],
-      "enabled": false
+      "enabled": false,
+      "matchPackageNames": ["@pia/{/,}**"]
     },
     {
-      "matchSourceUrlPrefixes": ["https://github.com/angular/angular"],
       "matchUpdateTypes": ["major"],
       "groupName": "angular major dependencies",
-      "groupSlug": "angular-main"
+      "groupSlug": "angular-main",
+      "matchSourceUrls": ["https://github.com/angular/angular{/,}**"]
     },
     {
-      "matchPackagePrefixes": ["@angular/"],
       "matchUpdateTypes": ["major"],
       "groupName": "angular major dependencies",
-      "groupSlug": "angular-main"
+      "groupSlug": "angular-main",
+      "matchPackageNames": ["@angular/{/,}**"]
     },
     {
-      "matchPackagePrefixes": ["@angular-devkit"],
       "matchUpdateTypes": ["major", "minor"],
       "groupName": "angular major dependencies",
-      "groupSlug": "angular-main"
+      "groupSlug": "angular-main",
+      "matchPackageNames": ["@angular-devkit{/,}**"]
     },
     {
       "matchPackageNames": ["zone.js"],
@@ -59,7 +59,7 @@
     },
     {
       "matchPackageNames": ["typescript"],
-      "matchPaths": ["psa.app.*/**"],
+      "matchFileNames": ["psa.app.*/**"],
       "matchUpdateTypes": ["major", "minor"],
       "groupName": "angular major dependencies",
       "groupSlug": "angular-main"
@@ -84,6 +84,12 @@
     {
       "matchPackageNames": ["rabbitmq"],
       "allowedVersions": "<3.10"
+    },
+    {
+      "matchPackageNames": [
+        "registry.gitlab.com/gitlab-org/security-products/analyzers/secrets"
+      ],
+      "pinDigests": false
     }
   ]
 }

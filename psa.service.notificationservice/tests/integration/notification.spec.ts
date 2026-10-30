@@ -5,42 +5,42 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import chai, { expect } from 'chai';
-import chaiHttp from 'chai-http';
-import fbAdmin, { FirebaseError } from 'firebase-admin';
-import sinon from 'sinon';
-import sinonChai from 'sinon-chai';
-import { addDays, addMinutes, startOfToday } from 'date-fns';
-import fetchMocker from 'fetch-mock';
-import * as Mockdate from 'mockdate';
-import { StatusCodes } from 'http-status-codes';
 import {
   AuthServerMock,
   AuthTokenMockBuilder,
   MailService,
 } from '@pia/lib-service-core';
+import chai, { expect } from 'chai';
+import chaiHttp from 'chai-http';
+import { addDays, addMinutes, startOfToday } from 'date-fns';
+import fetchMocker from 'fetch-mock';
+import fbAdmin, { FirebaseError } from 'firebase-admin';
+import { StatusCodes } from 'http-status-codes';
+import * as Mockdate from 'mockdate';
+import sinon from 'sinon';
+import sinonChai from 'sinon-chai';
 
-import { FcmHelper } from '../../src/services/fcmHelper';
-import { dbWait } from './helper';
-import { db } from '../../src/db';
-import { cleanup, setup } from './notification.spec.data/setup.helper';
-import { Server } from '../../src/server';
-import { config } from '../../src/config';
-import { DbUsersToContact } from '../../src/models/usersToContact';
-import { QuestionnaireInstance } from '../../src/models/questionnaireInstance';
 import { HttpClient } from '@pia-system/lib-http-clients-internal';
-import { Questionnaire } from '../../src/models/questionnaire';
+import { config } from '../../src/config';
+import CheckInstancesDueToBeFilledOutCronjob from '../../src/cronjobs/checkInstancesDueToBeFilledOutCronjob';
+import ScheduleInstanceNotificationsCronjob from '../../src/cronjobs/scheduleInstanceNotificationsCronjob';
+import SendDailySampleReportMailsCronjob from '../../src/cronjobs/sendDailySampleReportMailsCronjob';
+import SendQuestionnairesStatusAggregatorEmailCronjob from '../../src/cronjobs/sendQuestionnairesStatusAggregatorEmailCronjob';
+import SendScheduledNotificationsCronjob from '../../src/cronjobs/sendScheduledNotificationsCronjob';
+import { db } from '../../src/db';
 import {
-  NotificationResponse,
   DbNotificationSchedules,
+  NotificationResponse,
   NotificationType,
   QuestionnaireNotificationResponse,
 } from '../../src/models/notification';
-import ScheduleInstanceNotificationsCronjob from '../../src/cronjobs/scheduleInstanceNotificationsCronjob';
-import SendScheduledNotificationsCronjob from '../../src/cronjobs/sendScheduledNotificationsCronjob';
-import SendDailySampleReportMailsCronjob from '../../src/cronjobs/sendDailySampleReportMailsCronjob';
-import CheckInstancesDueToBeFilledOutCronjob from '../../src/cronjobs/checkInstancesDueToBeFilledOutCronjob';
-import SendQuestionnairesStatusAggregatorEmailCronjob from '../../src/cronjobs/sendQuestionnairesStatusAggregatorEmailCronjob';
+import { Questionnaire } from '../../src/models/questionnaire';
+import { QuestionnaireInstance } from '../../src/models/questionnaireInstance';
+import { DbUsersToContact } from '../../src/models/usersToContact';
+import { Server } from '../../src/server';
+import { FcmHelper } from '../../src/services/fcmHelper';
+import { dbWait } from './helper';
+import { cleanup, setup } from './notification.spec.data/setup.helper';
 
 chai.use(chaiHttp);
 chai.use(sinonChai);
@@ -84,17 +84,14 @@ const sysadminHeader = AuthTokenMockBuilder.createAuthHeader({
 
 describe('/notification', function () {
   let sendMailStub: sinon.SinonStub;
-  let fcmHelperGetFirebaseMessagingStub: sinon.SinonStub;
   let firebaseAdminSendStub: sinon.SinonStub;
 
   before(async function () {
     firebaseAdminSendStub = suiteSandbox.stub().resolves('fcmMessageId');
 
-    fcmHelperGetFirebaseMessagingStub = suiteSandbox
-      .stub(FcmHelper, 'getFirebaseMessaging')
-      .returns({
-        send: firebaseAdminSendStub,
-      } as unknown as fbAdmin.messaging.Messaging);
+    suiteSandbox.stub(FcmHelper, 'getFirebaseMessaging').returns({
+      send: firebaseAdminSendStub,
+    } as unknown as fbAdmin.messaging.Messaging);
 
     suiteSandbox.stub(fbAdmin, 'initializeApp');
     suiteSandbox.stub(MailService, 'initService');

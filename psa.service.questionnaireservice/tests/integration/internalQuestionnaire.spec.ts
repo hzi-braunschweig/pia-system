@@ -5,17 +5,17 @@
  */
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 
-import chaiHttp from 'chai-http';
 import chai, { expect } from 'chai';
+import chaiHttp from 'chai-http';
 import { StatusCodes } from 'http-status-codes';
 
 import { Response } from '@pia/lib-service-core';
-import { Server } from '../../src/server';
-import { Questionnaire } from '../../src/entities/questionnaire';
-import { db, dataSource } from '../../src/db';
 import { config } from '../../src/config';
-import { createQuestionnaire } from './instanceCreator.helper';
+import { dataSource, db } from '../../src/db';
+import { Questionnaire } from '../../src/entities/questionnaire';
 import { QuestionnaireDto } from '../../src/models/questionnaire';
+import { Server } from '../../src/server';
+import { createQuestionnaire } from './instanceCreator.helper';
 
 chai.use(chaiHttp);
 const apiAddress = `http://localhost:${config.internal.port}`;
@@ -48,7 +48,7 @@ describe('Internal: Questionnaire', () => {
       expect(result.body.version).to.equal(1);
       expect(result.body.notificationLinkToOverview).to.equal(true);
       expect(result.body.questions).to.have.length(2);
-      expect(result.body.questions[0].answerOptions).to.have.length(5);
+      expect(result.body.questions?.[0]?.answerOptions).to.have.length(5);
     });
 
     it('should return 404 if questionnaire does not exist', async () => {

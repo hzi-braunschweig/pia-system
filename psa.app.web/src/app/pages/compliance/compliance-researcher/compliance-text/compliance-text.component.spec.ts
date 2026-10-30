@@ -5,17 +5,19 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatListModule } from '@angular/material/list';
+import { TranslateModule } from '@ngx-translate/core';
+import { MockModule, MockProvider } from 'ng-mocks';
+
+import { AlertService } from '../../../../_services/alert.service';
+import { ComplianceService } from '../../../../psa.app.core/providers/compliance-service/compliance-service';
 
 import { ComplianceTextComponent } from './compliance-text.component';
-import { ComplianceService } from '../../../../psa.app.core/providers/compliance-service/compliance-service';
-import { AlertService } from '../../../../_services/alert.service';
-import { MockModule, MockProvider } from 'ng-mocks';
-import { MatCardModule } from '@angular/material/card';
-import { TranslateModule } from '@ngx-translate/core';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatListModule } from '@angular/material/list';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { ReactiveFormsModule } from '@angular/forms';
+
 import SpyObj = jasmine.SpyObj;
 
 describe('ComplianceTextComponent', () => {

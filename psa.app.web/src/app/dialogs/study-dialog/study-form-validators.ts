@@ -6,33 +6,37 @@
 
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-const defaultPseudonymSuffixLength = 8;
+const numericCharactersCount = 10;
+// We allow only 10% of the possible pseudonyms as the recruitment limit to
+// lower the chance of generating duplicate pseudonyms.
+const duplicatePseudonymConflictAvoidRatio = 0.1;
 
 export const requireMaxAllowedAccountsCountForOpenSelfRegistration: ValidatorFn =
   (control: AbstractControl): ValidationErrors | null => {
-    const hasOpenSelfRegistration = control.get(
-      'has_open_self_registration'
-    ).value;
-    const maxAllowedAccountsCount = control.get(
-      'max_allowed_accounts_count'
-    ).value;
+    const hasOpenSelfRegistration = control.get('has_open_self_registration')
+      ?.value as boolean | null | undefined;
+    const maxAllowedAccountsCount = control.get('max_allowed_accounts_count')
+      ?.value as number | null | undefined;
 
-    return hasOpenSelfRegistration === true && !maxAllowedAccountsCount
+    return hasOpenSelfRegistration && !maxAllowedAccountsCount
       ? { requireMaxAllowedAccountsCountForOpenSelfRegistration: true }
       : null;
   };
 
+// Cross-field validator: the recruitment limit is bounded by the pseudonym
+// suffix length, which is editable in the same form. Reading the sibling
+// control keeps the upper limit in sync when the suffix length changes.
 export const maxAllowedAccountsCountLimit: ValidatorFn = (
   control: AbstractControl
 ): ValidationErrors | null => {
-  const pseudonymSuffixLength =
-    control.get('pseudonym_suffix_length').value ??
-    defaultPseudonymSuffixLength;
-  const maxAllowedAccountsCount = control.get(
-    'max_allowed_accounts_count'
-  ).value;
-  const possiblePseudonymsCount = 10 ** pseudonymSuffixLength;
-  const maxRecruitmentLimit = possiblePseudonymsCount * 0.1; // we allow only 10% of possible pseudonyms as limit
+  const maxAllowedAccountsCount = control.get('max_allowed_accounts_count')
+    ?.value as number | null | undefined;
+  const pseudonymSuffixLength = control.get('pseudonym_suffix_length')
+    ?.value as number | null | undefined;
+  const possiblePseudonymsCount =
+    numericCharactersCount ** (pseudonymSuffixLength ?? 0);
+  const maxRecruitmentLimit =
+    possiblePseudonymsCount * duplicatePseudonymConflictAvoidRatio;
 
   return maxAllowedAccountsCount &&
     maxAllowedAccountsCount > maxRecruitmentLimit

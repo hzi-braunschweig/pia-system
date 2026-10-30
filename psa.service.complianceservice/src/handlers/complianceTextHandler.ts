@@ -18,7 +18,7 @@ export class ComplianceTextHandler {
   public static getComplianceText: Lifecycle.Method = async (request) => {
     return complianceTextInteractor.getComplianceTextForAgree(
       withAppLocale(request),
-      request.params['studyName'] as string,
+      request.params['studyName']!,
       getPrimaryRealmRole(request.auth.credentials)
     );
   };
@@ -26,14 +26,14 @@ export class ComplianceTextHandler {
   public static getComplianceTextEdit: Lifecycle.Method = async (request) => {
     return complianceTextInteractor.getComplianceTextForEdit(
       withAppLocale(request),
-      request.params['studyName'] as string
+      request.params['studyName']!
     );
   };
 
   public static putComplianceText: Lifecycle.Method = async (request) => {
     return complianceTextInteractor.updateComplianceText(
       withAppLocale(request),
-      request.params['studyName'] as string,
+      request.params['studyName']!,
       request.payload as ComplianceText
     );
   };
@@ -50,7 +50,7 @@ export class ComplianceTextHandler {
   ) => {
     return complianceTextInteractor.isInternalComplianceActive(
       withAppLocale(request),
-      request.params['studyName'] as string
+      request.params['studyName']!
     );
   };
 }

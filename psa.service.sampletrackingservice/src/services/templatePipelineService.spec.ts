@@ -5,13 +5,17 @@
  */
 
 import { expect } from 'chai';
-import { TemplatePipelineService } from '../../src/services/templatePipelineService';
 import { format } from 'date-fns';
+import { TemplatePipelineService } from '../../src/services/templatePipelineService';
 import { LabResult } from '../models/LabResult';
 
 describe('Template Pipeline Service', () => {
   it('should convert an entity and a template into HTML', () => {
-    const entity: LabResult = {
+    const entity: LabResult & {
+      libraryName: string;
+      language: string;
+      showTable: boolean;
+    } = {
       id: '1',
       libraryName: 'Test',
       language: 'Something',

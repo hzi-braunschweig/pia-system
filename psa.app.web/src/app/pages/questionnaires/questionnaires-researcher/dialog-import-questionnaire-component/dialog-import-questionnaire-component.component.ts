@@ -23,6 +23,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslateModule } from '@ngx-translate/core';
+
 import { AlertService } from 'src/app/_services/alert.service';
 import { LoadingSpinnerModule } from 'src/app/features/loading-spinner/loading-spinner.module';
 import {
@@ -30,6 +31,7 @@ import {
   QuestionnaireFile,
 } from 'src/app/psa.app.core/models/questionnaireImport';
 import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
+
 import { Study } from '../../../../psa.app.core/models/study';
 import { UserService } from '../../../../psa.app.core/providers/user-service/user.service';
 
@@ -100,33 +102,18 @@ export class DialogImportQuestionnaireComponentComponent implements OnInit {
 
   public async addFile(): Promise<void> {
     this.isLoading = true;
-    const fileLoadings: Promise<void>[] = [];
     for (const file of this.importFileInput.nativeElement.files) {
-      const { promise, resolve: loadingEnded } = Promise.withResolvers<void>();
-      fileLoadings.push(promise);
-      const reader = new FileReader();
-      reader.onload = (e): void => {
-        if (typeof e.target.result !== 'string') {
-          this.alertService.errorObject(Error('Wrong file format.'));
-          return;
-        }
+      try {
+        const content = await file.text();
         this.form.controls.questionnaireFile.setValue({
           name: file.name,
-          content: e.target.result,
+          content,
         });
-      };
-      reader.onloadend = (): void => loadingEnded();
-      reader.onabort = (): void => loadingEnded();
-      reader.onerror = (): void => {
-        this.alertService.errorObject(Error('File could not be read.'));
-        loadingEnded();
-      };
-      reader.readAsText(file);
+      } catch {
+        this.alertService.errorObject(new Error('File could not be read.'));
+      }
     }
-
-    await Promise.all(fileLoadings).finally(() => {
-      this.isLoading = false;
-    });
+    this.isLoading = false;
   }
 
   public async submit(): Promise<void> {

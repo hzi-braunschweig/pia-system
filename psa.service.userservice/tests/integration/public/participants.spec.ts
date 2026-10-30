@@ -4,10 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import sinon, { createSandbox, SinonStubbedInstance } from 'sinon';
-import chai, { expect } from 'chai';
-import chaiHttp from 'chai-http';
-import { StatusCodes } from 'http-status-codes';
+import { Users } from '@keycloak/keycloak-admin-client/lib/resources/users';
 import {
   MessageQueueClient,
   MessageQueueTestUtils,
@@ -18,27 +15,30 @@ import {
   AuthTokenMockBuilder,
   Response,
 } from '@pia/lib-service-core';
-import { Server } from '../../../src/server';
-import { config } from '../../../src/config';
-import { cleanup, setup } from './participants.spec.data/setup.helper';
-import { Users } from '@keycloak/keycloak-admin-client/lib/resources/users';
+import chai, { expect } from 'chai';
+import chaiHttp from 'chai-http';
+import { StatusCodes } from 'http-status-codes';
+import sinon, { createSandbox, SinonStubbedInstance } from 'sinon';
+import { dataSource } from '../../../src/db';
 import { probandAuthClient } from '../../../src/clients/authServerClient';
-import {
-  mockGetProbandAccount,
-  mockGetProbandAccountsByStudyName,
-} from '../accountServiceRequestMock.helper.spec';
+import { config } from '../../../src/config';
+import { Proband } from '../../../src/entities/proband';
 import {
   CreateParticipantRequestDto,
   CreateParticipantResponseDto,
   ParticipantDto,
 } from '../../../src/models/participant';
-import { getRepository } from 'typeorm';
-import { Proband } from '../../../src/entities/proband';
+import { Server } from '../../../src/server';
+import {
+  mockGetProbandAccount,
+  mockGetProbandAccountsByStudyName,
+} from '../accountServiceRequestMock.helper.spec';
+import { cleanup, setup } from './participants.spec.data/setup.helper';
 
 chai.use(chaiHttp);
 
 const apiClientHeader = AuthTokenMockBuilder.createAuthHeader({
-  roles: [],
+  roles: ['public-api-metadata'],
   username: '',
   studies: ['QTestStudy1', 'QTestStudy3', 'DoesNotExist'],
 });
@@ -126,6 +126,51 @@ describe('/public/studies/{studyName}/participants', () => {
 
       // Assert
       expect(response).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 403 if API client does not have required permission scope', async () => {
+      const headerWithoutScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: [],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      const response = await chai
+        .request(apiAddress)
+        .get('/public/studies/QTestStudy1/participants')
+        .set(headerWithoutScope);
+
+      expect(response).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 403 if API client has wrong permission scope', async () => {
+      const headerWithWrongScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: ['public-api-idat'],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      const response = await chai
+        .request(apiAddress)
+        .get('/public/studies/QTestStudy1/participants')
+        .set(headerWithWrongScope);
+
+      expect(response).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 200 if API client has correct permission scope', async () => {
+      const headerWithCorrectScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: ['public-api-metadata'],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      const response = await chai
+        .request(apiAddress)
+        .get('/public/studies/QTestStudy1/participants')
+        .set(headerWithCorrectScope);
+
+      expect(response).to.have.status(StatusCodes.OK);
     });
 
     it('should return a list of the participants of the study', async () => {
@@ -222,6 +267,51 @@ describe('/public/studies/{studyName}/participants', () => {
 
       // Assert
       expect(response).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 403 if API client does not have required permission scope', async () => {
+      const headerWithoutScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: [],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      const response = await chai
+        .request(apiAddress)
+        .get('/public/studies/QTestStudy1/participants/test01-1111')
+        .set(headerWithoutScope);
+
+      expect(response).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 403 if API client has wrong permission scope', async () => {
+      const headerWithWrongScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: ['public-api-idat'],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      const response = await chai
+        .request(apiAddress)
+        .get('/public/studies/QTestStudy1/participants/test01-1111')
+        .set(headerWithWrongScope);
+
+      expect(response).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 200 if API client has correct permission scope', async () => {
+      const headerWithCorrectScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: ['public-api-metadata'],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      const response = await chai
+        .request(apiAddress)
+        .get('/public/studies/QTestStudy1/participants/test01-1111')
+        .set(headerWithCorrectScope);
+
+      expect(response).to.have.status(StatusCodes.OK);
     });
 
     it('should return 404 if participant was not found', async () => {
@@ -333,6 +423,38 @@ describe('/public/studies/{studyName}/participants', () => {
       expect(result).to.have.status(StatusCodes.FORBIDDEN);
     });
 
+    it('should return 403 if API client does not have required permission scope', async () => {
+      const headerWithoutScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: [],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      const result = await chai
+        .request(apiAddress)
+        .post('/public/studies/QTestStudy1/participants')
+        .set(headerWithoutScope)
+        .send(createParticipantRequest({ pseudonym: 'qtest-permission-1' }));
+
+      expect(result).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 403 if API client has wrong permission scope', async () => {
+      const headerWithWrongScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: ['public-api-idat'],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      const result = await chai
+        .request(apiAddress)
+        .post('/public/studies/QTestStudy1/participants')
+        .set(headerWithWrongScope)
+        .send(createParticipantRequest({ pseudonym: 'qtest-permission-2' }));
+
+      expect(result).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
     it('should return 404 if the study does not exist', async function () {
       // Arrange
       const studyName = 'DoesNotExist';
@@ -392,12 +514,16 @@ describe('/public/studies/{studyName}/participants', () => {
         .send(createParticipantRequest({ pseudonym }));
 
       expect(result).to.have.status(StatusCodes.UNPROCESSABLE_ENTITY);
-      expect(result.body).to.deep.equal({
+      expect(result.body).to.deep.include({
         statusCode: 422,
         error: 'Unprocessable Entity',
-        message:
-          "Payload is invalid:\nparticipant.pseudonym: QTest-0001 --> Not match in '^[a-z0-9]+-[0-9]+$'",
       });
+      expect(result.body)
+        .to.have.property('message')
+        .that.includes('Payload is invalid');
+      expect(result.body)
+        .to.have.property('message')
+        .that.includes('^[a-z0-9]+-[0-9]+$');
     });
 
     it('should return 201 if creating a new proband', async function () {
@@ -425,10 +551,12 @@ describe('/public/studies/{studyName}/participants', () => {
 
       await probandCreated;
 
-      const participant = await getRepository(Proband).findOneOrFail({
-        where: { pseudonym },
-        loadRelationIds: { relations: ['study'], disableMixedMap: true },
-      });
+      const participant = await dataSource
+        .getRepository(Proband)
+        .findOneOrFail({
+          where: { pseudonym },
+          loadRelationIds: { relations: ['study'], disableMixedMap: true },
+        });
 
       expect(participant).to.deep.include({
         pseudonym,
@@ -472,10 +600,12 @@ describe('/public/studies/{studyName}/participants', () => {
 
       await probandCreated;
 
-      const participant = await getRepository(Proband).findOneOrFail({
-        where: { pseudonym: result.body.pseudonym },
-        loadRelationIds: { relations: ['study'], disableMixedMap: true },
-      });
+      const participant = await dataSource
+        .getRepository(Proband)
+        .findOneOrFail({
+          where: { pseudonym: result.body.pseudonym },
+          loadRelationIds: { relations: ['study'], disableMixedMap: true },
+        });
 
       expect(participant).to.deep.include({
         pseudonym: result.body.pseudonym,
@@ -509,10 +639,12 @@ describe('/public/studies/{studyName}/participants', () => {
       // Assert
       expect(result).to.have.status(StatusCodes.CREATED);
 
-      const participant = await getRepository(Proband).findOneOrFail({
-        where: { pseudonym: result.body.pseudonym },
-        loadRelationIds: { relations: ['study'], disableMixedMap: true },
-      });
+      const participant = await dataSource
+        .getRepository(Proband)
+        .findOneOrFail({
+          where: { pseudonym: result.body.pseudonym },
+          loadRelationIds: { relations: ['study'], disableMixedMap: true },
+        });
 
       expect(participant.isTestProband).to.equal(true);
     });
@@ -567,6 +699,66 @@ describe('/public/studies/{studyName}/participants', () => {
 
       // Assert
       expect(response).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 403 if API client does not have required permission scope', async () => {
+      // Arrange
+      const studyName = 'QTestStudy1';
+      const headerWithoutScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: [],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      // Act
+      const response = await chai
+        .request(apiAddress)
+        .patch(`/public/studies/${studyName}/participants/test01-1111`)
+        .send({ studyCenter: 'new_sz' })
+        .set(headerWithoutScope);
+
+      // Assert
+      expect(response).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 403 if API client has wrong permission scope', async () => {
+      // Arrange
+      const studyName = 'QTestStudy1';
+      const headerWithWrongScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: ['public-api-idat'],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      // Act
+      const response = await chai
+        .request(apiAddress)
+        .patch(`/public/studies/${studyName}/participants/test01-1111`)
+        .send({ studyCenter: 'new_sz' })
+        .set(headerWithWrongScope);
+
+      // Assert
+      expect(response).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 200 if API client has correct permission scope', async () => {
+      // Arrange
+      const studyName = 'QTestStudy1';
+      const headerWithCorrectScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: ['public-api-metadata'],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      // Act
+      const response = await chai
+        .request(apiAddress)
+        .patch(`/public/studies/${studyName}/participants/test01-1111`)
+        .send({ studyCenter: 'new_sz' })
+        .set(headerWithCorrectScope);
+
+      // Assert
+      expect(response).to.have.status(StatusCodes.OK);
     });
 
     it('should return 404 if participant was not found', async () => {
@@ -704,6 +896,63 @@ describe('/public/studies/{studyName}/participants', () => {
       expect(response).to.have.status(StatusCodes.FORBIDDEN);
     });
 
+    it('should return 403 if API client does not have required permission scope', async () => {
+      // Arrange
+      const studyName = 'QTestStudy1';
+      const headerWithoutScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: [],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      // Act
+      const response = await chai
+        .request(apiAddress)
+        .delete(`/public/studies/${studyName}/participants/test01-1111`)
+        .set(headerWithoutScope);
+
+      // Assert
+      expect(response).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 403 if API client has wrong permission scope', async () => {
+      // Arrange
+      const studyName = 'QTestStudy1';
+      const headerWithWrongScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: ['public-api-idat'],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      // Act
+      const response = await chai
+        .request(apiAddress)
+        .delete(`/public/studies/${studyName}/participants/test01-1111`)
+        .set(headerWithWrongScope);
+
+      // Assert
+      expect(response).to.have.status(StatusCodes.FORBIDDEN);
+    });
+
+    it('should return 204 if API client has correct permission scope', async () => {
+      // Arrange
+      const studyName = 'QTestStudy1';
+      const headerWithCorrectScope = AuthTokenMockBuilder.createAuthHeader({
+        roles: ['public-api-metadata'],
+        username: '',
+        studies: ['QTestStudy1'],
+      });
+
+      // Act
+      const response = await chai
+        .request(apiAddress)
+        .delete(`/public/studies/${studyName}/participants/test01-1111`)
+        .set(headerWithCorrectScope);
+
+      // Assert
+      expect(response).to.have.status(StatusCodes.NO_CONTENT);
+    });
+
     it('should return 404 if participant was not found', async () => {
       // Arrange
       const studyName = 'QTestStudy1';
@@ -731,7 +980,7 @@ describe('/public/studies/{studyName}/participants', () => {
       // Assert
       expect(response).to.have.status(StatusCodes.NO_CONTENT);
 
-      const participant = await getRepository(Proband).findOne({
+      const participant = await dataSource.getRepository(Proband).findOne({
         where: { pseudonym: 'test01-1111' },
       });
       expect(participant).to.contain({
@@ -755,10 +1004,10 @@ describe('/public/studies/{studyName}/participants', () => {
       // Assert
       expect(response).to.have.status(StatusCodes.NO_CONTENT);
 
-      const participant = await getRepository(Proband).findOne({
+      const participant = await dataSource.getRepository(Proband).findOne({
         where: { pseudonym: 'test01-1111' },
       });
-      expect(participant).to.be.undefined;
+      expect(participant).to.be.null;
     });
   });
 });

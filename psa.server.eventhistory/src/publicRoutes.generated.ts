@@ -44,6 +44,42 @@ const models: TsoaRoute.Models = {
         "type": {"dataType":"intersection","subSchemas":[{"ref":"Omit_Event.type_"},{"dataType":"nestedObjectLiteral","nestedProperties":{"type":{"ref":"EventTypeString","required":true}}}],"validators":{}},
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "StatusCodes.UNAUTHORIZED": {
+        "dataType": "refEnum",
+        "enums": [401],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "InvalidAuthorizationTokenError": {
+        "dataType": "refObject",
+        "properties": {
+            "name": {"dataType":"string","required":true},
+            "message": {"dataType":"enum","enums":["No or invalid authorization token provided"],"default":"No or invalid authorization token provided"},
+            "stack": {"dataType":"string"},
+            "causedBy": {"dataType":"any"},
+            "statusCode": {"ref":"StatusCodes.UNAUTHORIZED","default":401},
+            "errorCode": {"dataType":"enum","enums":["INVALID_AUTHORIZATION_TOKEN"],"default":"INVALID_AUTHORIZATION_TOKEN"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "StatusCodes.FORBIDDEN": {
+        "dataType": "refEnum",
+        "enums": [403],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "MissingApiRoleError": {
+        "dataType": "refObject",
+        "properties": {
+            "name": {"dataType":"string","required":true},
+            "message": {"dataType":"string","required":true},
+            "stack": {"dataType":"string"},
+            "causedBy": {"dataType":"any"},
+            "statusCode": {"ref":"StatusCodes.FORBIDDEN","default":403},
+            "errorCode": {"dataType":"enum","enums":["MISSING_API_ROLE"],"default":"MISSING_API_ROLE"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "StatusCodes.NOT_FOUND": {
         "dataType": "refEnum",
         "enums": [404],
@@ -60,11 +96,6 @@ const models: TsoaRoute.Models = {
             "errorCode": {"dataType":"enum","enums":["EVENT_HISTORY_IS_DISABLED"],"default":"EVENT_HISTORY_IS_DISABLED"},
         },
         "additionalProperties": false,
-    },
-    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-    "StatusCodes.FORBIDDEN": {
-        "dataType": "refEnum",
-        "enums": [403],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "ClientHasNoAccessToStudyError": {
@@ -122,7 +153,7 @@ export function RegisterRoutes(server: any) {
             options: {
                 pre: [
                     {
-                      method: authenticateMiddleware([{"jwt-public":[]}])
+                      method: authenticateMiddleware([{"jwt-public":["public-api-metadata"]}])
                     },
                     ...(fetchMiddlewares<RouteOptionsPreAllOptions>(EventHistoryController)),
                     ...(fetchMiddlewares<RouteOptionsPreAllOptions>(EventHistoryController.prototype.getEvents)),

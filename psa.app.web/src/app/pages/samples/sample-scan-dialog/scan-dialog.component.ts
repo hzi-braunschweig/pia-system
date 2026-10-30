@@ -12,8 +12,9 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { Study } from '../../../psa.app.core/models/study';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+
+import { Study } from '../../../psa.app.core/models/study';
 
 export interface ScanDialogData {
   isBloodSample: boolean;

@@ -1,0 +1,7 @@
+{
+  "extends": "@pia/tsconfig",
+  "compilerOptions": {
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  }
+}

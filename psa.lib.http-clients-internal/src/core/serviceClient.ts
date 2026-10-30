@@ -8,9 +8,11 @@ import util from 'util';
 import { HttpClient } from './httpClient';
 
 export abstract class ServiceClient {
-  protected httpClient = new HttpClient(this.serviceUrl);
+  protected httpClient: HttpClient;
 
-  public constructor(protected readonly serviceUrl: string) {}
+  public constructor(protected readonly serviceUrl: string) {
+    this.httpClient = new HttpClient(this.serviceUrl);
+  }
 
   public async waitForService(retryCount = 24, delay = 5000): Promise<void> {
     const sleep = util.promisify(setTimeout);

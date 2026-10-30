@@ -10,6 +10,6 @@ See [development documentation](../docs/development.md).
 
 ### Test
 
-- Install dependencies `npm install`
-- Run integration tests `npm run test.int`
-- Run unit tests `npm run test.unit`
+- Install dependencies `pnpm install`
+- Run integration tests `pnpm run test.int`
+- Run unit tests `pnpm run test.unit`

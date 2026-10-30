@@ -5,7 +5,6 @@
  */
 
 import * as Boom from '@hapi/boom';
-import { AccessToken } from '@pia/lib-service-core';
 import postgresqlHelper from '../services/postgresqlHelper';
 
 import { addHours, isValid } from 'date-fns';
@@ -20,9 +19,10 @@ import {
 } from '../models/notification';
 import { QuestionnaireInstance } from '../models/questionnaireInstance';
 
-import { questionnaireserviceClient } from '../clients/questionnaireserviceClient';
-import { assert } from 'ts-essentials';
+import { RequestAuthCredentials } from '@pia/lib-service-core';
 import StatusCodes from 'http-status-codes';
+import { assert } from 'ts-essentials';
+import { questionnaireserviceClient } from '../clients/questionnaireserviceClient';
 import { userserviceClient } from '../clients/userserviceClient';
 import { NotificationContentStrategies } from '../strategies';
 
@@ -36,7 +36,7 @@ export class NotificationInteractor {
    * @param notification the fcm notification to create
    */
   public static async createNotification(
-    decodedToken: Partial<AccessToken>,
+    decodedToken: RequestAuthCredentials,
     notification: Notification
   ): Promise<{ success: boolean }> {
     const failedSendTo: string[] = [];
@@ -54,7 +54,7 @@ export class NotificationInteractor {
         failedSendTo,
         notLoggedIn,
         notificationDate,
-        decodedToken.studies ?? []
+        decodedToken.studies
       );
     }
 
@@ -72,7 +72,7 @@ export class NotificationInteractor {
    * @param notificationId the fcm notification id
    */
   public static async getNotification(
-    decodedToken: Partial<AccessToken>,
+    decodedToken: RequestAuthCredentials,
     notificationId: number
   ): Promise<NotificationResponse | QuestionnaireNotificationResponse> {
     let resultNotificationByID: DbNotificationSchedules;

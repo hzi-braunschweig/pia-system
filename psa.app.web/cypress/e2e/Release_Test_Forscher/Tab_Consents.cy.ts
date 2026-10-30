@@ -4,11 +4,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {
-  createProfessionalUser,
-  fetchPasswordForUserFromMailHog,
-  UserCredentials,
-} from '../../support/user.commands';
+import short from 'short-uuid';
+
+import { CreateProbandRequest } from '../../../src/app/psa.app.core/models/proband';
 import {
   changePassword,
   createPlannedProband,
@@ -19,8 +17,11 @@ import {
   getCredentialsForProbandByUsername,
   login,
 } from '../../support/commands';
-import { CreateProbandRequest } from '../../../src/app/psa.app.core/models/proband';
-import short from 'short-uuid';
+import {
+  createProfessionalUser,
+  fetchPasswordForUser,
+  UserCredentials,
+} from '../../support/user.commands';
 
 const translator = short();
 
@@ -89,7 +90,7 @@ describe('Release Test, role: "Forscher", Consents', () => {
         getCredentialsForProbandByUsername(proband.pseudonym, token)
       )
       .as('probandCred')
-      .then(() => fetchPasswordForUserFromMailHog(ut.username))
+      .then(() => fetchPasswordForUser(ut.username))
       .as('utCred')
       .then(() => createProfessionalUser(forscher, study.name))
       .as('fCred')
@@ -272,7 +273,7 @@ describe('Release Test, role: "Forscher", Consents', () => {
 
       cy.get<UserCredentials>('@probandCred').then((cred) => {
         login(cred.username, cred.password);
-        changePassword(cred.password, newPassword);
+        changePassword(newPassword);
       });
 
       cy.get('[data-e2e="e2e-compliance-edit-component-header"]').contains(
@@ -541,7 +542,7 @@ describe('Release Test, role: "Forscher", Consents', () => {
 
       cy.get<UserCredentials>('@probandCred').then((cred) => {
         login(cred.username, cred.password);
-        changePassword(cred.password, newPassword);
+        changePassword(newPassword);
       });
 
       cy.get('[data-e2e="e2e-consent-name-app"]').should('exist');
@@ -580,7 +581,7 @@ describe('Release Test, role: "Forscher", Consents', () => {
         .click();
       cy.get('#confirmbutton').click();
 
-      cy.get('[data-e2e="e2e-logout"]').click();
+      cy.logoutProfessional();
 
       cy.visit(probandAppUrl);
 

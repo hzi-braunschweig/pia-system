@@ -5,14 +5,14 @@
  */
 
 import Boom from '@hapi/boom';
-import postgresqlHelper from '../services/postgresqlHelper';
+import { RequestAuthCredentials } from '@pia/lib-service-core';
 import pgPromise from 'pg-promise';
+import { userserviceClient } from '../clients/userserviceClient';
+import { BloodSample } from '../models/bloodSample';
+import { User } from '../models/user';
+import postgresqlHelper from '../services/postgresqlHelper';
 import queryResultErrorCode = pgPromise.errors.queryResultErrorCode;
 import QueryResultError = pgPromise.errors.QueryResultError;
-import { AccessToken } from '@pia/lib-service-core';
-import { User } from '../models/user';
-import { BloodSample } from '../models/bloodSample';
-import { userserviceClient } from '../clients/userserviceClient';
 
 export class BloodSamplesInteractor {
   /**
@@ -21,7 +21,7 @@ export class BloodSamplesInteractor {
    * @param decodedToken the jwt of the request
    */
   public static async getAllBloodSamples(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string
   ): Promise<BloodSample[]> {
     await this.assertProfessionalHasAccessToProband(
@@ -41,7 +41,7 @@ export class BloodSamplesInteractor {
    * @param sample_id sample ID
    */
   public static async getOneBloodSample(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string,
     sample_id: string
   ): Promise<BloodSample[]> {
@@ -62,7 +62,7 @@ export class BloodSamplesInteractor {
    * @param sample_id sample ID
    */
   public static async getBloodSampleWithSampleID(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     sample_id: string
   ): Promise<BloodSample[]> {
     const bloodSamples = (await postgresqlHelper.getBloodSamplesBySampleId(
@@ -97,7 +97,7 @@ export class BloodSamplesInteractor {
    * @param bloodSample the blood sample data
    */
   public static async createOneBloodSample(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string,
     bloodSample: BloodSample
   ): Promise<BloodSample> {
@@ -142,7 +142,7 @@ export class BloodSamplesInteractor {
    * @param bloodSample the new blood sample data
    */
   public static async updateOneBloodSample(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string,
     sample_id: string,
     bloodSample: Partial<

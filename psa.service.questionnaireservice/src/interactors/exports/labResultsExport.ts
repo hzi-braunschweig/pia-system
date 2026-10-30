@@ -7,7 +7,7 @@
 import { AbstractExportFeature } from './abstractExportFeature';
 import { Readable } from 'stream';
 import { CsvService } from '../../services/csvService';
-import { LabResultTransform } from '../../services/csvTransformStreams/labResultTransform';
+import { LabResultTransform } from '../../services/transformStreams/labResultTransform';
 
 export class LabResultsExport extends AbstractExportFeature {
   public async apply(): Promise<void> {

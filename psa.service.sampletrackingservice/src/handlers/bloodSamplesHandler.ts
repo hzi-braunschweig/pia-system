@@ -4,11 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { BloodSamplesInteractor } from '../interactors/bloodSamplesInteractor';
 import { Request } from '@hapi/hapi';
-import { AccessToken } from '@pia/lib-service-core';
-import { BloodSample } from '../models/bloodSample';
 import { handleError } from '../handleError';
+import { BloodSamplesInteractor } from '../interactors/bloodSamplesInteractor';
+import { BloodSample } from '../models/bloodSample';
 
 export class BloodSamplesHandler {
   public static async getAllSamples(
@@ -16,8 +15,8 @@ export class BloodSamplesHandler {
     request: Request
   ): Promise<unknown> {
     return BloodSamplesInteractor.getAllBloodSamples(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string
+      request.auth.credentials,
+      request.params['pseudonym']!
     ).catch(handleError);
   }
 
@@ -26,9 +25,9 @@ export class BloodSamplesHandler {
     request: Request
   ): Promise<unknown> {
     return BloodSamplesInteractor.getOneBloodSample(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string,
-      request.params['sampleId'] as string
+      request.auth.credentials,
+      request.params['pseudonym']!,
+      request.params['sampleId']!
     ).catch(handleError);
   }
 
@@ -40,8 +39,8 @@ export class BloodSamplesHandler {
     request: Request
   ): Promise<unknown> {
     return BloodSamplesInteractor.getBloodSampleWithSampleID(
-      request.auth.credentials as AccessToken,
-      request.params['sampleId'] as string
+      request.auth.credentials,
+      request.params['sampleId']!
     ).catch(handleError);
   }
 
@@ -50,8 +49,8 @@ export class BloodSamplesHandler {
     request: Request
   ): Promise<unknown> {
     return BloodSamplesInteractor.createOneBloodSample(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string,
+      request.auth.credentials,
+      request.params['pseudonym']!,
       request.payload as BloodSample
     ).catch(handleError);
   }
@@ -61,9 +60,9 @@ export class BloodSamplesHandler {
     request: Request
   ): Promise<unknown> {
     return BloodSamplesInteractor.updateOneBloodSample(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string,
-      request.params['sampleId'] as string,
+      request.auth.credentials,
+      request.params['pseudonym']!,
+      request.params['sampleId']!,
       request.payload as BloodSample
     ).catch(handleError);
   }

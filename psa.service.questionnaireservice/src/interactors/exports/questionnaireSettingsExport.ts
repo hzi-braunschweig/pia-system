@@ -8,7 +8,7 @@ import { AbstractExportFeature } from './abstractExportFeature';
 import { CsvService } from '../../services/csvService';
 import { DateFormat, ExportUtilities } from '../../services/exportUtilities';
 import { Questionnaire } from '../../entities/questionnaire';
-import { QuestionnaireSettingsTransform } from '../../services/csvTransformStreams/questionnaireSettingsTransform';
+import { QuestionnaireSettingsTransform } from '../../services/transformStreams/questionnaireSettingsTransform';
 
 export class QuestionnaireSettingsExport extends AbstractExportFeature {
   public async apply(): Promise<void> {

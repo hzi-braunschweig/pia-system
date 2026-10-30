@@ -42,7 +42,7 @@ spec:
             - precheck
             - /internal-secrets
             - /pia-config
-          image: registry.hzdr.de/pia-eresearch-system/pia/k8s:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/k8s:1.44.0
           imagePullPolicy: IfNotPresent
           name: main
           resources:
@@ -71,7 +71,7 @@ spec:
       initContainers:
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/k8s:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/k8s:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-0
           resources:
@@ -90,7 +90,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-1
           resources:
@@ -109,7 +109,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database.ewpia:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database.ewpia:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-2
           resources:
@@ -128,7 +128,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database.ipia:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database.ipia:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-3
           resources:
@@ -147,7 +147,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.messagequeue:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.messagequeue:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-4
           resources:
@@ -166,7 +166,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.auth:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.auth:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-5
           resources:
@@ -185,7 +185,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.app.web:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.app.web:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-6
           resources:
@@ -204,7 +204,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.app.mobile:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.app.mobile:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-7
           resources:
@@ -223,7 +223,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.userservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.userservice:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-8
           resources:
@@ -242,7 +242,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.loggingservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.loggingservice:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-9
           resources:
@@ -261,7 +261,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.personaldataservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.personaldataservice:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-10
           resources:
@@ -280,7 +280,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.complianceservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.complianceservice:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-11
           resources:
@@ -299,7 +299,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.sampletrackingservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.informationservice:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-12
           resources:
@@ -318,7 +318,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.publicapi:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.thsmock:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-13
           resources:
@@ -337,7 +337,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.eventhistory:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.sampletrackingservice:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-14
           resources:
@@ -356,7 +356,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.questionnaireservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.publicapi:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-15
           resources:
@@ -375,7 +375,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.analyzerservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.eventhistory:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-16
           resources:
@@ -394,7 +394,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.notificationservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.questionnaireservice:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-17
           resources:
@@ -413,7 +413,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.feedbackstatisticservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.analyzerservice:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-18
           resources:
@@ -432,7 +432,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.sormasservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.notificationservice:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-19
           resources:
@@ -451,7 +451,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.apigateway:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.apigateway:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-20
           resources:
@@ -470,7 +470,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.autheventproxy:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.autheventproxy:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-21
           resources:
@@ -489,7 +489,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.mailserver:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.mailserver:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-22
           resources:
@@ -508,7 +508,7 @@ spec:
             runAsUser: 1000
         - command:
             - "true"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.jobscheduler:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.jobscheduler:1.44.0
           imagePullPolicy: IfNotPresent
           name: init-23
           resources:
@@ -546,6 +546,34 @@ metadata:
   labels:
     app: pia
   name: qpiaservice
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 8Gi
+  volumeMode: Filesystem
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  labels:
+    app: pia
+  name: qpiaservice-migration
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 8Gi
+  volumeMode: Filesystem
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  labels:
+    app: pia
+  name: qpiaservice-v18
 spec:
   accessModes:
     - ReadWriteOnce
@@ -618,20 +646,6 @@ spec:
                 secretKeyRef:
                   key: loggingservice_db.password
                   name: internal-secrets
-            - name: DB_SORMAS_USER
-              value: sormasservice
-            - name: DB_SORMAS_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: sormasservice_db.password
-                  name: internal-secrets
-            - name: DB_FEEDBACKSTATISTIC_USER
-              value: feedbackstatisticservice
-            - name: DB_FEEDBACKSTATISTIC_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: feedbackstatisticservice_db.password
-                  name: internal-secrets
             - name: DB_EVENTHISTORY_USER
               value: eventhistoryserver
             - name: DB_EVENTHISTORY_PASSWORD
@@ -639,8 +653,18 @@ spec:
                 secretKeyRef:
                   key: eventhistoryserver_db.password
                   name: internal-secrets
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database:1.43.2
+            - name: PGDATA
+              value: /var/lib/postgresql/data
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database:1.44.0
           imagePullPolicy: IfNotPresent
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - su
+                  - postgres
+                  - -c
+                  - pg_ctl stop -w
           name: main
           ports:
             - containerPort: 5432
@@ -659,22 +683,86 @@ spec:
             runAsNonRoot: false
           volumeMounts:
             - mountPath: /var/lib/postgresql/data/
-              name: pvc-qpiaservice
+              name: pvc-qpiaservice-v18
               subPath: data
       dnsPolicy: ClusterFirst
       enableServiceLinks: false
       hostNetwork: false
+      initContainers:
+        - command:
+            - /upgrade-10-18-prepare.sh
+          env:
+            - name: POSTGRES_USER
+              value: superuser
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: qpia_superuser_db.password
+                  name: internal-secrets
+            - name: POSTGRES_DB
+              value: pia_database
+            - name: DB_LOG_USER
+              value: loggingservice
+            - name: DB_LOG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: loggingservice_db.password
+                  name: internal-secrets
+            - name: DB_EVENTHISTORY_USER
+              value: eventhistoryserver
+            - name: DB_EVENTHISTORY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: eventhistoryserver_db.password
+                  name: internal-secrets
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database:1.44.0
+          imagePullPolicy: IfNotPresent
+          name: upgrade-10-18
+          resources:
+            limits:
+              cpu: "8"
+              memory: 8192Mi
+            requests:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+          volumeMounts:
+            - mountPath: /old-data/
+              name: pvc-qpiaservice
+              readOnly: true
+              subPath: data
+            - mountPath: /migration-data/
+              name: pvc-qpiaservice-migration
+              subPath: data
+            - mountPath: /new-data/
+              name: pvc-qpiaservice-v18
+              subPath: data
+            - mountPath: /migration-markers/
+              name: pvc-qpiaservice-v18
+              subPath: migration-markers
       restartPolicy: Always
       securityContext:
         fsGroupChangePolicy: Always
         runAsNonRoot: true
       serviceAccountName: qpiaservice
       setHostnameAsFQDN: false
-      terminationGracePeriodSeconds: 30
+      terminationGracePeriodSeconds: 300
       volumes:
+        - name: pvc-qpiaservice-v18
+          persistentVolumeClaim:
+            claimName: qpiaservice-v18
+            readOnly: false
         - name: pvc-qpiaservice
           persistentVolumeClaim:
             claimName: qpiaservice
+            readOnly: false
+        - name: pvc-qpiaservice-migration
+          persistentVolumeClaim:
+            claimName: qpiaservice-migration
             readOnly: false
   updateStrategy:
     rollingUpdate:
@@ -682,11 +770,125 @@ spec:
     type: RollingUpdate
 ---
 apiVersion: v1
+kind: ServiceAccount
+metadata:
+  labels:
+    app: pia
+  name: qpiaservice-vacuum
+automountServiceAccountToken: false
+imagePullSecrets:
+  - name: docker-registry
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  labels:
+    app: pia
+  name: qpiaservice-vacuum
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            cdk8s.io/metadata.addr: pia-qpiaservice-vacuum-c8756821
+        spec:
+          automountServiceAccountToken: false
+          containers:
+            - command:
+                - sh
+                - -c
+                - PGPASSWORD=$POSTGRES_PASSWORD exec vacuumdb --port=5432 --host=qpiaservice --username=$POSTGRES_USER --dbname=$POSTGRES_DB --full --echo
+              env:
+                - name: POSTGRES_USER
+                  value: superuser
+                - name: POSTGRES_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: qpia_superuser_db.password
+                      name: internal-secrets
+                - name: POSTGRES_DB
+                  value: pia_database
+                - name: DB_LOG_USER
+                  value: loggingservice
+                - name: DB_LOG_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: loggingservice_db.password
+                      name: internal-secrets
+                - name: DB_EVENTHISTORY_USER
+                  value: eventhistoryserver
+                - name: DB_EVENTHISTORY_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: eventhistoryserver_db.password
+                      name: internal-secrets
+              image: registry.hzdr.de/pia-eresearch-system/pia/psa.database:1.44.0
+              imagePullPolicy: IfNotPresent
+              name: main
+              resources:
+                limits:
+                  cpu: "1"
+                  memory: 128Mi
+                requests:
+                  cpu: "0.1"
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                privileged: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 999
+          dnsPolicy: ClusterFirst
+          hostNetwork: false
+          restartPolicy: Never
+          securityContext:
+            fsGroupChangePolicy: Always
+            runAsNonRoot: true
+          serviceAccountName: qpiaservice-vacuum
+          setHostnameAsFQDN: false
+          terminationGracePeriodSeconds: 30
+  schedule: 0 20 5 * *
+  startingDeadlineSeconds: 10
+  successfulJobsHistoryLimit: 3
+  suspend: false
+---
+apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   labels:
     app: pia
   name: ewpiaservice
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 8Gi
+  volumeMode: Filesystem
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  labels:
+    app: pia
+  name: ewpiaservice-migration
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 8Gi
+  volumeMode: Filesystem
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  labels:
+    app: pia
+  name: ewpiaservice-v18
 spec:
   accessModes:
     - ReadWriteOnce
@@ -752,8 +954,18 @@ spec:
                   name: internal-secrets
             - name: POSTGRES_DB
               value: pia_database
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database.ewpia:1.43.2
+            - name: PGDATA
+              value: /var/lib/postgresql/data
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database.ewpia:1.44.0
           imagePullPolicy: IfNotPresent
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - su
+                  - postgres
+                  - -c
+                  - pg_ctl stop -w
           name: main
           ports:
             - containerPort: 5432
@@ -772,22 +984,72 @@ spec:
             runAsNonRoot: false
           volumeMounts:
             - mountPath: /var/lib/postgresql/data/
-              name: pvc-ewpiaservice
+              name: pvc-ewpiaservice-v18
               subPath: data
       dnsPolicy: ClusterFirst
       enableServiceLinks: false
       hostNetwork: false
+      initContainers:
+        - command:
+            - /upgrade-10-18-prepare.sh
+          env:
+            - name: POSTGRES_USER
+              value: superuser
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: ewpia_supersuser_db.password
+                  name: internal-secrets
+            - name: POSTGRES_DB
+              value: pia_database
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database.ewpia:1.44.0
+          imagePullPolicy: IfNotPresent
+          name: upgrade-10-18
+          resources:
+            limits:
+              cpu: "8"
+              memory: 8192Mi
+            requests:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+          volumeMounts:
+            - mountPath: /old-data/
+              name: pvc-ewpiaservice
+              readOnly: true
+              subPath: data
+            - mountPath: /migration-data/
+              name: pvc-ewpiaservice-migration
+              subPath: data
+            - mountPath: /new-data/
+              name: pvc-ewpiaservice-v18
+              subPath: data
+            - mountPath: /migration-markers/
+              name: pvc-ewpiaservice-v18
+              subPath: migration-markers
       restartPolicy: Always
       securityContext:
         fsGroupChangePolicy: Always
         runAsNonRoot: true
       serviceAccountName: ewpiaservice
       setHostnameAsFQDN: false
-      terminationGracePeriodSeconds: 30
+      terminationGracePeriodSeconds: 300
       volumes:
+        - name: pvc-ewpiaservice-v18
+          persistentVolumeClaim:
+            claimName: ewpiaservice-v18
+            readOnly: false
         - name: pvc-ewpiaservice
           persistentVolumeClaim:
             claimName: ewpiaservice
+            readOnly: false
+        - name: pvc-ewpiaservice-migration
+          persistentVolumeClaim:
+            claimName: ewpiaservice-migration
             readOnly: false
   updateStrategy:
     rollingUpdate:
@@ -795,11 +1057,111 @@ spec:
     type: RollingUpdate
 ---
 apiVersion: v1
+kind: ServiceAccount
+metadata:
+  labels:
+    app: pia
+  name: ewpiaservice-vacuum
+automountServiceAccountToken: false
+imagePullSecrets:
+  - name: docker-registry
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  labels:
+    app: pia
+  name: ewpiaservice-vacuum
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            cdk8s.io/metadata.addr: pia-ewpiaservice-vacuum-c83facbd
+        spec:
+          automountServiceAccountToken: false
+          containers:
+            - command:
+                - sh
+                - -c
+                - PGPASSWORD=$POSTGRES_PASSWORD exec vacuumdb --port=5432 --host=ewpiaservice --username=$POSTGRES_USER --dbname=$POSTGRES_DB --full --echo
+              env:
+                - name: POSTGRES_USER
+                  value: superuser
+                - name: POSTGRES_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: ewpia_supersuser_db.password
+                      name: internal-secrets
+                - name: POSTGRES_DB
+                  value: pia_database
+              image: registry.hzdr.de/pia-eresearch-system/pia/psa.database.ewpia:1.44.0
+              imagePullPolicy: IfNotPresent
+              name: main
+              resources:
+                limits:
+                  cpu: "1"
+                  memory: 128Mi
+                requests:
+                  cpu: "0.1"
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                privileged: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 999
+          dnsPolicy: ClusterFirst
+          hostNetwork: false
+          restartPolicy: Never
+          securityContext:
+            fsGroupChangePolicy: Always
+            runAsNonRoot: true
+          serviceAccountName: ewpiaservice-vacuum
+          setHostnameAsFQDN: false
+          terminationGracePeriodSeconds: 30
+  schedule: 0 20 5 * *
+  startingDeadlineSeconds: 10
+  successfulJobsHistoryLimit: 3
+  suspend: false
+---
+apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   labels:
     app: pia
   name: ipiaservice
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 8Gi
+  volumeMode: Filesystem
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  labels:
+    app: pia
+  name: ipiaservice-migration
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 8Gi
+  volumeMode: Filesystem
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  labels:
+    app: pia
+  name: ipiaservice-v18
 spec:
   accessModes:
     - ReadWriteOnce
@@ -879,8 +1241,18 @@ spec:
                 secretKeyRef:
                   key: authserver_db.password
                   name: internal-secrets
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database.ipia:1.43.2
+            - name: PGDATA
+              value: /var/lib/postgresql/data
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database.ipia:1.44.0
           imagePullPolicy: IfNotPresent
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - su
+                  - postgres
+                  - -c
+                  - pg_ctl stop -w
           name: main
           ports:
             - containerPort: 5432
@@ -899,27 +1271,177 @@ spec:
             runAsNonRoot: false
           volumeMounts:
             - mountPath: /var/lib/postgresql/data/
-              name: pvc-ipiaservice
+              name: pvc-ipiaservice-v18
               subPath: data
       dnsPolicy: ClusterFirst
       enableServiceLinks: false
       hostNetwork: false
+      initContainers:
+        - command:
+            - /upgrade-10-18-prepare.sh
+          env:
+            - name: POSTGRES_USER
+              value: superuser
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: ipia_superuser_db.password
+                  name: internal-secrets
+            - name: POSTGRES_DB
+              value: pia_database
+            - name: DB_PERSONALDATA_USER
+              value: personaldataservice
+            - name: DB_PERSONALDATA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: personaldataservice_db.password
+                  name: internal-secrets
+            - name: DB_AUTHSERVER_USER
+              value: authserver
+            - name: DB_AUTHSERVER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  key: authserver_db.password
+                  name: internal-secrets
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.database.ipia:1.44.0
+          imagePullPolicy: IfNotPresent
+          name: upgrade-10-18
+          resources:
+            limits:
+              cpu: "8"
+              memory: 8192Mi
+            requests:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+          volumeMounts:
+            - mountPath: /old-data/
+              name: pvc-ipiaservice
+              readOnly: true
+              subPath: data
+            - mountPath: /migration-data/
+              name: pvc-ipiaservice-migration
+              subPath: data
+            - mountPath: /new-data/
+              name: pvc-ipiaservice-v18
+              subPath: data
+            - mountPath: /migration-markers/
+              name: pvc-ipiaservice-v18
+              subPath: migration-markers
       restartPolicy: Always
       securityContext:
         fsGroupChangePolicy: Always
         runAsNonRoot: true
       serviceAccountName: ipiaservice
       setHostnameAsFQDN: false
-      terminationGracePeriodSeconds: 30
+      terminationGracePeriodSeconds: 300
       volumes:
+        - name: pvc-ipiaservice-v18
+          persistentVolumeClaim:
+            claimName: ipiaservice-v18
+            readOnly: false
         - name: pvc-ipiaservice
           persistentVolumeClaim:
             claimName: ipiaservice
+            readOnly: false
+        - name: pvc-ipiaservice-migration
+          persistentVolumeClaim:
+            claimName: ipiaservice-migration
             readOnly: false
   updateStrategy:
     rollingUpdate:
       partition: 0
     type: RollingUpdate
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  labels:
+    app: pia
+  name: ipiaservice-vacuum
+automountServiceAccountToken: false
+imagePullSecrets:
+  - name: docker-registry
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  labels:
+    app: pia
+  name: ipiaservice-vacuum
+spec:
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            cdk8s.io/metadata.addr: pia-ipiaservice-vacuum-c8db76f0
+        spec:
+          automountServiceAccountToken: false
+          containers:
+            - command:
+                - sh
+                - -c
+                - PGPASSWORD=$POSTGRES_PASSWORD exec vacuumdb --port=5432 --host=ipiaservice --username=$POSTGRES_USER --dbname=$POSTGRES_DB --full --echo
+              env:
+                - name: POSTGRES_USER
+                  value: superuser
+                - name: POSTGRES_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: ipia_superuser_db.password
+                      name: internal-secrets
+                - name: POSTGRES_DB
+                  value: pia_database
+                - name: DB_PERSONALDATA_USER
+                  value: personaldataservice
+                - name: DB_PERSONALDATA_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: personaldataservice_db.password
+                      name: internal-secrets
+                - name: DB_AUTHSERVER_USER
+                  value: authserver
+                - name: DB_AUTHSERVER_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: authserver_db.password
+                      name: internal-secrets
+              image: registry.hzdr.de/pia-eresearch-system/pia/psa.database.ipia:1.44.0
+              imagePullPolicy: IfNotPresent
+              name: main
+              resources:
+                limits:
+                  cpu: "1"
+                  memory: 128Mi
+                requests:
+                  cpu: "0.1"
+                  memory: 128Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                privileged: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 999
+          dnsPolicy: ClusterFirst
+          hostNetwork: false
+          restartPolicy: Never
+          securityContext:
+            fsGroupChangePolicy: Always
+            runAsNonRoot: true
+          serviceAccountName: ipiaservice-vacuum
+          setHostnameAsFQDN: false
+          terminationGracePeriodSeconds: 30
+  schedule: 0 20 5 * *
+  startingDeadlineSeconds: 10
+  successfulJobsHistoryLimit: 3
+  suspend: false
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -994,7 +1516,7 @@ spec:
                   name: internal-secrets
             - name: RABBITMQ_NODENAME
               value: rabbit@messagequeue
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.messagequeue:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.messagequeue:1.44.0
           imagePullPolicy: IfNotPresent
           name: messagequeue
           ports:
@@ -1208,7 +1730,7 @@ spec:
                   name: pia-config
             - name: EMAIL_THEME
               value: pia
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.auth:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.auth:1.44.0
           imagePullPolicy: IfNotPresent
           name: main
           ports:
@@ -1298,12 +1820,7 @@ spec:
               value: "false"
             - name: WEBAPPSERVER_HTTP_PORT
               value: "80"
-            - name: IS_SORMAS_ENABLED
-              valueFrom:
-                secretKeyRef:
-                  key: isSormasEnabled
-                  name: pia-config
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.app.web:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.app.web:1.44.0
           imagePullPolicy: IfNotPresent
           name: main
           ports:
@@ -1392,12 +1909,7 @@ spec:
               value: "false"
             - name: MOBILEAPPSERVER_HTTP_PORT
               value: "80"
-            - name: IS_SORMAS_ENABLED
-              valueFrom:
-                secretKeyRef:
-                  key: isSormasEnabled
-                  name: pia-config
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.app.mobile:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.app.mobile:1.44.0
           imagePullPolicy: IfNotPresent
           name: main
           ports:
@@ -1578,7 +2090,7 @@ spec:
                   name: internal-secrets
             - name: IS_DEVELOPMENT_SYSTEM
               value: "false"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.userservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.userservice:1.44.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -1612,6 +2124,15 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             runAsUser: 1000
+          startupProbe:
+            failureThreshold: 120
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+            initialDelaySeconds: 1
+            periodSeconds: 1
+            timeoutSeconds: 5
           volumeMounts:
             - mountPath: /home/node/.npm
               name: npm-dir
@@ -1746,7 +2267,7 @@ spec:
               value: internal-userservice
             - name: USERSERVICE_INTERNAL_PORT
               value: "5000"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.loggingservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.loggingservice:1.44.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -1780,6 +2301,15 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             runAsUser: 1000
+          startupProbe:
+            failureThreshold: 120
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+            initialDelaySeconds: 1
+            periodSeconds: 1
+            timeoutSeconds: 5
           volumeMounts:
             - mountPath: /home/node/.npm
               name: npm-dir
@@ -1969,7 +2499,7 @@ spec:
                   name: internal-secrets
             - name: DB_PERSONALDATA_DB
               value: pia_database
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.personaldataservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.personaldataservice:1.44.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -2003,6 +2533,15 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             runAsUser: 1000
+          startupProbe:
+            failureThreshold: 120
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+            initialDelaySeconds: 1
+            periodSeconds: 1
+            timeoutSeconds: 5
           volumeMounts:
             - mountPath: /home/node/.npm
               name: npm-dir
@@ -2158,7 +2697,7 @@ spec:
                 secretKeyRef:
                   key: authserver_admin_token_introspection_client_secret.password
                   name: internal-secrets
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.complianceservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.complianceservice:1.44.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -2192,6 +2731,15 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             runAsUser: 1000
+          startupProbe:
+            failureThreshold: 120
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+            initialDelaySeconds: 1
+            periodSeconds: 1
+            timeoutSeconds: 5
           volumeMounts:
             - mountPath: /home/node/.npm
               name: npm-dir
@@ -2349,7 +2897,7 @@ spec:
                 secretKeyRef:
                   key: authserver_admin_token_introspection_client_secret.password
                   name: internal-secrets
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.questionnaireservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.questionnaireservice:1.44.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -2383,6 +2931,15 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             runAsUser: 1000
+          startupProbe:
+            failureThreshold: 120
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+            initialDelaySeconds: 1
+            periodSeconds: 1
+            timeoutSeconds: 5
           volumeMounts:
             - mountPath: /home/node/.npm
               name: npm-dir
@@ -2526,7 +3083,7 @@ spec:
                 secretKeyRef:
                   key: notificationMinute
                   name: pia-config
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.analyzerservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.analyzerservice:1.44.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -2560,6 +3117,15 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             runAsUser: 1000
+          startupProbe:
+            failureThreshold: 120
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+            initialDelaySeconds: 1
+            periodSeconds: 1
+            timeoutSeconds: 5
           volumeMounts:
             - mountPath: /home/node/.npm
               name: npm-dir
@@ -2784,7 +3350,7 @@ spec:
                   key: httpsProxyUrl
                   name: pia-config
                   optional: true
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.notificationservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.notificationservice:1.44.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -2818,6 +3384,15 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             runAsUser: 1000
+          startupProbe:
+            failureThreshold: 120
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+            initialDelaySeconds: 1
+            periodSeconds: 1
+            timeoutSeconds: 5
           volumeMounts:
             - mountPath: /home/node/.npm
               name: npm-dir
@@ -2972,7 +3547,7 @@ spec:
                 secretKeyRef:
                   key: authserver_admin_token_introspection_client_secret.password
                   name: internal-secrets
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.sampletrackingservice:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.sampletrackingservice:1.44.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -3006,6 +3581,15 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             runAsUser: 1000
+          startupProbe:
+            failureThreshold: 120
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+            initialDelaySeconds: 1
+            periodSeconds: 1
+            timeoutSeconds: 5
           volumeMounts:
             - mountPath: /home/node/.npm
               name: npm-dir
@@ -3079,460 +3663,6 @@ kind: ServiceAccount
 metadata:
   labels:
     app: pia
-  name: feedbackstatisticservice
-automountServiceAccountToken: false
-imagePullSecrets:
-  - name: docker-registry
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  labels:
-    app: pia
-  name: feedbackstatisticservice
-spec:
-  minReadySeconds: 0
-  progressDeadlineSeconds: 600
-  replicas: 1
-  selector:
-    matchLabels:
-      cdk8s.io/metadata.addr: pia-feedbackstatisticservice-deployment-c8961e2c
-  strategy:
-    rollingUpdate:
-      maxSurge: 25%
-      maxUnavailable: 25%
-    type: RollingUpdate
-  template:
-    metadata:
-      labels:
-        app: pia
-        cdk8s.io/metadata.addr: pia-feedbackstatisticservice-deployment-c8961e2c
-    spec:
-      automountServiceAccountToken: false
-      containers:
-        - env:
-            - name: DB_FEEDBACKSTATISTIC_HOST
-              value: qpiaservice
-            - name: DB_FEEDBACKSTATISTIC_PORT
-              value: "5432"
-            - name: DB_FEEDBACKSTATISTIC_USER
-              value: feedbackstatisticservice
-            - name: DB_FEEDBACKSTATISTIC_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: feedbackstatisticservice_db.password
-                  name: internal-secrets
-            - name: DB_FEEDBACKSTATISTIC_DB
-              value: pia_database
-            - name: QUESTIONNAIRESERVICE_HOST
-              value: internal-questionnaireservice
-            - name: QUESTIONNAIRESERVICE_INTERNAL_PORT
-              value: "5000"
-            - name: USERSERVICE_HOST
-              value: internal-userservice
-            - name: USERSERVICE_INTERNAL_PORT
-              value: "5000"
-            - name: MESSAGEQUEUE_HOST
-              value: messagequeue
-            - name: MESSAGEQUEUE_PORT
-              value: "5672"
-            - name: MESSAGEQUEUE_APP_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: messagequeue_app.password
-                  name: internal-secrets
-            - name: MESSAGEQUEUE_APP_USER
-              value: app
-            - name: AUTHSERVER_PORT
-              value: "4000"
-            - name: AUTHSERVER_PROBAND_TOKEN_INTROSPECTION_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  key: authserver_proband_token_introspection_client_secret.password
-                  name: internal-secrets
-            - name: AUTHSERVER_ADMIN_TOKEN_INTROSPECTION_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  key: authserver_admin_token_introspection_client_secret.password
-                  name: internal-secrets
-            - name: NOTIFICATION_HOUR
-              valueFrom:
-                secretKeyRef:
-                  key: notificationHour
-                  name: pia-config
-            - name: NOTIFICATION_MINUTE
-              valueFrom:
-                secretKeyRef:
-                  key: notificationMinute
-                  name: pia-config
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.feedbackstatisticservice:1.43.2
-          imagePullPolicy: IfNotPresent
-          livenessProbe:
-            failureThreshold: 3
-            httpGet:
-              path: /health
-              port: 4000
-              scheme: HTTP
-          name: main
-          ports:
-            - containerPort: 4000
-              name: http
-            - containerPort: 5000
-              name: http-internal
-          readinessProbe:
-            failureThreshold: 3
-            httpGet:
-              path: /health
-              port: 4000
-              scheme: HTTP
-          resources:
-            limits:
-              cpu: "2"
-              memory: 4096Mi
-            requests:
-              cpu: "0.1"
-              memory: 64Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            privileged: false
-            readOnlyRootFilesystem: true
-            runAsGroup: 1000
-            runAsNonRoot: true
-            runAsUser: 1000
-          volumeMounts:
-            - mountPath: /home/node/.npm
-              name: npm-dir
-            - mountPath: /tmp
-              name: tmp-dir
-      dnsPolicy: ClusterFirst
-      enableServiceLinks: false
-      hostNetwork: false
-      restartPolicy: Always
-      securityContext:
-        fsGroupChangePolicy: Always
-        runAsNonRoot: true
-      serviceAccountName: feedbackstatisticservice
-      setHostnameAsFQDN: false
-      terminationGracePeriodSeconds: 30
-      volumes:
-        - emptyDir: {}
-          name: npm-dir
-        - emptyDir: {}
-          name: tmp-dir
----
-apiVersion: v1
-kind: Service
-metadata:
-  labels:
-    app: pia
-    service-name: feedbackstatisticservice
-  name: feedbackstatisticservice
-spec:
-  externalIPs: []
-  ports:
-    - name: http
-      port: 4000
-  selector:
-    cdk8s.io/metadata.addr: pia-feedbackstatisticservice-deployment-c8961e2c
-  type: ClusterIP
----
-apiVersion: v1
-kind: Service
-metadata:
-  labels:
-    app: pia
-  name: internal-feedbackstatisticservice
-spec:
-  externalIPs: []
-  ports:
-    - name: http-internal
-      port: 5000
-  selector:
-    cdk8s.io/metadata.addr: pia-feedbackstatisticservice-deployment-c8961e2c
-  type: ClusterIP
----
-apiVersion: monitoring.coreos.com/v1
-kind: ServiceMonitor
-metadata:
-  labels:
-    app: pia
-    release: kube-prometheus-stack
-  name: feedbackstatisticservice
-spec:
-  endpoints:
-    - path: /metrics
-      port: http
-      scheme: http
-  selector:
-    matchLabels:
-      service-name: feedbackstatisticservice
----
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  labels:
-    app: pia
-  name: sormasservice
-automountServiceAccountToken: false
-imagePullSecrets:
-  - name: docker-registry
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  labels:
-    app: pia
-  name: sormasservice
-spec:
-  minReadySeconds: 0
-  progressDeadlineSeconds: 600
-  replicas: 1
-  selector:
-    matchLabels:
-      cdk8s.io/metadata.addr: pia-sormasservice-deployment-c8855e3a
-  strategy:
-    rollingUpdate:
-      maxSurge: 25%
-      maxUnavailable: 25%
-    type: RollingUpdate
-  template:
-    metadata:
-      labels:
-        app: pia
-        cdk8s.io/metadata.addr: pia-sormasservice-deployment-c8855e3a
-    spec:
-      automountServiceAccountToken: false
-      containers:
-        - env:
-            - name: USERSERVICE_HOST
-              value: internal-userservice
-            - name: USERSERVICE_INTERNAL_PORT
-              value: "5000"
-            - name: PERSONALDATASERVICE_HOST
-              value: internal-personaldataservice
-            - name: PERSONALDATASERVICE_INTERNAL_PORT
-              value: "5000"
-            - name: QUESTIONNAIRESERVICE_HOST
-              value: internal-questionnaireservice
-            - name: QUESTIONNAIRESERVICE_INTERNAL_PORT
-              value: "5000"
-            - name: WEBAPP_URL
-              valueFrom:
-                secretKeyRef:
-                  key: webappUrl
-                  name: pia-config
-            - name: DEFAULT_LANGUAGE
-              valueFrom:
-                secretKeyRef:
-                  key: defaultLanguage
-                  name: pia-config
-            - name: QPIA_HOST
-              value: qpiaservice
-            - name: QPIA_PORT
-              value: "5432"
-            - name: QPIA_USER
-              value: superuser
-            - name: QPIA_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: qpia_superuser_db.password
-                  name: internal-secrets
-            - name: QPIA_DB
-              value: pia_database
-            - name: DB_SORMAS_HOST
-              value: qpiaservice
-            - name: DB_SORMAS_PORT
-              value: "5432"
-            - name: DB_SORMAS_USER
-              value: sormasservice
-            - name: DB_SORMAS_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: sormasservice_db.password
-                  name: internal-secrets
-            - name: DB_SORMAS_DB
-              value: pia_database
-            - name: MAIL_HOST
-              valueFrom:
-                secretKeyRef:
-                  key: mailServerHostName
-                  name: pia-config
-            - name: MAIL_PORT
-              valueFrom:
-                secretKeyRef:
-                  key: mailServerPort
-                  name: pia-config
-            - name: MAIL_USER
-              valueFrom:
-                secretKeyRef:
-                  key: mailServerUserName
-                  name: pia-config
-            - name: MAIL_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: mailServerPassword
-                  name: pia-config
-            - name: MAIL_REQUIRE_TLS
-              valueFrom:
-                secretKeyRef:
-                  key: mailServerRequireTls
-                  name: pia-config
-            - name: MAIL_FROM_ADDRESS
-              valueFrom:
-                secretKeyRef:
-                  key: mailServerFromAddress
-                  name: pia-config
-            - name: MAIL_FROM_NAME
-              valueFrom:
-                secretKeyRef:
-                  key: mailServerFromName
-                  name: pia-config
-            - name: VERBOSE
-              value: "false"
-            - name: SORMAS_STUDY
-              value: ""
-            - name: SORMAS_SERVER_URL
-              value: ""
-            - name: PIA_ON_SORMAS_USER
-              value: ""
-            - name: PIA_ON_SORMAS_PASSWORD
-              value: ""
-            - name: SORMAS_ON_PIA_USER
-              value: ""
-            - name: SORMAS_ON_PIA_PASSWORD
-              value: ""
-            - name: SORMAS_ON_PIA_TOKEN_VALIDITY_TIMEOUT
-              value: "300"
-            - name: MESSAGEQUEUE_HOST
-              value: messagequeue
-            - name: MESSAGEQUEUE_PORT
-              value: "5672"
-            - name: MESSAGEQUEUE_APP_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  key: messagequeue_app.password
-                  name: internal-secrets
-            - name: MESSAGEQUEUE_APP_USER
-              value: app
-            - name: AUTHSERVER_PORT
-              value: "4000"
-            - name: AUTHSERVER_PROBAND_TOKEN_INTROSPECTION_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  key: authserver_proband_token_introspection_client_secret.password
-                  name: internal-secrets
-            - name: AUTHSERVER_ADMIN_TOKEN_INTROSPECTION_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  key: authserver_admin_token_introspection_client_secret.password
-                  name: internal-secrets
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.sormasservice:1.43.2
-          imagePullPolicy: IfNotPresent
-          livenessProbe:
-            failureThreshold: 3
-            httpGet:
-              path: /health
-              port: 4000
-              scheme: HTTP
-          name: main
-          ports:
-            - containerPort: 4000
-              name: http
-            - containerPort: 5000
-              name: http-internal
-          readinessProbe:
-            failureThreshold: 3
-            httpGet:
-              path: /health
-              port: 4000
-              scheme: HTTP
-          resources:
-            limits:
-              cpu: "2"
-              memory: 4096Mi
-            requests:
-              cpu: "0.1"
-              memory: 64Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            privileged: false
-            readOnlyRootFilesystem: true
-            runAsGroup: 1000
-            runAsNonRoot: true
-            runAsUser: 1000
-          volumeMounts:
-            - mountPath: /home/node/.npm
-              name: npm-dir
-            - mountPath: /tmp
-              name: tmp-dir
-      dnsPolicy: ClusterFirst
-      enableServiceLinks: false
-      hostNetwork: false
-      restartPolicy: Always
-      securityContext:
-        fsGroupChangePolicy: Always
-        runAsNonRoot: true
-      serviceAccountName: sormasservice
-      setHostnameAsFQDN: false
-      terminationGracePeriodSeconds: 30
-      volumes:
-        - emptyDir: {}
-          name: npm-dir
-        - emptyDir: {}
-          name: tmp-dir
----
-apiVersion: v1
-kind: Service
-metadata:
-  labels:
-    app: pia
-    service-name: sormasservice
-  name: sormasservice
-spec:
-  externalIPs: []
-  ports:
-    - name: http
-      port: 4000
-  selector:
-    cdk8s.io/metadata.addr: pia-sormasservice-deployment-c8855e3a
-  type: ClusterIP
----
-apiVersion: v1
-kind: Service
-metadata:
-  labels:
-    app: pia
-  name: internal-sormasservice
-spec:
-  externalIPs: []
-  ports:
-    - name: http-internal
-      port: 5000
-  selector:
-    cdk8s.io/metadata.addr: pia-sormasservice-deployment-c8855e3a
-  type: ClusterIP
----
-apiVersion: monitoring.coreos.com/v1
-kind: ServiceMonitor
-metadata:
-  labels:
-    app: pia
-    release: kube-prometheus-stack
-  name: sormasservice
-spec:
-  endpoints:
-    - path: /metrics
-      port: http
-      scheme: http
-  selector:
-    matchLabels:
-      service-name: sormasservice
----
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  labels:
-    app: pia
   name: publicapiserver
 automountServiceAccountToken: false
 imagePullSecrets:
@@ -3577,7 +3707,7 @@ spec:
                 secretKeyRef:
                   key: authserver_admin_token_introspection_client_secret.password
                   name: internal-secrets
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.publicapi:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.publicapi:1.44.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -3611,6 +3741,15 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             runAsUser: 1000
+          startupProbe:
+            failureThreshold: 120
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+            initialDelaySeconds: 1
+            periodSeconds: 1
+            timeoutSeconds: 5
           volumeMounts:
             - mountPath: /home/node/.npm
               name: npm-dir
@@ -3747,7 +3886,7 @@ spec:
                 secretKeyRef:
                   key: authserver_admin_token_introspection_client_secret.password
                   name: internal-secrets
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.eventhistory:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.eventhistory:1.44.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -3781,6 +3920,15 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             runAsUser: 1000
+          startupProbe:
+            failureThreshold: 120
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+            initialDelaySeconds: 1
+            periodSeconds: 1
+            timeoutSeconds: 5
           volumeMounts:
             - mountPath: /home/node/.npm
               name: npm-dir
@@ -3906,15 +4054,13 @@ spec:
               value: "4000"
             - name: ANALYZERSERVICE_PORT
               value: "4000"
-            - name: SORMASSERVICE_PORT
-              value: "4000"
-            - name: FEEDBACKSTATISTICSERVICE_PORT
-              value: "4000"
             - name: AUTHSERVER_PORT
               value: "4000"
             - name: PUBLICAPISERVER_PORT
               value: "4000"
             - name: EVENTHISTORYSERVER_PORT
+              value: "4000"
+            - name: INFORMATIONSERVICE_PORT
               value: "4000"
             - name: X_FRAME_OPTIONS
               value: ""
@@ -3926,7 +4072,7 @@ spec:
               value: http
             - name: EXTERNAL_PORT
               value: "80"
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.apigateway:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.apigateway:1.44.0
           imagePullPolicy: IfNotPresent
           name: main
           ports:
@@ -4058,7 +4204,7 @@ spec:
                   name: internal-secrets
             - name: AUTHSERVER_MESSAGEQUEUE_EXCHANGE
               value: keycloak.events
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.autheventproxy:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.autheventproxy:1.44.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -4092,6 +4238,15 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             runAsUser: 1000
+          startupProbe:
+            failureThreshold: 120
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+            initialDelaySeconds: 1
+            periodSeconds: 1
+            timeoutSeconds: 5
           volumeMounts:
             - mountPath: /home/node/.npm
               name: npm-dir
@@ -4196,8 +4351,8 @@ spec:
       automountServiceAccountToken: false
       containers:
         - args:
-            - -auth-file=/auth.config
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.mailserver:1.43.2
+            - --ui-auth-file=/auth.config
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.mailserver:1.44.0
           imagePullPolicy: IfNotPresent
           name: main
           ports:
@@ -4223,6 +4378,8 @@ spec:
             - mountPath: /auth.config
               name: secret-pia-config
               subPath: mailhogAuth
+            - mountPath: /tmp
+              name: tmp-dir
       dnsPolicy: ClusterFirst
       enableServiceLinks: false
       hostNetwork: false
@@ -4237,6 +4394,8 @@ spec:
         - name: secret-pia-config
           secret:
             secretName: pia-config
+        - emptyDir: {}
+          name: tmp-dir
 ---
 apiVersion: v1
 kind: Service
@@ -4337,7 +4496,7 @@ spec:
                   name: internal-secrets
             - name: MESSAGEQUEUE_APP_USER
               value: app
-          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.jobscheduler:1.43.2
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.server.jobscheduler:1.44.0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -4371,6 +4530,15 @@ spec:
             runAsGroup: 1000
             runAsNonRoot: true
             runAsUser: 1000
+          startupProbe:
+            failureThreshold: 120
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+            initialDelaySeconds: 1
+            periodSeconds: 1
+            timeoutSeconds: 5
           volumeMounts:
             - mountPath: /home/node/.npm
               name: npm-dir
@@ -4438,4 +4606,258 @@ spec:
   selector:
     matchLabels:
       service-name: jobscheduler
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  labels:
+    app: pia
+  name: thsmock
+automountServiceAccountToken: false
+imagePullSecrets:
+  - name: docker-registry
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: pia
+  name: thsmock
+spec:
+  minReadySeconds: 0
+  progressDeadlineSeconds: 600
+  replicas: 1
+  selector:
+    matchLabels:
+      cdk8s.io/metadata.addr: pia-thsmock-deployment-c819230b
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: pia
+        cdk8s.io/metadata.addr: pia-thsmock-deployment-c819230b
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.thsmock:1.44.0
+          imagePullPolicy: IfNotPresent
+          name: main
+          ports:
+            - containerPort: 8080
+              name: http
+          resources:
+            limits:
+              cpu: "0.5"
+              memory: 128Mi
+            requests:
+              cpu: "0.05"
+              memory: 16Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+      dnsPolicy: ClusterFirst
+      enableServiceLinks: false
+      hostNetwork: false
+      restartPolicy: Always
+      securityContext:
+        fsGroupChangePolicy: Always
+        runAsNonRoot: true
+      serviceAccountName: thsmock
+      setHostnameAsFQDN: false
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: pia
+  name: thsmock
+spec:
+  externalIPs: []
+  ports:
+    - name: http
+      port: 8080
+  selector:
+    cdk8s.io/metadata.addr: pia-thsmock-deployment-c819230b
+  type: ClusterIP
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  labels:
+    app: pia
+  name: informationservice
+automountServiceAccountToken: false
+imagePullSecrets:
+  - name: docker-registry
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: pia
+  name: informationservice
+spec:
+  minReadySeconds: 0
+  progressDeadlineSeconds: 600
+  replicas: 2
+  selector:
+    matchLabels:
+      cdk8s.io/metadata.addr: pia-informationservice-deployment-c81ea7b5
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: pia
+        cdk8s.io/metadata.addr: pia-informationservice-deployment-c81ea7b5
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - env:
+            - name: USERSERVICE_HOST
+              value: internal-userservice
+            - name: USERSERVICE_INTERNAL_PORT
+              value: "5000"
+            - name: AUTHSERVER_PORT
+              value: "4000"
+            - name: AUTHSERVER_PROBAND_TOKEN_INTROSPECTION_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: authserver_proband_token_introspection_client_secret.password
+                  name: internal-secrets
+            - name: THS_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  key: thsBaseUrl
+                  name: pia-config
+            - name: THS_BEARER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: thsBearerToken
+                  name: pia-config
+            - name: THS_TIMEOUT_MS
+              valueFrom:
+                secretKeyRef:
+                  key: thsTimeoutMs
+                  name: pia-config
+          image: registry.hzdr.de/pia-eresearch-system/pia/psa.service.informationservice:1.44.0
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+          name: main
+          ports:
+            - containerPort: 4000
+              name: http
+            - containerPort: 5000
+              name: http-internal
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+          resources:
+            limits:
+              cpu: "2"
+              memory: 4096Mi
+            requests:
+              cpu: "0.1"
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+          startupProbe:
+            failureThreshold: 120
+            httpGet:
+              path: /health
+              port: 4000
+              scheme: HTTP
+            initialDelaySeconds: 1
+            periodSeconds: 1
+            timeoutSeconds: 5
+          volumeMounts:
+            - mountPath: /home/node/.npm
+              name: npm-dir
+            - mountPath: /tmp
+              name: tmp-dir
+      dnsPolicy: ClusterFirst
+      enableServiceLinks: false
+      hostNetwork: false
+      restartPolicy: Always
+      securityContext:
+        fsGroupChangePolicy: Always
+        runAsNonRoot: true
+      serviceAccountName: informationservice
+      setHostnameAsFQDN: false
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir: {}
+          name: npm-dir
+        - emptyDir: {}
+          name: tmp-dir
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: pia
+    service-name: informationservice
+  name: informationservice
+spec:
+  externalIPs: []
+  ports:
+    - name: http
+      port: 4000
+  selector:
+    cdk8s.io/metadata.addr: pia-informationservice-deployment-c81ea7b5
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: pia
+  name: internal-informationservice
+spec:
+  externalIPs: []
+  ports:
+    - name: http-internal
+      port: 5000
+  selector:
+    cdk8s.io/metadata.addr: pia-informationservice-deployment-c81ea7b5
+  type: ClusterIP
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  labels:
+    app: pia
+    release: kube-prometheus-stack
+  name: informationservice
+spec:
+  endpoints:
+    - path: /metrics
+      port: http
+      scheme: http
+  selector:
+    matchLabels:
+      service-name: informationservice
 

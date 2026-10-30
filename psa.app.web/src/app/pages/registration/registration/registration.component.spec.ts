@@ -4,14 +4,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { DOCUMENT } from '@angular/common';
 import { ComponentFixture } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import Keycloak from 'keycloak-js';
+import { MockBuilder, MockRender } from 'ng-mocks';
+
+import { environment } from '../../../../environments/environment';
 
 import { RegistrationComponent } from './registration.component';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { MockBuilder, MockRender } from 'ng-mocks';
-import Keycloak from 'keycloak-js';
-import { DOCUMENT } from '@angular/common';
-import { environment } from '../../../../environments/environment';
+
 import createSpy = jasmine.createSpy;
 import stringContaining = jasmine.stringContaining;
 import SpyObj = jasmine.SpyObj;

@@ -1,10 +1,7 @@
-/* To learn more about this file see: https://angular.io/config/tsconfig. */
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* Karma test config (referenced by angular.json) and `typecheck` target.
+ * Inherits the spec file list from tsconfig.spec.strict.json, then applies
+ * tsconfig.loose.json last so its relaxed flags win over base strictness. */
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "outDir": "./out-tsc/spec",
-    "types": ["jasmine", "node"]
-  },
-  "files": ["src/test.ts", "src/polyfills.ts"],
-  "include": ["src/**/*.spec.ts", "src/**/*.d.ts"]
+  "extends": ["./tsconfig.spec.strict.json", "./tsconfig.loose.json"]
 }

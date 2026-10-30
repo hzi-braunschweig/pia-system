@@ -4,34 +4,37 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { EventHistorySettingsComponent } from './event-history-settings.component';
-import { AlertService } from '../../../_services/alert.service';
+import { MatCardModule } from '@angular/material/card';
+import {
+  MatDialogModule,
+  MatDialog,
+  MatDialogRef,
+} from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
   MockBuilder,
   MockRender,
   MockProvider,
   MockedComponentFixture,
 } from 'ng-mocks';
-import {
-  MatDialogModule,
-  MatDialog,
-  MatDialogRef,
-} from '@angular/material/dialog';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { MatCardModule } from '@angular/material/card';
 import { of, Subject, throwError } from 'rxjs';
-import { EventHistorySettingsDto } from './event-history-settings.dto';
-import { PublicApiModule } from '../public-api.module';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { MatInputModule } from '@angular/material/input';
+import { take } from 'rxjs/operators';
+
 import { DialogOkCancelComponent } from '../../../_helpers/dialog-ok-cancel';
 import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
+import { AlertService } from '../../../_services/alert.service';
+import { PublicApiModule } from '../public-api.module';
+
+import { EventHistorySettingsComponent } from './event-history-settings.component';
+import { EventHistorySettingsDto } from './event-history-settings.dto';
 import { EventHistorySettingsService } from './event-history-settings.service';
+
 import SpyObj = jasmine.SpyObj;
 import createSpyObj = jasmine.createSpyObj;
-import { take } from 'rxjs/operators';
 
 describe('EventHistorySettingsComponent', () => {
   let dialog: SpyObj<MatDialog>;
@@ -198,6 +201,10 @@ describe('EventHistorySettingsComponent', () => {
         retentionTimeInDays: 30,
         active: false,
       });
+
+      eventHistorySettingsService.post.and.returnValue(
+        of({ retentionTimeInDays: 30, active: false }).pipe(take(1))
+      );
 
       fixture.detectChanges();
 

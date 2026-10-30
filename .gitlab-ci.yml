@@ -31,8 +31,8 @@ variables:
 
   KUBERNETES_HELPER_CPU_REQUEST: '0.1'
   KUBERNETES_HELPER_CPU_LIMIT: '1'
-  KUBERNETES_HELPER_MEMORY_REQUEST: 256Mi
-  KUBERNETES_HELPER_MEMORY_LIMIT: 256Mi
+  KUBERNETES_HELPER_MEMORY_REQUEST: 512Mi
+  KUBERNETES_HELPER_MEMORY_LIMIT: 512Mi
 
   KUBERNETES_SERVICE_CPU_REQUEST: '0.1'
   KUBERNETES_SERVICE_CPU_LIMIT: '2'
@@ -51,6 +51,7 @@ include:
   - /ci/check-merge-allowed.yml
   - /ci/copyright-lint.yml
   - /ci/npm-lint.yml
+  - /ci/npm-typecheck.yml
   - /ci/npm-test-unit.yml
   - /ci/check-format.yml
   - /ci/e2e.yml

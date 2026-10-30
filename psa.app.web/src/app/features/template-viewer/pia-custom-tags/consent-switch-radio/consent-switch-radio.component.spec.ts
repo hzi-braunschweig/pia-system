@@ -5,12 +5,13 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormGroup } from '@angular/forms';
+import { MockModule } from 'ng-mocks';
+
+import { SegmentType } from '../../../../psa.app.core/models/Segments';
+import { TemplateModule } from '../../template.module';
 
 import { ConsentSwitchRadioComponent } from './consent-switch-radio.component';
-import { MockModule } from 'ng-mocks';
-import { TemplateModule } from '../../template.module';
-import { FormGroup } from '@angular/forms';
-import { SegmentType } from '../../../../psa.app.core/models/Segments';
 
 describe('ConsentSwitchRadioComponent', () => {
   let component: ConsentSwitchRadioComponent;

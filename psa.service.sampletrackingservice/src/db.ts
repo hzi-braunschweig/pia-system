@@ -4,18 +4,17 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { config } from './config';
 import util from 'util';
+import { config } from './config';
 
-import pgPromise from 'pg-promise';
 import {
   createTransactionRunner,
   DbConnectionGetterFn,
   RepositoryHelper,
   TransactionRunnerFn,
 } from '@pia/lib-service-core';
+import pgPromise from 'pg-promise';
 
-import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 import {
   Connection,
   ConnectionNotFoundError,
@@ -23,11 +22,13 @@ import {
   createConnection,
   getConnection,
 } from 'typeorm';
+import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 import { LabResult } from './entities/labResult';
 import { LabResultTemplate } from './entities/labResultTemplate';
 import { CreateLabResultTemplate1687426335432 } from './migrations/1687426335432-CreateLabResultTemplate';
+import { LabObservation } from './entities/labObservation';
 
-const pgp = pgPromise({ capSQL: true });
+const pgp: pgPromise.IMain = pgPromise({ capSQL: true });
 
 export const db: pgPromise.IDatabase<unknown> = pgp(config.database);
 export const runTransaction: TransactionRunnerFn = createTransactionRunner(db);
@@ -54,7 +55,7 @@ const typeOrmOptions: ConnectionOptions = {
   username: config.database.user,
   password: config.database.password,
   database: config.database.database,
-  entities: [LabResultTemplate, LabResult],
+  entities: [LabResultTemplate, LabResult, LabObservation],
   namingStrategy: new SnakeNamingStrategyWithPlural(),
   synchronize: false,
   migrationsRun: true,

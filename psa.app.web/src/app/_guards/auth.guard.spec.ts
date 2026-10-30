@@ -4,13 +4,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { isAccessAllowed } from './auth.guard';
-import { AuthGuardData } from 'keycloak-angular';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { AuthGuardData } from 'keycloak-angular';
 import Keycloak from 'keycloak-js';
-import SpyObj = jasmine.SpyObj;
+
 import { environment } from '../../environments/environment';
+
+import { isAccessAllowed } from './auth.guard';
+
+import SpyObj = jasmine.SpyObj;
 
 describe('isAccessAllowed', () => {
   let route: ActivatedRouteSnapshot;
@@ -38,7 +41,7 @@ describe('isAccessAllowed', () => {
       keycloak,
     };
 
-    const result = await TestBed.runInInjectionContext(() =>
+    const result = await TestBed.runInInjectionContext(async () =>
       isAccessAllowed(route, state, authData)
     );
 

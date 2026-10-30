@@ -7,7 +7,7 @@
 import { AbstractExportFeature } from './abstractExportFeature';
 import { Readable } from 'stream';
 import { CsvService } from '../../services/csvService';
-import { SettingsTransform } from '../../services/csvTransformStreams/settingsTransform';
+import { SettingsTransform } from '../../services/transformStreams/settingsTransform';
 
 export class SettingsExport extends AbstractExportFeature {
   public async apply(): Promise<void> {

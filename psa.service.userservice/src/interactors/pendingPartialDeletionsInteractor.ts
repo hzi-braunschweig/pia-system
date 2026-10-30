@@ -7,23 +7,23 @@
 import Boom from '@hapi/boom';
 import validator from 'email-validator';
 
-import { AccessToken, MailService } from '@pia/lib-service-core';
+import { MailService, RequestAuthCredentials } from '@pia/lib-service-core';
 
-import { PendingPartialDeletionMapper } from '../services/pendingPartialDeletionMapper';
-import { config } from '../config';
-import pgHelper from '../services/postgresqlHelper';
-import { PendingPartialDeletionRepository } from '../repositories/pendingPartialDeletionRepository';
 import { loggingserviceClient } from '../clients/loggingserviceClient';
+import { config } from '../config';
 import { runTransaction } from '../db';
+import { AccountNotFound } from '../errors';
+import { getArrayIntersection } from '../helpers/arrayIntersection';
+import { ProfessionalAccount } from '../models/account';
 import {
   PendingPartialDeletionReq,
   PendingPartialDeletionRes,
 } from '../models/pendingPartialDeletion';
-import { ProfessionalAccountService } from '../services/professionalAccountService';
-import { ProfessionalAccount } from '../models/account';
-import { AccountNotFound } from '../errors';
+import { PendingPartialDeletionRepository } from '../repositories/pendingPartialDeletionRepository';
+import { PendingPartialDeletionMapper } from '../services/pendingPartialDeletionMapper';
+import pgHelper from '../services/postgresqlHelper';
 import { ProbandService } from '../services/probandService';
-import { getArrayIntersection } from '../helpers/arrayIntersection';
+import { ProfessionalAccountService } from '../services/professionalAccountService';
 
 /**
  * Interactor that handles pending deletion requests based on users permissions
@@ -33,7 +33,7 @@ export class PendingPartialDeletionsInteractor {
    * Gets a pending partial deletion from DB if user is allowed to
    */
   public static async getPendingPartialDeletion(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number
   ): Promise<PendingPartialDeletionRes> {
     const pendingPartialDeletion =
@@ -62,7 +62,7 @@ export class PendingPartialDeletionsInteractor {
    * Creates the pending partial deletion in DB if it does not exist and the requester is allowed to
    */
   public static async createPendingPartialDeletion(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     data: PendingPartialDeletionReq
   ): Promise<PendingPartialDeletionRes> {
     if (data.requestedFor === decodedToken.username) {
@@ -149,7 +149,7 @@ export class PendingPartialDeletionsInteractor {
    * Updates a pending partial deletion in DB, confirms deletion and delets all data
    */
   public static async updatePendingPartialDeletion(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number
   ): Promise<PendingPartialDeletionRes> {
     return await runTransaction(async (transaction) => {
@@ -192,7 +192,7 @@ export class PendingPartialDeletionsInteractor {
    * Deletes a pending partial deletion and cancels the deletion request
    */
   public static async deletePendingPartialDeletion(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number
   ): Promise<null> {
     return await runTransaction(async (transaction) => {

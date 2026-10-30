@@ -14,7 +14,7 @@ See the official docs: <https://k6.io/docs/getting-started/installation>
 
 Testing probands logging in and opening a questionnaire.
 
-`USERS_FIXTURE=example.users-fixture.json URL=https://pia-app npm run start`
+`USERS_FIXTURE=example.users-fixture.json URL=https://pia-app pnpm run start`
 
 ### 02 - Answers export
 
@@ -45,11 +45,11 @@ Defaults to `dev`. Is used to set the stage configuration, simulating increasing
 To learn more, take a look at the comments in configuration files at [./stages/](./stages/).
 
 Example for running a peak test:
-`USERS_FIXTURE=example.users-fixture.json URL=https://pia-app.local STAGES=peak npm run start`
+`USERS_FIXTURE=example.users-fixture.json URL=https://pia-app.local STAGES=peak pnpm run start`
 
 ## Debugging Tests
 
 - `--verbose` outputs K6s debugging information
 - `--http-debug` outputs all requests K6 is doing
 
-Example: `USERS_FIXTURE=example.users-fixture.json URL=https://pia-app.local npm run start -- --verbose --http-debug`
+Example: `USERS_FIXTURE=example.users-fixture.json URL=https://pia-app.local pnpm run start -- --verbose --http-debug`

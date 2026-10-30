@@ -112,6 +112,19 @@
                   {{ study }}
                 </mat-chip-option>
               </mat-chip-listbox>
+
+              <br />
+              <br />
+              <strong>{{ 'PUBLIC_API.PERMISSIONS' | translate }}</strong>
+              <mat-chip-listbox>
+                <mat-chip-option
+                  *ngFor="let permission of client.permissions"
+                  selectable="false"
+                >
+                  <mat-icon matChipAvatar>check</mat-icon>
+                  {{ getPermissionLabelKey(permission) | translate }}
+                </mat-chip-option>
+              </mat-chip-listbox>
             </mat-card-content>
             <mat-card-actions>
               <button

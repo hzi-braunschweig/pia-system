@@ -5,24 +5,28 @@
  */
 
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { MockBuilder } from 'ng-mocks';
-import { AppModule } from 'src/app/app.module';
 import {
   ComponentFixture,
   fakeAsync,
   TestBed,
   tick,
 } from '@angular/core/testing';
-import { StudyAccessesComponent } from './study-accesses.component';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatSortModule } from '@angular/material/sort';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { MockBuilder } from 'ng-mocks';
+
+import { AppModule } from 'src/app/app.module';
+
+import { AlertService } from '../../../_services/alert.service';
 import {
   createProfessionalAccount,
   createStudy,
 } from '../../../psa.app.core/models/instance.helper.spec';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { MatPaginatorModule } from '@angular/material/paginator';
-import { MatSortModule } from '@angular/material/sort';
-import { AlertService } from '../../../_services/alert.service';
 import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
+
+import { StudyAccessesComponent } from './study-accesses.component';
+
 import SpyObj = jasmine.SpyObj;
 
 describe('StudyAccessesComponent', () => {

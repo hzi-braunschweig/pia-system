@@ -10,8 +10,8 @@ See [development documentation](../docs/development.md).
 
 ### Test
 
-- Install dependencies `npm install`
-- Run integration tests `npm run test.int`
+- Install dependencies `pnpm install`
+- Run integration tests `pnpm run test.int`
 
 ## Remove old events
 

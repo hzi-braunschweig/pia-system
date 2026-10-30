@@ -1,85 +1,71 @@
-FROM node:20.18.1-alpine@sha256:24fb6aa7020d9a20b00d6da6d1714187c45ed00d1eb4adb01395843c338b9372 AS base
+# syntax=docker/dockerfile:1.24@sha256:87999aa3d42bdc6bea60565083ee17e86d1f3339802f543c0d03998580f9cb89
 
-FROM base AS npm-install
-RUN apk --update --no-cache add curl tzdata
-RUN apk --update --no-cache add chromium ttf-dejavu ttf-liberation ttf-freefont
+FROM dhi.io/node:24.18.0-alpine-dev@sha256:d508453231109fbe96a39045ecc794ac18f8b99ca218a0806833d65bb2750e03 AS dev
+
+RUN apk --update --no-cache add curl tzdata bash chromium ttf-dejavu ttf-liberation ttf-freefont sed
+
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
+
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME/bin:$PATH"
+RUN corepack enable pnpm && corepack prepare pnpm@11.13.0 --activate
+
+RUN apk --update --no-cache add jq g++ make python3 rsync
+
+WORKDIR /repo
+ENV CYPRESS_INSTALL_BINARY=0
 ENV CHROME_BIN=/usr/bin/chromium-browser
 
-# required to prevent:
-# could not load the shared library:dso_dlfcn.c:185:filename(libssl_conf.so): libssl_conf.so: cannot open shared object file: No such file or directory
-ENV OPENSSL_CONF=/etc/ssl/
+################################################################
 
-WORKDIR /usr/src/node-app/
+FROM dev AS pruner
+RUN pnpm install -g turbo@2.5.8
 
 ARG DIR=.
-ENV CYPRESS_INSTALL_BINARY=0
-COPY $DIR/package*.json ./
-#copy dev dependencies
-COPY psa.lib.licensecollector/package*.json ../psa.lib.licensecollector/
-COPY psa.lib.licensecollector/dist ../psa.lib.licensecollector/dist
-COPY psa.lib.licensecollector/static-licenses ../psa.lib.licensecollector/static-licenses
-COPY psa.lib.charts/dist ../psa.lib.charts/dist
-
-### workaround for npm 9 until we move to package registry
-### execute install in the local dependency folders
-WORKDIR /usr/src/psa.lib.licensecollector
-RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,mode=0775 npm ci --prefer-offline
-WORKDIR /usr/src/node-app/
-###
-
-RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,mode=0775 npm ci --prefer-offline
-
-ENV NODE_PATH=/usr/src/node-app/node_modules
-ENV PATH=$PATH:/usr/src/node-app/node_modules/.bin
-
-WORKDIR /usr/src/workdir/
+RUN --mount=type=bind,source=.,target=/repo \
+    turbo prune $(jq -r '.name' /repo/$DIR/package.json) --out-dir /full && \
+    rsync -av --include '*/' --include 'pnpm-lock.yaml' --include='package.json' --exclude '*' --prune-empty-dirs /full/ /json/
 
 ################################################################
 
-FROM base AS build-base
-RUN apk --update --no-cache add g++ make python3
+FROM dev AS build-deps
 
-USER node
-WORKDIR /usr/src/node-app/
+COPY --link --exclude='pnpm-lock.yaml' --exclude='pnpm-workspace.yaml' --exclude='**/package.json' --from=pruner /json/ .
+COPY --link ./pnpm-lock.yaml ./pnpm-lock.yaml
+COPY --link ./pnpm-workspace.yaml ./pnpm-workspace.yaml
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc pnpm fetch
+
+COPY --link --exclude='pnpm-lock.yaml' --exclude='pnpm-workspace.yaml' --from=pruner /json/ .
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc pnpm install --frozen-lockfile
+
+COPY --link --exclude='pnpm-lock.yaml' --exclude='pnpm-workspace.yaml' --from=pruner /full/ .
 
 ARG DIR=.
-ENV CYPRESS_INSTALL_BINARY=0
-COPY $DIR/package*.json ./
-#copy dev dependencies
-COPY --chown=node psa.lib.licensecollector/package*.json ../psa.lib.licensecollector/
-COPY --chown=node psa.lib.licensecollector/dist ../psa.lib.licensecollector/dist
-COPY --chown=node psa.lib.licensecollector/static-licenses ../psa.lib.licensecollector/static-licenses
-COPY --chown=node psa.lib.charts/dist ../psa.lib.charts/dist
-
-
-### workaround for npm 9 until we move to package registry
-### execute install in the local dependency folders
-WORKDIR /usr/src/psa.lib.licensecollector
-RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,mode=0775 npm ci --prefer-offline
-WORKDIR /usr/src/node-app/
-###
-
-
-RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,mode=0775 npm ci --prefer-offline
-
-COPY --chown=node $DIR/.browserslistrc $DIR/*.json ./
-COPY --chown=node $DIR/src ./src
-ARG nodeoptions
-ENV NODE_OPTIONS=$nodeoptions
+RUN pnpm --filter {${DIR}}^... build
 
 ################################################################
 
+FROM build-deps AS build-admin
 
-FROM build-base AS build-admin
+ARG DIR=.
 
-RUN npm run build -- --output-path=./dist/out/admin --configuration=production-admin-app
+# needs pnpm store cache for licensecollector
+RUN pnpm --filter {${DIR}} run build
 
 # create the pre-compressed gzip files for faster serving
-RUN find /usr/src/node-app/dist/out/ | xargs gzip -k -9
+RUN find /repo/$DIR/dist/out/ | xargs gzip -k -9
 
 ################################################################
 
-FROM nginx:1.31.2-alpine@sha256:81595dd77c2cc4ec66c6721daa3c13b6a1f7bb3a8a2cd3247a874e3bd5c39dd2 AS final
+FROM build-deps AS npm-install
+
+ENV NODE_PATH=/repo/$DIR/node_modules
+ENV PATH=$PATH:/repo/$DIR/node_modules/.bin
+
+################################################################
+
+FROM nginx:1.31.0-alpine@sha256:dc48b7a872a79fb541ba5081d320b11b549231bc63ba465a7495afaa7d2ebcb8 AS final
 RUN apk --update --no-cache add bash sed
 
 ARG DIR=.
@@ -88,8 +74,8 @@ RUN rm -rf /usr/share/nginx/html/*
 ENV WEBAPPSERVER_HTTP_PORT=80 DEFAULT_LANGUAGE=en-US
 COPY $DIR/envsubst-on-environment.sh /docker-entrypoint.d/40-envsubst-on-environment.sh
 COPY $DIR/nginx-site.conf /etc/nginx/templates/default.conf.template
-COPY --from=build-admin /usr/src/node-app/dist/out/admin/browser/ /usr/share/nginx/html/admin
-COPY --from=build-admin /usr/src/node-app/dist/out/admin/browser/*.js /usr/share/nginx/template/admin/
+COPY --from=build-admin /repo/$DIR/dist/out/admin/browser/ /usr/share/nginx/html/admin
+COPY --from=build-admin /repo/$DIR/dist/out/admin/browser/*.js /usr/share/nginx/template/admin/
 
 ARG VERSION_INFO_PIPELINE_ID=-
 ENV VERSION_INFO_PIPELINE_ID=$VERSION_INFO_PIPELINE_ID

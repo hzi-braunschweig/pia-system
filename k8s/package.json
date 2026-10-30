@@ -1,12 +1,18 @@
 {
   "name": "k8s",
   "version": "1.0.0",
-  "main": "src/index.js",
-  "types": "src/main.ts",
+  "main": "dist/index.js",
+  "types": "dist/src/main.d.ts",
   "license": "Apache-2.0",
   "private": true,
+  "files": [
+    "dist",
+    "deployment",
+    "utils"
+  ],
   "scripts": {
-    "start": "ts-node src/index.ts",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
     "generate-k8s-objects": "ts-node src/index.ts generate-k8s-objects > deployment/base/app.yaml",
     "generate-internal-secrets": "ts-node src/index.ts generate-internal-secrets",
     "generate-internal-secrets:k3s": "ts-node src/index.ts generate-internal-secrets > deployment/overlays/local-k3s/internal-secrets.yaml",
@@ -19,31 +25,32 @@
     "upgrade": "npm i cdk8s@latest cdk8s-cli@latest",
     "upgrade:next": "npm i cdk8s@next cdk8s-cli@next",
     "format": "prettier -w .",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint ."
   },
   "dependencies": {
-    "cdk8s": "^2.70.7",
+    "cdk8s": "^2.70.69",
     "cdk8s-plus-25": "^2.22.79",
-    "commander": "^14.0.0",
-    "constructs": "^10.4.2",
-    "node-forge": "^1.3.1",
-    "yaml": "^2.8.1"
+    "commander": "^14.0.3",
+    "constructs": "^10.6.0",
+    "node-forge": "^1.4.0",
+    "yaml": "^2.9.0"
   },
   "devDependencies": {
-    "@pia/eslint-config": "file:../psa.eslint-config",
-    "@types/jest": "^27.0.0",
-    "@types/node": "^20.11.26",
-    "@types/node-forge": "^1.3.13",
+    "@pia/eslint-config": "workspace:*",
+    "@types/jest": "^27.5.2",
+    "@types/node": "catalog:",
+    "@types/node-forge": "^1.3.14",
     "@typescript-eslint/eslint-plugin": "^5.62.0",
     "@typescript-eslint/parser": "^5.62.0",
-    "cdk8s-cli": "^2.200.153",
-    "eslint": "^8.57.0",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-no-only-tests": "^3.1.0",
+    "cdk8s-cli": "^2.207.15",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^9.1.2",
+    "eslint-plugin-no-only-tests": "^3.4.0",
     "eslint-plugin-security": "^1.7.1",
-    "jest": "^27",
-    "ts-jest": "^27",
+    "jest": "^27.5.1",
+    "ts-jest": "^27.1.5",
     "ts-node": "^10.9.2",
-    "typescript": "^4.9.5"
+    "typescript": "^5.9.2"
   }
 }

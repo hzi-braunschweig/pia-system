@@ -15,7 +15,7 @@ check-k8s-base:
     GIT_DEPTH: '1'
   script:
     - export PIA_VERSION=`cat VERSION`
-    - node /usr/src/node-app/dist/index.js generate-k8s-objects > app.yaml
+    - node /app/dist/index.js generate-k8s-objects > app.yaml
     - diff k8s/deployment/base/app.yaml app.yaml
   rules:
     - if: $CI_MERGE_REQUEST_IID

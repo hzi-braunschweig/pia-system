@@ -7,7 +7,7 @@
 import Boom from '@hapi/boom';
 import { SystemComplianceType } from '@pia-system/lib-http-clients-internal';
 
-import { AccessToken, hasRealmRole } from '@pia/lib-service-core';
+import { hasRealmRole, RequestAuthCredentials } from '@pia/lib-service-core';
 import { complianceserviceClient } from '../clients/complianceserviceClient';
 import { userserviceClient } from '../clients/userserviceClient';
 import { LabResultStatus, StudyStatus } from '../entities/labResult';
@@ -24,7 +24,7 @@ export class LaboratoryResultsInteractor {
    * @param pseudonym the proband ID
    */
   public static async getAllLaboratoryResults(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string
   ): Promise<LabResult[]> {
     if (hasRealmRole('Proband', decodedToken)) {
@@ -78,7 +78,7 @@ export class LaboratoryResultsInteractor {
    * @param result_id the result ID
    */
   public static async getOneLaboratoryResult(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string,
     result_id: string
   ): Promise<LabResult> {
@@ -138,7 +138,7 @@ export class LaboratoryResultsInteractor {
    * @param sample_id the sample ID
    */
   public static async getLaboratoryResultWithSampleID(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     sample_id: string
   ): Promise<LabResult> {
     const labResult = (await postgresqlHelper.getLabResultById(
@@ -164,7 +164,7 @@ export class LaboratoryResultsInteractor {
    * @param labResult the laboratory result data
    */
   public static async createOneLaboratoryResult(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string,
     labResult: LabResult
   ): Promise<LabResult> {
@@ -199,7 +199,7 @@ export class LaboratoryResultsInteractor {
    * @param labResult the laboratory result data
    */
   public static async updateOneLaboratoryResult(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string,
     result_id: string,
     labResult: LabResult

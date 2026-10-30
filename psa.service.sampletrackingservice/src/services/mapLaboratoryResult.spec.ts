@@ -14,6 +14,7 @@
 
 const expect = require('chai').expect;
 import format from 'date-fns/format';
+import { LabResult } from '../models/LabResult';
 import { mapLaboratoryResult } from './mapLaboratoryResult';
 
 describe('Map Laboratory Result', () => {
@@ -25,7 +26,7 @@ describe('Map Laboratory Result', () => {
       return format(new Date(isoDate), dateFormat);
     }
 
-    const result = mapLaboratoryResult(document);
+    const result = mapLaboratoryResult(document as unknown as LabResult);
 
     expect(result).to.deep.equal({
       id: 'Test',

@@ -8,7 +8,7 @@ import { AnswerType } from '../models/answerOption';
 import * as normalize from 'normalize-diacritics';
 import path from 'path';
 import formatInTimeZone from 'date-fns-tz/formatInTimeZone';
-import { ExportBoolean } from '../models/csvExportRows';
+import { AnswerExportValue, ExportBoolean } from '../models/csvExportRows';
 import { format } from 'date-fns-tz';
 
 export interface AnswerPosition {
@@ -246,9 +246,7 @@ export class ExportUtilities {
    *
    * @param value
    */
-  public static wrapRiskyCsvValue(
-    value: string | number | null
-  ): string | null {
+  public static wrapRiskyCsvValue(value: AnswerExportValue): string | null {
     return value ? `"${value}"` : null;
   }
 }

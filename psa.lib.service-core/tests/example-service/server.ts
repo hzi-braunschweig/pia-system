@@ -8,6 +8,7 @@ import Hapi from '@hapi/hapi';
 
 import { registerAuthStrategies, registerPlugins } from '../../src';
 import { config } from './config';
+import { routes } from './routes';
 
 export class Server {
   public static instance: Hapi.Server | undefined;
@@ -35,7 +36,7 @@ export class Server {
     await registerPlugins(Server.instance, {
       name: 'exampleservice',
       version: '1.0.0',
-      routes: './tests/example-service/routes/*.ts',
+      routes: routes,
     });
 
     await Server.instance.start();

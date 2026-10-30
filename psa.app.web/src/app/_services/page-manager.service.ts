@@ -6,9 +6,10 @@
 
 import { Injectable } from '@angular/core';
 import { from, merge, Observable } from 'rxjs';
+import { mergeMap } from 'rxjs/operators';
+
 import { ComplianceManager } from './compliance-manager.service';
 import { CurrentUser } from './current-user.service';
-import { mergeMap } from 'rxjs/operators';
 
 export interface Page {
   name: string;
@@ -68,11 +69,6 @@ export class PageManager {
           name: 'SIDENAV.COMPLIANCE',
           path: ['compliance/setup'],
           subpaths: ['compliance/'],
-        },
-        {
-          name: 'SIDENAV.FEEDBACK_STATISTICS',
-          path: ['feedback-statistics'],
-          subpaths: ['feedback-statistics/', 'feedback-statistics/edit'],
         },
       ];
     } else if (this.user.hasRole('Untersuchungsteam')) {

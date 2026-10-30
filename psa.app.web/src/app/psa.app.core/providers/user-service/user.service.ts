@@ -4,18 +4,19 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { AccessLevel, StudyAccess } from '../../models/studyAccess';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
 import { ProfessionalAccount } from '../../models/professionalAccount';
-import { ProfessionalRole } from '../../models/user';
 import { Study } from '../../models/study';
-import { StudyWelcomeText } from '../../models/studyWelcomeText';
+import { AccessLevel, StudyAccess } from '../../models/studyAccess';
 import {
   StudyWelcomeMailTemplateRequestDto,
   StudyWelcomeMailTemplateResponseDto,
 } from '../../models/studyWelcomeMail';
-import { Observable } from 'rxjs';
+import { StudyWelcomeText } from '../../models/studyWelcomeText';
+import { ProfessionalRole } from '../../models/user';
 
 export interface GetProfessionalAccountsFilters {
   studyName?: string;

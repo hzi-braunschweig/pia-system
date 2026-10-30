@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { AccessToken } from '@pia/lib-service-core';
+import { RequestAuthCredentials } from '@pia/lib-service-core';
+import { PlannedProbandDeprecated } from '../models/plannedProband';
 import pgHelper from '../services/postgresqlHelper';
 import { SecureRandomPasswordService } from '../services/secureRandomPasswordService';
-import { PlannedProbandDeprecated } from '../models/plannedProband';
 
 /**
  * @description interactor that handles user requests based on users permissions
@@ -17,7 +17,7 @@ export class PlannedProbandsInteractor {
    * Gets all planned probands from DB the user has access to
    */
   public static async getPlannedProbands(
-    decodedToken: AccessToken
+    decodedToken: RequestAuthCredentials
   ): Promise<PlannedProbandDeprecated[]> {
     return pgHelper
       .getPlannedProbandsAsUser(decodedToken.username)
@@ -33,7 +33,7 @@ export class PlannedProbandsInteractor {
    * Gets a planned proband from DB if user is allowed to
    */
   public static async getPlannedProband(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string
   ): Promise<PlannedProbandDeprecated> {
     return pgHelper
@@ -50,7 +50,7 @@ export class PlannedProbandsInteractor {
    * Creates planned probands in DB if they do not exist and the requester is allowed to
    */
   public static async createPlannedProbands(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonyms: string[]
   ): Promise<PlannedProbandDeprecated[]> {
     if (!decodedToken.studies.length) {
@@ -77,7 +77,7 @@ export class PlannedProbandsInteractor {
    * Deletes a planned proband and all its data from DB if user is allowed to
    */
   public static async deletePlannedProband(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string
   ): Promise<PlannedProbandDeprecated> {
     return pgHelper

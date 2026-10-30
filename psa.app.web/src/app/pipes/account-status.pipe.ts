@@ -5,6 +5,7 @@
  */
 
 import { Pipe, PipeTransform } from '@angular/core';
+
 import { Proband } from '../psa.app.core/models/proband';
 
 /**

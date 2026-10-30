@@ -67,12 +67,4 @@ export const routes: Routes = [
     path: 'auth',
     loadChildren: () => import('./auth/auth.module').then((m) => m.AuthModule),
   },
-  {
-    path: 'feedback-statistics',
-    canActivate: [AuthGuard, ComplianceGuard],
-    loadChildren: () =>
-      import('./feedback-statistics/feedback-statistics.module').then(
-        (m) => m.FeedbackStatisticsPageModule
-      ),
-  },
 ];

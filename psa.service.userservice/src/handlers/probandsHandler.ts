@@ -11,18 +11,17 @@ import {
   CreateProbandRequest,
 } from '../models/proband';
 import { ProbandSelfDeletionType } from '../services/probandService';
-import { AccessToken } from '@pia/lib-service-core';
 
 export class ProbandsHandler {
   public static getAll: Lifecycle.Method = async (request) => {
     return await ProbandsInteractor.getAllProbandsOfStudy(
-      request.params['studyName'] as string
+      request.params['studyName']!
     );
   };
 
   public static readonly getExport: Lifecycle.Method = async (request) => {
     const csv = await ProbandsInteractor.getExport(
-      request.params['studyName'] as string
+      request.params['studyName']!
     );
 
     return {
@@ -35,7 +34,7 @@ export class ProbandsHandler {
    */
   public static createProband: Lifecycle.Method = async (request) => {
     return await ProbandsInteractor.createProband(
-      request.params['studyName'] as string,
+      request.params['studyName']!,
       request.payload as CreateProbandRequest
     );
   };
@@ -47,7 +46,7 @@ export class ProbandsHandler {
     const { ids } = request.payload as CreateIDSProbandRequest;
 
     await ProbandsInteractor.createIDSProband(
-      request.params['studyName'] as string,
+      request.params['studyName']!,
       ids
     );
     return null;
@@ -55,8 +54,8 @@ export class ProbandsHandler {
 
   public static deleteAccount: Lifecycle.Method = async (request) => {
     return await ProbandsInteractor.deleteAccount(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string,
+      request.auth.credentials,
+      request.params['pseudonym']!,
       request.query['deletionType'] as ProbandSelfDeletionType
     );
   };

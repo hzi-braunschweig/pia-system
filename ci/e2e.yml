@@ -8,12 +8,29 @@ e2e:
     name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.utils.e2e-runner:$IMAGE_ID
     entrypoint: ['/bin/bash', '-c']
   script:
-    # when https://gitlab.com/gitlab-org/gitlab-runner/-/issues/27215 is done we can get rid of the sleep
-    - sleep 120
+    # Wait for the stack to be ready before the tests run. GitLab's native
+    # service wait (gitlab-runner#27215) only checks TCP ports, but an open port
+    # isn't readiness: Keycloak's realm import is the long pole, and userservice's
+    # /health gates the API stack (DB, message queue, auth clients) in one check.
+    - |
+      wait_for() {
+        local url=$1 deadline=$((SECONDS + 300))
+        until curl -fsSL -o /dev/null --max-time 5 "$url"; do
+          if [ "$SECONDS" -ge "$deadline" ]; then
+            echo "readiness timeout after 300s for $url" >&2
+            return 1
+          fi
+          sleep 3
+        done
+        echo "ready: $url"
+      }
+      wait_for "http://localhost/api/v1/auth/realms/pia-admin-realm/.well-known/openid-configuration"
+      wait_for "http://localhost/api/v1/user/health"
+      wait_for "http://localhost/"
     - echo starting test
     - cd psa.app.web
     - ln -s $NODE_PATH ./node_modules
-    - npm run e2e.ci.$FOLDER
+    - pnpm run e2e.ci.$FOLDER
 
   artifacts:
     when: always
@@ -39,18 +56,6 @@ e2e:
     DB_LOG_HOST: databaseservice
     DB_LOG_PORT: '5433'
 
-    DB_SORMAS_USER: sormasservice
-    DB_SORMAS_PASSWORD: sormas
-    DB_SORMAS_DB: pia_database
-    DB_SORMAS_HOST: databaseservice
-    DB_SORMAS_PORT: '5433'
-
-    DB_FEEDBACKSTATISTIC_USER: feedbackstatisticservice
-    DB_FEEDBACKSTATISTIC_PASSWORD: feedbackstatistic
-    DB_FEEDBACKSTATISTIC_DB: pia_database
-    DB_FEEDBACKSTATISTIC_HOST: databaseservice
-    DB_FEEDBACKSTATISTIC_PORT: '5433'
-
     DB_EVENTHISTORY_USER: eventhistoryserver
     DB_EVENTHISTORY_PASSWORD: eventhistory
     DB_EVENTHISTORY_DB: pia_database
@@ -74,21 +79,18 @@ e2e:
     QPIA_DB: pia_database
     QPIA_HOST: databaseservice
     QPIA_PORT: '5433'
-    QPIA_INTERNAL_PORT: '5433'
 
     IPIA_USER: superuser
     IPIA_PASSWORD: superpassword
     IPIA_DB: pia_database
     IPIA_HOST: ipiaservice
     IPIA_PORT: '5434'
-    IPIA_INTERNAL_PORT: '5434'
 
     EWPIA_USER: superuser
     EWPIA_PASSWORD: superpassword
     EWPIA_DB: pia_database
     EWPIA_HOST: ewpiaservice
     EWPIA_PORT: '5435'
-    EWPIA_INTERNAL_PORT: '5435'
 
     POSTGRES_USER: $QPIA_USER
     POSTGRES_PASSWORD: $QPIA_PASSWORD
@@ -117,15 +119,6 @@ e2e:
     FIREBASE_CLIENT_EMAIL: 'dummy'
 
     USER_PASSWORD_LENGTH: '10'
-    SORMAS_ON_PIA_USER: sormas
-    SORMAS_ON_PIA_PASSWORD: secret
-    IS_SORMAS_ACTIVE: 'false'
-
-    #faked
-    SORMAS_SERVER_URL: localhost
-    SORMASSERVICE_HOST: sormasservice
-    SORMASSERVICE_INTERNAL_PORT: 5000
-    SORMASSERVICE_PORT: 4000
 
     USERSERVICE_HOST: userservice
     USERSERVICE_INTERNAL_PORT: 5001
@@ -153,15 +146,13 @@ e2e:
     ANALYZERSERVICE_HOST: analyzerservice
     ANALYZERSERVICE_PORT: 4012
     ANALYZERSERVICE_INTERNAL_PORT: 4012
-    FEEDBACKSTATISTICSERVICE_HOST: feedbackstatisticservice
-    FEEDBACKSTATISTICSERVICE_PORT: 4015
     PUBLICAPISERVER_HOST: publicapiserver
     PUBLICAPISERVER_PORT: 4016
     EVENTHISTORYSERVER_HOST: eventhistoryserver
     EVENTHISTORYSERVER_PORT: 4017
-
-    PIA_ON_SORMAS_USER: user
-    PIA_ON_SORMAS_PASSWORD: password
+    INFORMATIONSERVICE_HOST: informationservice
+    INFORMATIONSERVICE_INTERNAL_PORT: 5018
+    INFORMATIONSERVICE_PORT: 4018
 
     EXPOSE_PORT: '1'
 
@@ -240,13 +231,19 @@ e2e:
 
     - name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.database.ipia:$IMAGE_ID
       alias: ipiaservice
+      variables:
+        PGPORT: '5434'
 
     - name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.database.ewpia:$IMAGE_ID
       alias: ewpiaservice
+      variables:
+        PGPORT: '5435'
 
     - name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.database:$IMAGE_ID
       # don't use a variable for alias - it doesn't get resolved!
       alias: databaseservice
+      variables:
+        PGPORT: '5433'
 
     - name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.service.loggingservice:$IMAGE_ID
       alias: loggingservice
@@ -281,9 +278,6 @@ e2e:
     - name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.service.notificationservice:$IMAGE_ID
       alias: notificationservice
 
-    - name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.service.feedbackstatisticservice:$IMAGE_ID
-      alias: feedbackstatisticservice
-
     - name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.server.messagequeue:$IMAGE_ID
       alias: messagequeue
 
@@ -295,6 +289,9 @@ e2e:
 
     - name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.server.eventhistory:$IMAGE_ID
       alias: eventhistoryserver
+
+    - name: $CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/psa.server.publicapi:$IMAGE_ID
+      alias: publicapiserver
 
   rules:
     # e2e tests for non renovate merge requests should be triggered manually

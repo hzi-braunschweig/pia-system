@@ -4,17 +4,22 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, ViewChild } from '@angular/core';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatPaginator, MatPaginatorIntl } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
-import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
-import { AlertService } from '../../../_services/alert.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Study } from '../../../psa.app.core/models/study';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { TranslateService } from '@ngx-translate/core';
+import { filter } from 'rxjs/operators';
+
+import { FileDownloadService } from 'src/app/_services/file-download.service';
+import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
 import { PersonalDataService } from 'src/app/psa.app.core/providers/personaldata-service/personaldata-service';
+
+import { DialogChangeComplianceComponent } from '../../../_helpers/dialog-change-compliance';
 import { DialogDeleteComponent } from '../../../_helpers/dialog-delete';
 import {
   DeletionType,
@@ -26,22 +31,19 @@ import {
   DialogPopUpComponent,
   DialogPopUpData,
 } from '../../../_helpers/dialog-pop-up';
-import { DialogChangeComplianceComponent } from '../../../_helpers/dialog-change-compliance';
 import { MatPaginatorIntlGerman } from '../../../_helpers/mat-paginator-intl';
-import { HttpErrorResponse } from '@angular/common/http';
-import { ProbandService } from '../../../psa.app.core/providers/proband-service/proband.service';
-import { Proband } from '../../../psa.app.core/models/proband';
-import { PendingComplianceChange } from '../../../psa.app.core/models/pendingComplianceChange';
-import { PersonalData } from '../../../psa.app.core/models/personalData';
-import { PendingPersonalDataDeletion } from '../../../psa.app.core/models/pendingPersonalDataDeletion';
-import { PendingProbandDeletion } from '../../../psa.app.core/models/pendingDeletion';
-import { AccountStatusPipe } from '../../../pipes/account-status.pipe';
+import { AlertService } from '../../../_services/alert.service';
 import { CurrentUser } from '../../../_services/current-user.service';
 import { DialogYesNoComponent } from '../../../dialogs/dialog-yes-no/dialog-yes-no';
-import { filter } from 'rxjs/operators';
-import { TranslateService } from '@ngx-translate/core';
-import { DatePipe } from '@angular/common';
-import { FileDownloadService } from 'src/app/_services/file-download.service';
+import { AccountStatusPipe } from '../../../pipes/account-status.pipe';
+import { PendingComplianceChange } from '../../../psa.app.core/models/pendingComplianceChange';
+import { PendingProbandDeletion } from '../../../psa.app.core/models/pendingDeletion';
+import { PendingPersonalDataDeletion } from '../../../psa.app.core/models/pendingPersonalDataDeletion';
+import { PersonalData } from '../../../psa.app.core/models/personalData';
+import { Proband } from '../../../psa.app.core/models/proband';
+import { Study } from '../../../psa.app.core/models/study';
+import { ProbandService } from '../../../psa.app.core/providers/proband-service/proband.service';
+import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
 
 export interface DialogChangeComplianceData {
   has_four_eyes_opposition: boolean;

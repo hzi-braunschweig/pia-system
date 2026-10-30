@@ -10,29 +10,31 @@ import {
   TestBed,
   tick,
 } from '@angular/core/testing';
-
-import { StudyComponent } from './study.component';
+import { FormsModule } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
-import { UserService } from '../../psa.app.core/providers/user-service/user.service';
-import { StudyChangeService } from '../studies/study-change.service';
 import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
-import { createStudy } from '../../psa.app.core/models/instance.helper.spec';
 import { of, Subject } from 'rxjs';
+
 import { NgLetDirective } from '../../_directives/ng-let.directive';
+import { DialogPopUpComponent } from '../../_helpers/dialog-pop-up';
+import { AlertService } from '../../_services/alert.service';
+import { DialogMarkdownEditorComponent } from '../../dialogs/dialog-markdown-editor/dialog-markdown-editor.component';
+import { DialogMarkdownLabresultEditorComponent } from '../../dialogs/dialog-markdown-labresult-editor/dialog-markdown-labresult-editor.component';
 import { LoadingSpinnerComponent } from '../../features/loading-spinner/loading-spinner.component';
 import { StudySelectComponent } from '../../features/study-select/study-select.component';
+import { createStudy } from '../../psa.app.core/models/instance.helper.spec';
+import { StudyWelcomeText } from '../../psa.app.core/models/studyWelcomeText';
+import { SampleTrackingService } from '../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+import { UserService } from '../../psa.app.core/providers/user-service/user.service';
+import { StudyChangeService } from '../studies/study-change.service';
+
 import { StudyProfessionalSummaryComponent } from './study-professional-summary/study-professional-summary.component';
-import { MatCardModule } from '@angular/material/card';
-import { FormsModule } from '@angular/forms';
+import { StudyComponent } from './study.component';
+
 import SpyObj = jasmine.SpyObj;
 import createSpyObj = jasmine.createSpyObj;
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { AlertService } from '../../_services/alert.service';
-import { StudyWelcomeText } from '../../psa.app.core/models/studyWelcomeText';
-import { DialogMarkdownEditorComponent } from '../../dialogs/dialog-markdown-editor/dialog-markdown-editor.component';
-import { DialogPopUpComponent } from '../../_helpers/dialog-pop-up';
-import { SampleTrackingService } from 'src/app/psa.app.core/providers/sample-tracking-service/sample-tracking.service';
-import { DialogMarkdownLabresultEditorComponent } from 'src/app/dialogs/dialog-markdown-labresult-editor/dialog-markdown-labresult-editor.component';
 
 describe('StudyComponent', () => {
   let component: StudyComponent;

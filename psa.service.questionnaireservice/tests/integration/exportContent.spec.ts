@@ -13,9 +13,8 @@ import * as path from 'path';
 import * as csv from 'csv-parse/sync';
 import { StatusCodes } from 'http-status-codes';
 import { createSandbox } from 'sinon';
-import { Response } from 'superagent';
 
-import { AuthServerMock } from '@pia/lib-service-core';
+import { AuthServerMock, Response } from '@pia/lib-service-core';
 import { cleanup, setup } from './exportContent.spec.data/setup.helper';
 import {
   CsvAnswerRow,
@@ -102,7 +101,7 @@ describe('/export content should match the expected csv', function () {
 
     const authRequest = AuthServerMock.adminRealm().returnValid();
 
-    const response: Response = await chai
+    const response: Response<unknown> = await chai
       .request(apiAddress)
       .post('/admin/export')
       .send(payload)
@@ -296,7 +295,7 @@ describe('/export content should match the expected csv', function () {
 
       const authRequest = AuthServerMock.adminRealm().returnValid();
 
-      const response: Response = await chai
+      const response: Response<unknown> = await chai
         .request(apiAddress)
         .post('/admin/export')
         .send(payload)
@@ -500,7 +499,7 @@ describe('/export content should match the expected csv', function () {
 });
 
 function binaryParser(
-  res: Response,
+  res: Response<unknown>,
   cb: (err: Error | null, body: Buffer) => void
 ): void {
   let data = '';

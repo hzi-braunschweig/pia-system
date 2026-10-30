@@ -9,7 +9,6 @@ import {
   GetProfessionalAccountsFilters,
   UsersInteractor,
 } from '../interactors/usersInteractor';
-import { AccessToken } from '@pia/lib-service-core';
 import { CreateProfessionalUser } from '../models/user';
 import { handleError } from './handleError';
 
@@ -22,7 +21,7 @@ export class UsersHandler {
    */
   public static getProfessionalAccounts: Lifecycle.Method = async (request) => {
     return UsersInteractor.getProfessionalAccounts(
-      request.auth.credentials as AccessToken,
+      request.auth.credentials,
       request.query as GetProfessionalAccountsFilters
     ).catch(handleError);
   };
@@ -31,15 +30,15 @@ export class UsersHandler {
     request
   ) => {
     return UsersInteractor.getProbandAsProfessional(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string
+      request.auth.credentials,
+      request.params['pseudonym']!
     ).catch(handleError);
   };
 
   public static getProbandByIDS: Lifecycle.Method = async (request) => {
     return UsersInteractor.getProbandByIDS(
-      request.auth.credentials as AccessToken,
-      request.params['ids'] as string
+      request.auth.credentials,
+      request.params['ids']!
     ).catch(handleError);
   };
 
@@ -58,8 +57,8 @@ export class UsersHandler {
    */
   public static updateOne: Lifecycle.Method = async (request) => {
     await UsersInteractor.updateProband(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string,
+      request.auth.credentials,
+      request.params['pseudonym']!,
       request.payload as { is_test_proband: boolean }
     ).catch(handleError);
     return null;
@@ -69,9 +68,7 @@ export class UsersHandler {
    * Deletes the user and all its data if the user is allowed to
    */
   public static deleteOne: Lifecycle.Method = async (request) => {
-    await UsersInteractor.deleteProfessionalUser(
-      request.params['username'] as string
-    );
+    await UsersInteractor.deleteProfessionalUser(request.params['username']!);
     return null;
   };
 }

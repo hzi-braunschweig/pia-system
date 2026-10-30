@@ -5,12 +5,13 @@
  */
 
 import { Component } from '@angular/core';
-import { ConsentInputTextComponent } from '../consent-input-text/consent-input-text.component';
 import { DateAdapter, MAT_DATE_FORMATS } from '@angular/material/core';
+
 import {
   AppDateAdapter,
   APP_DATE_FORMATS_LONG,
 } from '../../../../_helpers/date-adapter';
+import { ConsentInputTextComponent } from '../consent-input-text/consent-input-text.component';
 
 @Component({
   selector: 'app-consent-input-date',

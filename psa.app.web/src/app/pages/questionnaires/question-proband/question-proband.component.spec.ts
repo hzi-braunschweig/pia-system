@@ -4,47 +4,50 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { DOCUMENT } from '@angular/common';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ActivatedRoute, ActivatedRouteSnapshot } from '@angular/router';
 import { FormArray } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, ActivatedRouteSnapshot } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import {
   MockBuilder,
   MockedComponentFixture,
   MockRender,
   ngMocks,
 } from 'ng-mocks';
+import { SwiperContainer } from 'swiper/element';
 
-import {
-  DisplayStatus,
-  QuestionProbandComponent,
-} from './question-proband.component';
+import { AnswerType } from 'src/app/psa.app.core/models/answerType';
+import { Questionnaire } from 'src/app/psa.app.core/models/questionnaire';
+
+import { AlertService } from '../../../_services/alert.service';
+import { CurrentUser } from '../../../_services/current-user.service';
+import { SelectedProbandInfoService } from '../../../_services/selected-proband-info.service';
 import { AppModule } from '../../../app.module';
-import { QuestionnaireService } from '../../../psa.app.core/providers/questionnaire-service/questionnaire-service';
+import { Answer } from '../../../psa.app.core/models/answer';
+import {
+  createAnswerOption,
+  createQuestion,
+} from '../../../psa.app.core/models/instance.helper.spec';
+import { Proband } from '../../../psa.app.core/models/proband';
 import {
   QuestionnaireInstance,
   QuestionnaireStatus,
 } from '../../../psa.app.core/models/questionnaireInstance';
 import { Study } from '../../../psa.app.core/models/study';
-import { CurrentUser } from '../../../_services/current-user.service';
-import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
-import { Proband } from '../../../psa.app.core/models/proband';
-import { AlertService } from '../../../_services/alert.service';
-import { Questionnaire } from 'src/app/psa.app.core/models/questionnaire';
-import { SelectedProbandInfoService } from '../../../_services/selected-proband-info.service';
-import { Answer } from '../../../psa.app.core/models/answer';
-import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
-import { DOCUMENT } from '@angular/common';
-import { By } from '@angular/platform-browser';
-import {
-  createAnswerOption,
-  createQuestion,
-} from '../../../psa.app.core/models/instance.helper.spec';
 import { Role } from '../../../psa.app.core/models/user';
-import { TranslatePipe } from '@ngx-translate/core';
+import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
+import { QuestionnaireService } from '../../../psa.app.core/providers/questionnaire-service/questionnaire-service';
+import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
+
+import {
+  DisplayStatus,
+  QuestionProbandComponent,
+} from './question-proband.component';
+
 import SpyObj = jasmine.SpyObj;
 import createSpyObj = jasmine.createSpyObj;
-import { SwiperContainer } from 'swiper/element';
-import { AnswerType } from 'src/app/psa.app.core/models/answerType';
 
 describe('QuestionProbandComponent', () => {
   let fixture: MockedComponentFixture;

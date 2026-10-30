@@ -5,6 +5,7 @@
  */
 
 import { Boom } from '@hapi/boom';
+import type { Pseudonym } from '@pia/lib-publicapi';
 import { StatusCodes } from 'http-status-codes';
 import { Body, Controller, Patch, Path, Route, Tags } from 'tsoa';
 import { LabResult } from '../../entities/labResult';
@@ -17,7 +18,6 @@ import {
 import { SampleId } from '../../models/customTypes';
 import { SampleService } from '../../services/sampleService';
 import { SampleDto } from './dtos/sampleDto';
-import { Pseudonym } from '@pia/lib-publicapi';
 
 @Route('study/{studyName}/participants/{pseudonym}/samples')
 @Tags('Samples')

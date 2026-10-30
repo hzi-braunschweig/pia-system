@@ -6,16 +6,16 @@
 
 import Boom from '@hapi/boom';
 
-import pgHelper from '../services/postgresqlHelper';
-import { QuestionnaireInstanceRepository } from '../repositories/questionnaireInstanceRepository';
-import { isFileContentAllowed } from '../services/answerTypesValidator';
 import {
-  AccessToken,
   assertStudyAccess,
   getPrimaryRealmRole,
+  RequestAuthCredentials,
 } from '@pia/lib-service-core';
 import { WrongRoleError } from '../errors';
 import { Answer, PostAnswersRequest } from '../models/answer';
+import { QuestionnaireInstanceRepository } from '../repositories/questionnaireInstanceRepository';
+import { isFileContentAllowed } from '../services/answerTypesValidator';
+import pgHelper from '../services/postgresqlHelper';
 
 /**
  * @description interactor that handles answers requests based on users permissions
@@ -28,7 +28,7 @@ export class AnswersInteractor {
    * Creates or updates answers for a questionnaire instance
    */
   public static async createOrUpdateAnswers(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     qInstanceId: number,
     answers: PostAnswersRequest['answers'],
     version: number,
@@ -97,7 +97,7 @@ export class AnswersInteractor {
    * Gets the answers for a questionnaire instance
    */
   public static async getAnswers(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     qInstanceId: number
   ): Promise<Answer[]> {
     switch (getPrimaryRealmRole(decodedToken)) {
@@ -161,7 +161,7 @@ export class AnswersInteractor {
    * Gets the historical answers for a questionnaire instance
    */
   public static async getAnswersHistorical(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     qInstanceId: number
   ): Promise<Answer[]> {
     const result =
@@ -180,7 +180,7 @@ export class AnswersInteractor {
    * Deletes an answer of a questionnaire instance
    */
   public static async deleteAnswer(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     qInstanceId: number,
     answerOptionId: number
   ): Promise<void> {

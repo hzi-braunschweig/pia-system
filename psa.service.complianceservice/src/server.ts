@@ -5,18 +5,21 @@
  */
 
 import Hapi from '@hapi/hapi';
-import {
-  registerPlugins,
-  registerAuthStrategies,
-  defaultInternalRoutesPaths,
-  defaultPublicRoutesPaths,
-} from '@pia/lib-service-core';
-import packageJson from '../package.json';
-import { config } from './config';
-import { messageQueueService } from './services/messageQueueService';
-import { sequelize } from './db';
 import { plugin as i18nPlugin } from '@pia/lib-hapi-i18n-plugin';
+import { registerAuthStrategies, registerPlugins } from '@pia/lib-service-core';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { config } from './config';
+import { sequelize } from './db';
+import { adminRoutes } from './routes/admin';
+import { internalRoutes } from './routes/internal';
+import { probandRoutes } from './routes/proband';
+import { messageQueueService } from './services/messageQueueService';
 import templatePipelineService from './services/pdfGeneratorService';
+
+const packageJson = JSON.parse(
+  readFileSync(path.join(__dirname, '../package.json'), 'utf-8')
+) as { name: string; version: string };
 
 export class Server {
   private static server: Hapi.Server;
@@ -57,12 +60,12 @@ export class Server {
     await registerPlugins(this.server, {
       name: packageJson.name,
       version: packageJson.version,
-      routes: defaultPublicRoutesPaths,
+      routes: [...adminRoutes, ...probandRoutes],
     });
     await registerPlugins(this.serverInternal, {
       name: packageJson.name,
       version: packageJson.version,
-      routes: defaultInternalRoutesPaths,
+      routes: internalRoutes,
       isInternal: true,
     });
 

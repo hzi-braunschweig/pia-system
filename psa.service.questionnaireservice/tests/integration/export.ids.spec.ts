@@ -10,7 +10,7 @@ import { createSandbox } from 'sinon';
 import JSZip, * as zip from 'jszip';
 import * as csv from 'csv-parse/sync';
 import { StatusCodes } from 'http-status-codes';
-import { Response } from 'superagent';
+import { Response } from '@pia/lib-service-core';
 
 import {
   CsvBloodSampleRow,
@@ -247,7 +247,7 @@ describe('/export should work with ids field', function () {
 });
 
 function binaryParser(
-  res: Response,
+  res: Response<unknown>,
   cb: (err: Error | null, body: Buffer) => void
 ): void {
   let data = '';

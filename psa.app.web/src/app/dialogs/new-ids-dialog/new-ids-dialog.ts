@@ -5,17 +5,19 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { AlertService } from '../../_services/alert.service';
-import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { Observable } from 'rxjs';
+import { map, shareReplay, startWith } from 'rxjs/operators';
+
 import {
   DialogPopUpComponent,
   DialogPopUpData,
 } from 'src/app/_helpers/dialog-pop-up';
-import { Observable } from 'rxjs';
+import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
+
+import { AlertService } from '../../_services/alert.service';
 import { CreateIDSProbandRequest } from '../../psa.app.core/models/proband';
-import { map, shareReplay, startWith } from 'rxjs/operators';
 import { UserService } from '../../psa.app.core/providers/user-service/user.service';
 
 @Component({

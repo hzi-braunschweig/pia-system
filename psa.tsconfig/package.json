@@ -1,0 +1,12 @@
+{
+  "name": "@pia/tsconfig",
+  "version": "1.0.0",
+  "description": "tsconfig rules for all pia sub projects",
+  "license": "AGPL-3.0-or-later",
+  "files": [
+    "tsconfig.json"
+  ],
+  "peerDependencies": {
+    "typescript": ">=4.6.2"
+  }
+}

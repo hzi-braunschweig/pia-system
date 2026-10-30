@@ -16,8 +16,9 @@ import { TranslateService } from '@ngx-translate/core';
 import { MockBuilder } from 'ng-mocks';
 import { of } from 'rxjs';
 
-import { AppModule } from './app.module';
 import { AppComponent } from './app.component';
+import { AppModule } from './app.module';
+
 import SpyObj = jasmine.SpyObj;
 
 describe('AppComponent', () => {

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Plugin, Server } from '@hapi/hapi';
+import { Plugin, Server, ServerRoute } from '@hapi/hapi';
 // Unfortunately there are no types for the following two packages
 // They are also deprecated and should be replaced soon.
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -16,22 +16,19 @@ import { Squeeze } from '@hapi/good-squeeze';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import GoodConsole from '@hapi/good-console';
-
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
-import Router from 'hapi-router';
+import { AssertStudyAccess } from './assertStudyAccess';
+import { ErrorHandler } from './errorHandler';
 import { HandleFieldValidationErrors } from './handleFieldValidationErrors';
 import { Health } from './health';
-
-import { Version } from './version';
 import { Metrics } from './metrics';
-import { ErrorHandler } from './errorHandler';
-import { AssertStudyAccess } from './assertStudyAccess';
+import { Version } from './version';
 
 export interface ServicePluginOptions {
   name: string;
   version: string;
-  routes?: string;
+  routes?: ServerRoute[];
   isInternal?: boolean;
 }
 
@@ -43,9 +40,6 @@ const logSqueezeArgs = [
     'request-internal': '*',
   },
 ];
-
-export const defaultPublicRoutesPaths = 'src/routes/{admin,proband}/*';
-export const defaultInternalRoutesPaths = 'src/routes/internal/*';
 
 export const registerPlugins = async (
   server: Server,
@@ -61,13 +55,9 @@ export const registerPlugins = async (
   ]);
 
   if (options.routes) {
-    await server.register({
-      plugin: Router as Plugin<unknown>,
-      options: {
-        routes: options.routes,
-        ignore: ['**/*.d.ts', '**/*.js.map'],
-      },
-    });
+    for (const route of options.routes) {
+      server.route(route);
+    }
   }
 
   await server.register({

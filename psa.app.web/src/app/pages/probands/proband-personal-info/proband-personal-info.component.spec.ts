@@ -4,11 +4,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { AppModule } from 'src/app/app.module';
 import { fakeAsync, tick } from '@angular/core/testing';
-import { ProbandPersonalInfoComponent } from './proband-personal-info.component';
 import { ActivatedRoute } from '@angular/router';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+
+import { AppModule } from 'src/app/app.module';
+
+import { ProbandPersonalInfoComponent } from './proband-personal-info.component';
 
 describe('ProbandPersonalInfoComponent', () => {
   let fixture: MockedComponentFixture;

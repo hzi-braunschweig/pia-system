@@ -7,10 +7,11 @@
 import { TestBed } from '@angular/core/testing';
 import Keycloak from 'keycloak-js';
 import { MockProvider } from 'ng-mocks';
-import SpyObj = jasmine.SpyObj;
 
 import { AuthenticationManager } from './authentication-manager.service';
 import { FCMService } from './fcm.service';
+
+import SpyObj = jasmine.SpyObj;
 
 describe('AuthenticationManager', () => {
   let service: AuthenticationManager;

@@ -40,7 +40,6 @@ export class MobileappServer extends Chart {
             DEFAULT_LANGUAGE: configuration.variables.defaultLanguage,
             IS_DEVELOPMENT_SYSTEM: configuration.variables.isDevelopmentSystem,
             MOBILEAPPSERVER_HTTP_PORT: 80,
-            IS_SORMAS_ENABLED: configuration.variables.isSormasEnabled,
           }),
 
           securityContext: {

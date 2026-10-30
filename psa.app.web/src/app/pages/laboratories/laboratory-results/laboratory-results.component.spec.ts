@@ -10,18 +10,20 @@ import {
   TestBed,
   tick,
 } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { MockBuilder } from 'ng-mocks';
+import { Subject } from 'rxjs';
 
-import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+import { AlertService } from '../../../_services/alert.service';
 import { CurrentUser } from '../../../_services/current-user.service';
 import { AppModule } from '../../../app.module';
-import { LaboratoryResultsComponent } from './laboratory-results.component';
-import { Subject } from 'rxjs';
 import { LabResult } from '../../../psa.app.core/models/labresult';
-import { By } from '@angular/platform-browser';
+import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+
+import { LaboratoryResultsComponent } from './laboratory-results.component';
+
 import SpyObj = jasmine.SpyObj;
-import { AlertService } from '../../../_services/alert.service';
 
 describe('LaboratoryResultsComponent', () => {
   let component: LaboratoryResultsComponent;

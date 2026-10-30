@@ -4,10 +4,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Component, OnInit } from '@angular/core';
-import { DataService } from '../../_services/data.service';
 import { Location } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+
 import { PlannedProband } from 'src/app/psa.app.core/models/plannedProband';
+
+import { DataService } from '../../_services/data.service';
 
 @Component({
   selector: 'app-collective.login-letters-template',

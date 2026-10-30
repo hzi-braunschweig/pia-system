@@ -7,9 +7,9 @@
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
-import { CurrentUser } from '../../../_services/current-user.service';
 import { AlertService } from '../../../_services/alert.service';
+import { CurrentUser } from '../../../_services/current-user.service';
+import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
 
 @Component({
   selector: 'app-laboratory-result-details',

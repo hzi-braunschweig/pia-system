@@ -4,10 +4,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { AppModule } from '../../../../../app.module';
-import { TimestampAnswerOptionComponent } from './timestamp-answer-option.component';
 import { By } from '@angular/platform-browser';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+
+import { AppModule } from '../../../../../app.module';
+
+import { TimestampAnswerOptionComponent } from './timestamp-answer-option.component';
 
 describe('TimestampAnswerOptionComponent', () => {
   let fixture: MockedComponentFixture;

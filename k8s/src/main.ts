@@ -26,14 +26,14 @@ import { AuthEventProxy } from './pia/deployment/autheventproxy';
 import { AnalyzerService } from './pia/deployment/analyzerservice';
 import { NotificationService } from './pia/deployment/notificationservice';
 import { SampleTrackingService } from './pia/deployment/sampletrackingservice';
-import { FeedbackStatisticService } from './pia/deployment/feedbackstatisticservice';
-import { SormasService } from './pia/deployment/sormasservice';
 import { IService } from './k8s/service';
 import { MailServer } from './pia/deployment/mailserver';
 import { Precheck } from './pia/precheck';
 import { PiaNamespace } from './pia/deployment/namespace';
 import { JobScheduler } from './pia/deployment/jobscheduler';
 import { MobileappServer } from './pia/deployment/mobileappserver';
+import { InformationService } from './pia/deployment/informationservice';
+import { ThsMock } from './pia/deployment/thsmock';
 
 export class MainChart extends Chart {
   public allCharts: Chart[];
@@ -162,24 +162,15 @@ export class MainChart extends Chart {
       questionnaireService,
     });
 
-    const feedbackStatisticService = new FeedbackStatisticService(
-      this,
-      config,
-      {
-        userService,
-        qpiaService,
-        messageQueue,
-        authServer,
-        questionnaireService,
-      }
-    );
-    const sormasService = new SormasService(this, config, {
+    // The bundled THS mock is deployed by default and can be removed per
+    // instance via the `no-ths-mock` Kustomize component. The information
+    // service is configured purely via `thsBaseUrl` — operators point that at
+    // this mock or at the real trust agency backend.
+    const thsMock = new ThsMock(this, config);
+
+    const informationService = new InformationService(this, config, {
       userService,
-      qpiaService,
-      messageQueue,
       authServer,
-      personalDataService,
-      questionnaireService,
     });
 
     const apigateway = new ApiGateway(this, config, {
@@ -194,10 +185,9 @@ export class MainChart extends Chart {
       analyzerService,
       notificationService,
       sampleTrackingService,
-      feedbackStatisticService,
-      sormasService,
       publicApiServer,
       eventHistoryServer,
+      informationService,
     });
 
     const autheventproxy = new AuthEventProxy(this, config, {
@@ -225,14 +215,14 @@ export class MainChart extends Chart {
       analyzerService,
       notificationService,
       sampleTrackingService,
-      feedbackStatisticService,
-      sormasService,
       publicApiServer,
       eventHistoryServer,
       apigateway,
       autheventproxy,
       mailserver,
       jobScheduler,
+      thsMock,
+      informationService,
     ];
   }
 }

@@ -4,11 +4,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { effect, inject, Injectable } from '@angular/core';
-import { knownPrimaryRoles, Role, User } from '../psa.app.core/models/user';
-import Keycloak from 'keycloak-js';
-import { JwtService } from './jwt.service';
-import { environment } from '../../environments/environment';
 import { KEYCLOAK_EVENT_SIGNAL, KeycloakEventType } from 'keycloak-angular';
+import Keycloak from 'keycloak-js';
+
+import { environment } from '../../environments/environment';
+import { knownPrimaryRoles, Role, User } from '../psa.app.core/models/user';
+
+import { JwtService } from './jwt.service';
 
 @Injectable()
 export class CurrentUser implements User {

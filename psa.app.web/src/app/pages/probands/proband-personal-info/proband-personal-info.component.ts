@@ -4,14 +4,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Component, OnInit } from '@angular/core';
-import { AlertService } from '../../../_services/alert.service';
-import { ActivatedRoute, Router } from '@angular/router';
-import { PersonalDataService } from 'src/app/psa.app.core/providers/personaldata-service/personaldata-service';
-import { PersonalData } from '../../../psa.app.core/models/personalData';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Component, OnInit } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+
+import { PersonalDataService } from 'src/app/psa.app.core/providers/personaldata-service/personaldata-service';
+
+import { AlertService } from '../../../_services/alert.service';
+import { PersonalData } from '../../../psa.app.core/models/personalData';
 
 @Component({
   templateUrl: 'proband-personal-info.component.html',

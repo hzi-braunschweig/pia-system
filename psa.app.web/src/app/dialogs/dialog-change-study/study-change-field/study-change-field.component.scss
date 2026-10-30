@@ -1,0 +1,37 @@
+/*!
+ * SPDX-FileCopyrightText: 2021 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI) <PiaPost@helmholtz-hzi.de>
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+.field-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  max-width: 1100px;
+}
+
+.field-container-pad {
+  padding-top: 10px;
+}
+
+.study-form-field {
+  max-width: 45%;
+  width: 45%;
+  padding-right: 20px;
+}
+
+.study-form-field-wide {
+  max-width: 100%;
+  width: 100%;
+}
+
+.study-form-icon {
+  padding-top: 10px;
+  padding-right: 20px;
+}
+
+.study-form-check {
+  padding-left: 20px;
+}

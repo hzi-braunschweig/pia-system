@@ -5,19 +5,26 @@
  */
 
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { AppModule } from 'src/app/app.module';
+import { DatePipe } from '@angular/common';
 import { fakeAsync, tick } from '@angular/core/testing';
-import { ProbandsPersonalInfoComponent } from './probands-personal-info.component';
-import { ActivatedRoute } from '@angular/router';
-import { MatPaginatorModule } from '@angular/material/paginator';
-import { MatSortModule } from '@angular/material/sort';
-import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
-import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
-import { PersonalDataService } from '../../../psa.app.core/providers/personaldata-service/personaldata-service';
-import { ProbandService } from '../../../psa.app.core/providers/proband-service/proband.service';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatSortModule } from '@angular/material/sort';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+import { Subject } from 'rxjs';
+
+import { AppModule } from 'src/app/app.module';
+
+import { DialogChangeComplianceComponent } from '../../../_helpers/dialog-change-compliance';
+import { DialogDeletePartnerComponent } from '../../../_helpers/dialog-delete-partner';
+import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
+import { AlertService } from '../../../_services/alert.service';
+import { CurrentUser } from '../../../_services/current-user.service';
 import {
   createPendingComplianceChange,
   createPendingPersonalDataDeletion,
@@ -26,18 +33,15 @@ import {
   createProband,
   createStudy,
 } from '../../../psa.app.core/models/instance.helper.spec';
-import { AlertService } from '../../../_services/alert.service';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { Subject } from 'rxjs';
-import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
-import { DialogDeletePartnerComponent } from '../../../_helpers/dialog-delete-partner';
 import { Proband } from '../../../psa.app.core/models/proband';
-import { DialogChangeComplianceComponent } from '../../../_helpers/dialog-change-compliance';
-import { CurrentUser } from '../../../_services/current-user.service';
-import { DatePipe } from '@angular/common';
-import { TranslateService } from '@ngx-translate/core';
+import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
+import { PersonalDataService } from '../../../psa.app.core/providers/personaldata-service/personaldata-service';
+import { ProbandService } from '../../../psa.app.core/providers/proband-service/proband.service';
+import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
+
+import { ProbandsPersonalInfoComponent } from './probands-personal-info.component';
+
 import SpyObj = jasmine.SpyObj;
-import { By } from '@angular/platform-browser';
 
 describe('ProbandsPersonalInfoComponent', () => {
   let fixture: MockedComponentFixture;

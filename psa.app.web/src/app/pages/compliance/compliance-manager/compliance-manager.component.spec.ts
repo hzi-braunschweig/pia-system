@@ -4,19 +4,22 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { ComplianceManagerComponent } from './compliance-manager.component';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { DialogViewComplianceComponent } from '../compliance-view-dialog/dialog-view-compliance.component';
-import { AlertService } from '../../../_services/alert.service';
-import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
 import { HttpResponse } from '@angular/common/http';
-import { MockProvider } from 'ng-mocks';
-import { ComplianceService } from '../../../psa.app.core/providers/compliance-service/compliance-service';
-import SpyObj = jasmine.SpyObj;
-import { of, throwError } from 'rxjs';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { MockProvider } from 'ng-mocks';
+import { of, throwError } from 'rxjs';
+
+import { AlertService } from '../../../_services/alert.service';
+import { ComplianceService } from '../../../psa.app.core/providers/compliance-service/compliance-service';
+import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
+import { DialogViewComplianceComponent } from '../compliance-view-dialog/dialog-view-compliance.component';
+
+import { ComplianceManagerComponent } from './compliance-manager.component';
+
+import SpyObj = jasmine.SpyObj;
 
 @Pipe({
   name: 'translate',

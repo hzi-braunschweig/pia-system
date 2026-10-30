@@ -5,10 +5,8 @@
  */
 
 import { Lifecycle, Plugin, Server } from '@hapi/hapi';
-import {
-  assertStudyAccess,
-  MissingStudyAccessError,
-} from '../auth/assertStudyAccess';
+import { assertStudyAccess } from '../auth/shared/assertStudyAccess';
+import { MissingStudyAccessError } from '../auth/shared/authErrors';
 
 declare module '@hapi/hapi' {
   export interface RouteOptionsApp {
@@ -64,7 +62,7 @@ export const AssertStudyAccess: Plugin<unknown> = {
         const decodedToken = r.auth.credentials;
         // object injection not possible due to previous param validation
         // eslint-disable-next-line security/detect-object-injection
-        const studyName = r.params[studyPathParamName] as string;
+        const studyName = r.params[studyPathParamName]!;
         try {
           assertStudyAccess(studyName, decodedToken);
         } catch (error) {

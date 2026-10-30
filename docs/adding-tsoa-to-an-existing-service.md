@@ -1,7 +1,7 @@
 # Adding tsoa to an existing service
 
 1. open the service's root directory
-2. Run `npm install tsoa`
+2. Run `pnpm add tsoa`
 3. Add `spec/` to `.gitignore`
 4. Add the following `tsoa.json` to the service's root:
 
@@ -44,7 +44,7 @@
    }
    ```
 
-5. Add the following npm scripts to the service's `package.json`:
+5. Add the following scripts to the service's `package.json`:
 
    ```json5
    {
@@ -78,20 +78,20 @@
     *
     * SPDX-License-Identifier: AGPL-3.0-or-later
     */
-   import Hapi from '@hapi/hapi';
+   import { PublicApiAuthenticator } from '@pia/lib-service-core';
    import { config } from './config';
-   import { AccessToken, PublicApiAuthenticator } from '@pia/lib-service-core';
 
-   export const hapiAuthentication = async (
-     request: Hapi.Request,
-     securityName: string
-   ): Promise<AccessToken> =>
-     await PublicApiAuthenticator.authenticate(
-       securityName,
-       request,
-       config.servers.authserver.adminTokenIntrospectionClient
-     );
+   // Construct the authenticator once; its `authenticate` method is the
+   // `hapiAuthentication` callback tsoa expects. For a service that needs more
+   // than one scheme, wrap several authenticators in `combineAuthenticators`
+   // (see the authentication guide).
+   export const hapiAuthentication = new PublicApiAuthenticator(
+     config.servers.authserver.adminTokenIntrospectionClient
+   ).authenticate;
    ```
+
+   See the [authentication guide](./authentication.md) for the realms, the
+   `@Security` scheme names, and multi-scheme wiring.
 
 8. Create your first tsoa controller under `src/controllers/`
    - [example controller](../psa.service.userservice/src/controllers/public/participantController.ts)

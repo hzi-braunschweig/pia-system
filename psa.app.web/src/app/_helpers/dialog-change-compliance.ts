@@ -5,14 +5,16 @@
  */
 
 import { Component, Inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ReplaySubject } from 'rxjs';
+
+import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
+
 import { AlertService } from '../_services/alert.service';
-import { UserService } from '../psa.app.core/providers/user-service/user.service';
 import { DialogChangeComplianceData } from '../pages/probands/probands-personal-info/probands-personal-info.component';
 import { ProfessionalAccount } from '../psa.app.core/models/professionalAccount';
+import { UserService } from '../psa.app.core/providers/user-service/user.service';
 
 @Component({
   selector: 'dialog-change-compliance',

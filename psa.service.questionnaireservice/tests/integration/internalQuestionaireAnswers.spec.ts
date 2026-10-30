@@ -5,20 +5,19 @@
  */
 
 /* eslint-disable @typescript-eslint/no-magic-numbers */
+import { Response as ChaiResponse, Response } from '@pia/lib-service-core';
 import chai, { expect } from 'chai';
 import chaiHttp from 'chai-http';
-import { Response as ChaiResponse } from '@pia/lib-service-core';
-import { Response } from 'superagent';
 import {
   cleanup,
   setup,
 } from './internalQuestionnaireAnswers.spec.data/setup.helper';
 
-import { Server } from '../../src/server';
-import { config } from '../../src/config';
 import { StatusCodes } from 'http-status-codes';
-import { AnswerDataDto } from '../../src/models/answer';
 import * as os from 'os';
+import { config } from '../../src/config';
+import { AnswerDataDto } from '../../src/models/answer';
+import { Server } from '../../src/server';
 
 chai.use(chaiHttp);
 
@@ -122,7 +121,7 @@ describe('Internal: Questionnaire answers', function () {
 });
 
 function binaryParser(
-  res: Response,
+  res: Response<unknown>,
   cb: (err: Error | null, body: Buffer) => void
 ): void {
   const data: unknown[] = [];

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { AccessToken, SinonMethodStub } from '@pia/lib-service-core';
+import { RequestAuthCredentials, SinonMethodStub } from '@pia/lib-service-core';
 import { expect } from 'chai';
 import sinon from 'sinon';
 import { QuestionnaireInstance as QuestionnaireInstanceEntity } from '../entities/questionnaireInstance';
@@ -68,7 +68,7 @@ describe('questionnairesInstancesInteractor', () => {
     it('should not get the qi, if the user has unknown role', async () => {
       // Arrange
       getQuestionnaireInstanceWithQuestionnaireStub.resolves(undefined);
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:NoValidRole'],
         username: 'Testproband',
         studies: ['TestStudy'],
@@ -95,7 +95,7 @@ describe('questionnairesInstancesInteractor', () => {
           questionnaire: createQuestionnaire({ questions: [createQuestion()] }),
         })
       );
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Proband'],
         username: 'Testproband',
         studies: ['TestStudy'],
@@ -130,7 +130,7 @@ describe('questionnairesInstancesInteractor', () => {
           questionnaire: createQuestionnaire({ questions: [createQuestion()] }),
         })
       );
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Proband'],
         username: 'Testproband',
         studies: ['TestStudy'],
@@ -161,7 +161,7 @@ describe('questionnairesInstancesInteractor', () => {
       getQuestionnaireInstanceWithQuestionnaireStub
         .withArgs(1)
         .resolves(createQuestionnaireInstance({ study_id: 'teststudy' }));
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Forscher'],
         username: 'Testforscher',
         studies: ['otherStudy'],
@@ -189,7 +189,7 @@ describe('questionnairesInstancesInteractor', () => {
           questionnaire: createQuestionnaire({ questions: [createQuestion()] }),
         })
       );
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Proband'],
         username: 'Testproband',
         studies: ['TestStudy'],
@@ -218,7 +218,7 @@ describe('questionnairesInstancesInteractor', () => {
           questionnaire: createQuestionnaire({ questions: [createQuestion()] }),
         })
       );
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Forscher'],
         username: 'Testforscher',
         studies: ['teststudy'],
@@ -245,7 +245,7 @@ describe('questionnairesInstancesInteractor', () => {
       getQuestionnaireInstancesWithQuestionnaireAsResearcherStub.resolves([
         createQuestionnaireInstance(),
       ]);
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:NoValidRole'],
         username: 'Testforscher',
         studies: ['TestStudy'],
@@ -272,7 +272,7 @@ describe('questionnairesInstancesInteractor', () => {
           createQuestionnaireInstance({ id: 1 }),
           createQuestionnaireInstance({ id: 2 }),
         ]);
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Forscher'],
         username: 'Testforscher',
         studies: ['TestStudy'],
@@ -298,7 +298,7 @@ describe('questionnairesInstancesInteractor', () => {
       getQuestionnaireInstancesWithQuestionnaireAsResearcherStub.resolves([
         createQuestionnaireInstance(),
       ]);
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:NoValidRole'],
         username: 'Testforscher',
         studies: ['TestStudy'],
@@ -322,7 +322,7 @@ describe('questionnairesInstancesInteractor', () => {
       getQuestionnaireInstancesWithQuestionnaireAsResearcherStub.resolves([
         createQuestionnaireInstance(),
       ]);
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Proband'],
         username: 'Testproband',
         studies: ['TestStudy'],
@@ -346,7 +346,7 @@ describe('questionnairesInstancesInteractor', () => {
       getQuestionnaireInstancesWithQuestionnaireAsResearcherStub.resolves([
         createQuestionnaireInstance(),
       ]);
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Forscher'],
         username: 'Testforscher',
         studies: ['teststudy'],
@@ -371,7 +371,7 @@ describe('questionnairesInstancesInteractor', () => {
       getQuestionnaireInstancesWithQuestionnaireAsResearcherStub.resolves([
         createQuestionnaireInstance({ study_id: 'AStudyId' }),
       ]);
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Forscher'],
         username: 'Testforscher',
         studies: ['AStudyId'],
@@ -406,7 +406,7 @@ describe('questionnairesInstancesInteractor', () => {
       patchInstanceStub.resolves(
         createQuestionnaireInstance({ status: 'released_once' })
       );
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:NoValidRole'],
         username: 'Testproband',
         studies: ['TestStudy'],
@@ -435,7 +435,7 @@ describe('questionnairesInstancesInteractor', () => {
       patchInstanceStub.resolves(
         createQuestionnaireInstance({ status: 'released_once' })
       );
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Proband'],
         username: 'Testproband',
         studies: ['TestStudy'],
@@ -465,7 +465,7 @@ describe('questionnairesInstancesInteractor', () => {
       patchInstanceStub.resolves(
         createQuestionnaireInstance({ status: 'released_once' })
       );
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Proband'],
         username: 'Testproband',
         studies: ['TestStudy'],
@@ -495,7 +495,7 @@ describe('questionnairesInstancesInteractor', () => {
       patchInstanceStub.resolves(
         createQuestionnaireInstance({ status: 'active' })
       );
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Proband'],
         username: 'Testproband',
         studies: ['TestStudy'],
@@ -522,7 +522,7 @@ describe('questionnairesInstancesInteractor', () => {
         status: 'inactive',
       } as QuestionnaireInstanceEntity);
       patchInstanceStub.rejects();
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Forscher'],
         username: 'Testforscher',
         studies: ['TestStudy'],
@@ -551,7 +551,7 @@ describe('questionnairesInstancesInteractor', () => {
       patchInstanceStub.resolves(
         createQuestionnaireInstance({ status: 'released_once' })
       );
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Proband'],
         username: 'Testproband',
         studies: ['TestStudy'],
@@ -582,7 +582,7 @@ describe('questionnairesInstancesInteractor', () => {
       patchInstanceStub.resolves(
         createQuestionnaireInstance({ status: 'released_twice' })
       );
-      const session: AccessToken = createDecodedToken({
+      const session = createDecodedToken({
         scope: ['realm:Proband'],
         username: 'Testproband',
         studies: ['TestStudy'],
@@ -624,11 +624,14 @@ describe('questionnairesInstancesInteractor', () => {
       questionnaire_version: 1,
       questionnaire_name: 'Test Questionnaire',
       questionnaire: createQuestionnaire(),
+      sort_order: null,
       ...overwrite,
     };
   }
 
-  function createDecodedToken(overwrites: Partial<AccessToken>): AccessToken {
+  function createDecodedToken(
+    overwrites: Partial<RequestAuthCredentials>
+  ): RequestAuthCredentials {
     return {
       username: '',
       studies: [],
@@ -653,13 +656,15 @@ describe('questionnairesInstancesInteractor', () => {
   function createQuestion(overwrite: Partial<Question> = {}): Question {
     return {
       id: 9999,
-      answer_options: [],
+      variable_name: null,
+      help_text: 'string',
       condition: null,
       questionnaire_id: 1,
       questionnaire_version: 1,
       text: '',
       position: 1,
       is_mandatory: true,
+      answer_options: [],
       ...overwrite,
     };
   }

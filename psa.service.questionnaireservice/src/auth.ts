@@ -3,27 +3,26 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import Hapi, { AppCredentials, Auth, UserCredentials } from '@hapi/hapi';
-import { config } from './config';
+import Boom from '@hapi/boom';
 import {
-  AccessToken,
+  AppCredentials,
+  Auth,
+  Lifecycle,
+  Server,
+  UserCredentials,
+} from '@hapi/hapi';
+import {
   assertStudyAccess,
   hasRealmRole,
   PublicApiAuthenticator,
 } from '@pia/lib-service-core';
-import Boom from '@hapi/boom';
+import { config } from './config';
 import { ExportPayload } from './handlers/exportHandler';
 import { ExportOptions } from './interactors/exportInteractor';
 
-export const hapiAuthentication = async (
-  request: Hapi.Request,
-  securityName: string
-): Promise<AccessToken> =>
-  await PublicApiAuthenticator.authenticate(
-    securityName,
-    request,
-    config.servers.authserver.adminTokenIntrospectionClient
-  );
+export const hapiAuthentication = new PublicApiAuthenticator(
+  config.servers.authserver.adminTokenIntrospectionClient
+).authenticate;
 
 /**
  * register a custom payload auth scheme to authenticate via tokens in payload
@@ -31,7 +30,7 @@ export const hapiAuthentication = async (
  * used in the export route
  * @param server
  */
-export const registerPayloadAuthStrategy = (server: Hapi.Server): void => {
+export const registerPayloadAuthStrategy = (server: Server): void => {
   server.auth.scheme('payload-scheme', () => {
     return {
       authenticate: function (
@@ -47,10 +46,7 @@ export const registerPayloadAuthStrategy = (server: Hapi.Server): void => {
           credentials: {},
         });
       },
-      payload: async function (
-        request,
-        h
-      ): Promise<Hapi.Lifecycle.ReturnValue> {
+      payload: async function (request, h): Promise<Lifecycle.ReturnValue> {
         const payload = request.payload as Omit<
           ExportPayload,
           'exportOptions'
@@ -73,10 +69,7 @@ export const registerPayloadAuthStrategy = (server: Hapi.Server): void => {
           throw Boom.badRequest('could not parse export options');
         }
 
-        assertStudyAccess(
-          exportOptions.study_name,
-          credentials.credentials as AccessToken
-        );
+        assertStudyAccess(exportOptions.study_name, credentials.credentials);
 
         return h.continue;
       },

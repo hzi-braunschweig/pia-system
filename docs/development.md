@@ -15,17 +15,55 @@ For local development you need to have the following tools installed:
 - Optional: [Android Studio](https://developer.android.com/studio) and/or [Xcode](https://developer.apple.com/xcode/) to
   build the mobile apps. For detailed instructions see the [mobile app readme](../psa.app.mobile/README.md).
 
-After you installed all tools, you need to install dependencies by running `npm install` in the `k8s` directory:
+## Initial Setup
+
+After you installed all tools, you need to install dependencies by running `pnpm install` in the `k8s` directory:
 
 ```bash
 cd k8s
-npm install
+pnpm install
 ```
 
-Also create a local cluster with k3d:
+### Create k3d Registry and Configure BuildKit
+
+Create the k3d local registry optionally with a dedicated docker volume (to explicitly remove or keep images on recreate):
 
 ```bash
-k3d registry create registry.localhost --port 5000
+docker volume create k3d-registry.localhost
+k3d registry create registry.localhost --port 5000 -v k3d-registry.localhost:/var/lib/registry
+```
+
+Create a `buildkit.toml` file in the root directory for the registry:
+
+```toml
+[registry."k3d-registry.localhost:5000"]
+    http = true
+```
+
+Create a BuildKit builder container wired to the registry:
+
+```bash
+# Create a new network for the buildkit
+docker network create buildkit-network
+
+# Add the k3d-registry.localhost to the buildkit-network
+docker network connect buildkit-network k3d-registry.localhost
+
+# Create and use a docker-container driver builder that:
+# - loads config from buildkit.toml (allows HTTP to the registry)
+# - connects to the buildkit-network
+# - is used as default builder
+docker buildx create \
+  --name buildkit-container \
+  --driver docker-container \
+  --buildkitd-config buildkit.toml \
+  --driver-opt "network=buildkit-network" \
+  --use
+```
+
+Create the k3d cluster:
+
+```bash
 k3d cluster create pia --port 80:80@loadbalancer --port 443:443@loadbalancer --registry-use k3d-registry.localhost:5000
 ```
 
@@ -50,7 +88,7 @@ hosts file:
 > ⚠️ This is **only for local development**. Do _not_ use this for production setups, instead check
 > the [deployment docs](../docs/deployment.md).
 
-Run `npm start` to deploy PIA to your local cluster. This will:
+Run `pnpm start` to deploy PIA to your local cluster. This will:
 
 1. Build all Docker images which are needed for the deployment
 2. Create the namespace **pia** if it does not exist
@@ -64,8 +102,8 @@ After all services are up and running, you can access:
 - **PIA Admin UI** at [https://pia-app/admin/](https://pia-app/admin/)
   - For the first login, you need to create a SysAdmin (see [Creating the First User](./create-first-user.md))
 - **PIA Participant UI** at [https://pia-app/](https://pia-app/)
-- **Mailhog** at [https://pia:test@mail-pia-app/](https://pia:test@mail-pia-app/)
-  - Mailhog will show you all mails which were sent by your local PIA. No mails are actually sent.
+- **Mailpit** at [https://pia:test@mail-pia-app/](https://pia:test@mail-pia-app/)
+  - Mailpit will show you all mails which were sent by your local PIA. No mails are actually sent.
 - **Keycloak** at [https://pia-app/api/v1/auth/](https://pia-app/api/v1/auth/)
 
 ## How to add a local TLS certificate for SSL termination
@@ -75,7 +113,7 @@ This way you can create your own certificates for your local development environ
 
 1. Install mkcert by following the instructions on the [GitHub page](https://github.com/FiloSottile/mkcert?tab=readme-ov-file#installation)
 2. Run `mkcert -install` to install the root certificate
-3. Run `npm run generate-local-tls-certificates:k3d` in the `k8s` folder to generate your local certificates. This will create the following files:
+3. Run `pnpm run generate-local-tls-certificates:k3d` in the `k8s` folder to generate your local certificates. This will create the following files:
    - `k8s/deployment/overlays/local-k3d/pia-app-key.pem`
    - `k8s/deployment/overlays/local-k3d/pia-app.pem`
 4. Add the generated certificate to your local ingress resources by running the following commands in `k8s/`:
@@ -99,47 +137,6 @@ Connect to the database with your favorite tool using:
 - Port: 5432
 - Username: superuser
 - Password: `qpia_superuser_db.password` (or `ipia_` or `ewpia_`) from [internal-secrets.yaml (generated)](../k8s/deployment/overlays/local-k3d/internal-secrets.yaml)
-
-## Using containerized BuildKit with local k3d registry
-
-In some cases, using a containerized BuildKit is much more stable than using the docker desktop default.
-
-1. Create a new k3d local registry optionally with a dedicated docker volume (to explicitly remove or keep images on recreate).
-
-```bash
-docker volume create k3d-registry.localhost
-k3d registry create registry.localhost --port 5000 -v k3d-registry.localhost:/var/lib/registry
-```
-
-2. Create a `buildkit.toml` for that registry.
-
-```toml
-[registry."k3d-registry.localhost:5000"]
-    http = true
-```
-
-3. Create a BuildKit builder container wired to the registry:
-
-```bash
-# Create a new network for the buildkit
-docker network create buildkit-network
-
-# Add the k3d-registry.localhost to the buildkit-network
-docker network connect buildkit-network k3d-registry.localhost
-
-# Create and use a docker-container driver builder that:
-# - loads config from buildkit.toml (allows HTTP to the registry)
-# - connects to the buildkit-network
-# - is used as default builder
-docker buildx create \
-  --name buildkit-container \
-  --driver docker-container \
-  --buildkitd-config buildkit.toml \
-  --driver-opt "network=buildkit-network" \
-  --use
-```
-
-4. On using `buildx bake` set `IMAGE_REGISTRY` to `k3d-registry.localhost:5000`. It will push images directly to that registry.
 
 ## How to add a service
 
@@ -165,7 +162,7 @@ with [tsoa](https://tsoa-community.github.io/docs/introduction.html) to enable a
 root [OpenAPI document](./openapi.yaml) and to allow our CI pipeline to ensure it is always up-to-date.
 
 You can refer to the [guide on adding tsoa into an existing service](./adding-tsoa-to-an-existing-service.md) for
-detailed steps.
+detailed steps. For how requests are authenticated, see the [authentication guide](./authentication.md).
 
 ### Local dependencies
 
@@ -173,24 +170,7 @@ A service can use a library that is included in this monorepo.
 To utilize that functionality you can install the library using relative paths.
 
 ```bash
-psa.service.code-sharing-example$ npm install --save ../psa.lib.code-sharing-example/
-```
-
-Inside the `Dockerfile` of `psa.service.code-sharing-example` the dependent lib has to be copied before the `npm ci`
-call:
-
-```dockerfile
-WORKDIR /usr/src/node-app/
-
-ARG DIR=
-
-COPY $DIR/package.json package.json
-COPY $DIR/package-lock.json package-lock.json
-
-#copy dependencies
-COPY psa.lib.code-sharing-example/ ../psa.lib.code-sharing-example
-
-RUN npm ci --omit=dev
+psa.service.code-sharing-example$ pnpm add --save ../psa.lib.code-sharing-example/
 ```
 
 After that [`psa.utils.repo-tool generate`](./psa.utils.repo-tool) has to be executed to update the

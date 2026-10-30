@@ -13,7 +13,7 @@ substitute_env_in_js_files() {
   for FILE in "$TEMPLATE_DIR"/*.js; do
     [ -e "$FILE" ] || continue
     TARGET_PATH="$TARGET_DIR/$(basename "$FILE")"
-    envsubst "\$IS_DEVELOPMENT_SYSTEM \$IS_E2E_TEST_SYSTEM \$DEFAULT_LANGUAGE \$IS_SORMAS_ENABLED" < "$FILE" > "$TARGET_PATH"
+    envsubst "\$IS_DEVELOPMENT_SYSTEM \$IS_E2E_TEST_SYSTEM \$DEFAULT_LANGUAGE" < "$FILE" > "$TARGET_PATH"
     gzip -f -k "$TARGET_PATH"
   done
 }

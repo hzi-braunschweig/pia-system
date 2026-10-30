@@ -11,7 +11,6 @@ import {
   PluginNameVersion,
   Request,
   Server,
-  Util,
 } from '@hapi/hapi';
 import { MarkRequired } from 'ts-essentials';
 import Accept from '@hapi/accept';
@@ -29,14 +28,14 @@ type ValidatedHapiI18nPluginOptions = MarkRequired<
 >;
 
 export interface PluginReqRefDefaults extends InternalRequestDefaults {
-  Headers: Util.Dictionary<string>;
+  Headers: Record<string, string | string[] | undefined>;
 }
 
 /**
  * Plugin that registers i18n to the request and parses the locale from the jwt-Token
  */
 export class HapiI18nPlugin
-  implements PluginBase<HapiI18nPluginOptions>, PluginNameVersion
+  implements PluginBase<HapiI18nPluginOptions, void>, PluginNameVersion
 {
   public readonly name = 'i18n';
 
@@ -97,7 +96,11 @@ export class HapiI18nPlugin
 
     // Try to determine from Accept-Language
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    const acceptLocales = Accept.languages(request.headers['accept-language']);
+    const acceptLanguageHeader = request.headers['accept-language'];
+    const acceptLanguageValue = Array.isArray(acceptLanguageHeader)
+      ? acceptLanguageHeader.join(', ')
+      : acceptLanguageHeader;
+    const acceptLocales = Accept.languages(acceptLanguageValue);
     for (const acceptLocale of acceptLocales) {
       // If supported, with variant (dialect)
       bestMatch = this.getSupportedLocale(acceptLocale);

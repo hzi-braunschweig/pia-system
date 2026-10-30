@@ -19,6 +19,10 @@ export interface CreateIDSProbandRequest {
 export enum ProbandOrigin {
   SELF = 'self', // created on probands own accord
   INVESTIGATOR = 'investigator', // created by an investigator
+  /**
+   * @deprecated
+   * sormas is not supported anymore
+   */
   SORMAS = 'sormas', // created by sormas
   PUBLIC_API = 'public_api', // created via public api
 }

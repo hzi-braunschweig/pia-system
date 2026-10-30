@@ -11,16 +11,18 @@ import {
   tick,
 } from '@angular/core/testing';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { Subject } from 'rxjs';
 import { MockBuilder } from 'ng-mocks';
+import { Subject } from 'rxjs';
+
+import { CurrentUser } from '../../_services/current-user.service';
+import { NotificationPresenter } from '../../_services/notification-presenter.service';
+import { AppModule } from '../../app.module';
+import { SampleNotificationDto } from '../../psa.app.core/models/notification';
+import { NotificationService } from '../../psa.app.core/providers/notification-service/notification-service';
+import { QuestionnaireService } from '../../psa.app.core/providers/questionnaire-service/questionnaire-service';
 
 import { HomeComponent } from './home.component';
-import { CurrentUser } from '../../_services/current-user.service';
-import { AppModule } from '../../app.module';
-import { QuestionnaireService } from '../../psa.app.core/providers/questionnaire-service/questionnaire-service';
-import { NotificationService } from '../../psa.app.core/providers/notification-service/notification-service';
-import { NotificationPresenter } from '../../_services/notification-presenter.service';
-import { SampleNotificationDto } from '../../psa.app.core/models/notification';
+
 import SpyObj = jasmine.SpyObj;
 
 describe('HomeComponent', () => {

@@ -5,18 +5,17 @@
  */
 
 import { Component, Inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
   MatDialogModule,
   MatDialogRef,
 } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
-import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'dialog-info',
   template: `
-    <h1 mat-dialog-title style=" display: flex; justify-content: center; "></h1>
     <div mat-dialog-content>
       {{ data.content | translate }}
     </div>
@@ -32,7 +31,7 @@ import { MatButtonModule } from '@angular/material/button';
 export class DialogInfoComponent {
   constructor(
     public dialogRef: MatDialogRef<any>,
-    @Inject(MAT_DIALOG_DATA) public data: any
+    @Inject(MAT_DIALOG_DATA) public data: { content: string }
   ) {}
 
   confirmSelection(): void {

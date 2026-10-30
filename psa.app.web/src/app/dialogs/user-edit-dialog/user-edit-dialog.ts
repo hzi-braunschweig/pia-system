@@ -5,8 +5,9 @@
  */
 
 import { Component, Inject } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+
 import { AlertService } from '../../_services/alert.service';
 import { AccessLevel } from '../../psa.app.core/models/studyAccess';
 import { UserService } from '../../psa.app.core/providers/user-service/user.service';

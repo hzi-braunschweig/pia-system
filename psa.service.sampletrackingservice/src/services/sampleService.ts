@@ -5,14 +5,14 @@
  */
 
 import { SystemComplianceType } from '@pia-system/lib-http-clients-internal';
-import { getCustomRepository } from 'typeorm';
+import type { Pseudonym } from '@pia/lib-publicapi';
+import { getRepository } from 'typeorm';
 import { complianceserviceClient } from '../clients/complianceserviceClient';
 import { SampleDto } from '../controllers/internal/dtos/sampleDto';
 import { LabResult } from '../entities/labResult';
 import { ParticipantComplianceIsMissing } from '../errors';
 import { SampleId } from '../models/customTypes';
 import { CustomLabResultRepository } from '../repositories/customLabResultRepository';
-import { Pseudonym } from '@pia/lib-publicapi';
 
 export class SampleService {
   public static async patchSample(
@@ -34,7 +34,7 @@ export class SampleService {
       );
     }
 
-    const repository = getCustomRepository(CustomLabResultRepository);
+    const repository = new CustomLabResultRepository(getRepository(LabResult));
     const labResult = await repository.findOneForParticipant(
       sampleId,
       pseudonym,

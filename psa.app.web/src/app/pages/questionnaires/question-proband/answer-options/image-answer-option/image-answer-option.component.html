@@ -7,7 +7,7 @@
 <app-loading-spinner *ngIf="isLoading"></app-loading-spinner>
 <div class="component-container" *ngIf="!isLoading">
   <div class="image-container">
-    <img class="image" *ngIf="url" [src]="url" />
+    <img class="image" *ngIf="url" [src]="url" [alt]="imageName" />
   </div>
   <div *ngIf="!isReadOnly">
     <input

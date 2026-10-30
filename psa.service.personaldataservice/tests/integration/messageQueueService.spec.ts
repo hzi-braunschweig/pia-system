@@ -4,13 +4,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import util from 'util';
 import { expect } from 'chai';
+import util from 'util';
 
 import { MessageQueueClient, MessageQueueTopic } from '@pia/lib-messagequeue';
 import { config } from '../../src/config';
-import { Server } from '../../src/server';
 import { db } from '../../src/db';
+import { Server } from '../../src/server';
 import { cleanup, setup } from './messageQueueService.spec.data/setup.helper';
 
 const delay = util.promisify(setTimeout);
@@ -41,6 +41,7 @@ describe('message queue service', function () {
     await producer.publish({
       pseudonym: 'qtest-proband1',
       deletionType: 'default',
+      studyName: 'QTestStudy1',
     });
 
     let personalData = await db.manyOrNone(

@@ -1,39 +1,71 @@
+# Root level
+.build.metadata.json
 .git/
+.github/
 .gitlab-ci.yml
-
-psa.app.mobile/www
-psa.app.mobile/platforms
-psa.app.mobile/plugins
-
-psa.app.web/dist
-psa.app.web/out-tsc
-
-psa.lib.templatepipeline/.local-chromium
-
-# Common Stuff
-**/.angular
-**/.gitignore
-**/node
-**/node_modules
-**/Dockerfile
-**/.dockerignore
-**/LICENSE.md
-**/.incremental
+.pnpm-store
+.prettierignore
+.prettierrc.json
+appflow.config.json
+bake.hcl
+ci
+CITATION.cff
+crowdin.yml
+DISTRIBUTION_NOTES.md
+docs
+LICENSES
+npm-install.hcl
+openapi-merge.json
+renovate.json
+skaffold.yaml
+sonar-project.properties
+THIRD_PARTY_LICENSES
+VERSION
 
 # IDE
 **/.idea
-**/*.iml
 **/.vscode
+**/*.iml
+
+# Common Stuff
+**/.angular
+**/.dockerignore
+**/.eslintrc.json
+**/.gitignore
+**/.npmrc
+**/.incremental
+**/.nx
+**/.repo-tools
+**/.turbo
+**/dist
+**/Dockerfile
+**/LICENSE.md
+**/node_modules
+**/spec
 **/.claude
 **/.serena
 
 # Test
-**/e2e/
-**/tests/
-**/coverage/
+**/__mocks__/
+**/.mocharc.json
 **/.nyc_output/
-**/logs/
-**/*.spec.ts
+**/.nycrc.json
 **/*.spec.js
 **/*.spec.js.map
+**/*.spec.ts
+**/coverage/
+**/e2e/
+**/karma.conf.js
+**/logs/
+**/tests/
 
+# K8s
+k8s/deployment/
+
+# Angular/Ionic apps
+psa.app.*/.angular
+psa.app.*/cypress
+psa.app.*/out-tsc
+psa.app.*/platforms
+psa.app.*/plugins
+psa.app.*/www

@@ -7,7 +7,7 @@
 import { AbstractExportFeature } from './abstractExportFeature';
 import { CsvService } from '../../services/csvService';
 import { Questionnaire } from '../../entities/questionnaire';
-import { CodebookTransform } from '../../services/csvTransformStreams/codebookTransform';
+import { CodebookTransform } from '../../services/transformStreams/codebookTransform';
 import { ExportUtilities } from '../../services/exportUtilities';
 import { ConditionalQuestionnaireInfo } from '../../models/questionnaireInfo';
 import { promisifyStream } from '../../helpers/promisifyStream';

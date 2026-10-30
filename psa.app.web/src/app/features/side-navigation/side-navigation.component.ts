@@ -7,11 +7,12 @@
 import { Component, Input } from '@angular/core';
 import { MatSidenav } from '@angular/material/sidenav';
 import { Event, NavigationEnd, Router } from '@angular/router';
-import { RequestNewMaterialComponent } from '../../pages/laboratories/request-new-material/request-new-material.component';
+
 import { AuthenticationManager } from '../../_services/authentication-manager.service';
+import { CurrentUser } from '../../_services/current-user.service';
 import { Page, PageManager } from '../../_services/page-manager.service';
 import { SelectedProbandInfoService } from '../../_services/selected-proband-info.service';
-import { CurrentUser } from '../../_services/current-user.service';
+import { RequestNewMaterialComponent } from '../../pages/laboratories/request-new-material/request-new-material.component';
 
 @Component({
   selector: 'app-side-navigation',

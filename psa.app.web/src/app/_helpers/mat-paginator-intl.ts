@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MatPaginatorIntl } from '@angular/material/paginator';
 import { Injectable } from '@angular/core';
+import { MatPaginatorIntl } from '@angular/material/paginator';
 
 @Injectable()
 export class MatPaginatorIntlGerman extends MatPaginatorIntl {

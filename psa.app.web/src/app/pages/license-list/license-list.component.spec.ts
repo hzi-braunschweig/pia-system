@@ -4,22 +4,23 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { LicenseJson, LicenseListComponent } from './license-list.component';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
-import { MockComponent, MockPipe } from 'ng-mocks';
-import { TranslatePipe } from '@ngx-translate/core';
-import { By } from '@angular/platform-browser';
-import { LoadingSpinnerComponent } from '../../features/loading-spinner/loading-spinner.component';
-import { MaterialModule } from '../../material.module';
 import {
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { TranslatePipe } from '@ngx-translate/core';
+import { MockComponent, MockPipe } from 'ng-mocks';
+
+import { LoadingSpinnerComponent } from '../../features/loading-spinner/loading-spinner.component';
+import { MaterialModule } from '../../material.module';
+
+import { LicenseJson, LicenseListComponent } from './license-list.component';
 
 describe('LicenseListComponent', () => {
   let component: LicenseListComponent;

@@ -5,8 +5,8 @@ import chai, { expect } from 'chai';
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { StatusCodes, getReasonPhrase } from 'http-status-codes';
-import { Response } from 'superagent';
+import { Response } from '@pia/lib-service-core';
+import { getReasonPhrase, StatusCodes } from 'http-status-codes';
 import { PostAnswerResponseDto } from '../../../src/controllers/public/dtos/postAnswerDto';
 
 export function publicApiMatchers(): void {
@@ -17,7 +17,7 @@ export function publicApiMatchers(): void {
       message?: string;
       errorCode?: string;
     }) {
-      const obj = this._obj as unknown as Response;
+      const obj = this._obj as unknown as Response<unknown>;
 
       new chai.Assertion(obj.body).to.deep.include({
         ...(error.errorCode ? { errorCode: error.errorCode } : {}),
@@ -30,7 +30,7 @@ export function publicApiMatchers(): void {
   );
 
   chai.Assertion.addMethod('failWithInvalidToken', function () {
-    const obj = this._obj as unknown as Response;
+    const obj = this._obj as unknown as Response<unknown>;
 
     new chai.Assertion(obj).to.failWithError({
       statusCode: StatusCodes.UNAUTHORIZED,
@@ -42,7 +42,7 @@ export function publicApiMatchers(): void {
   chai.Assertion.addMethod(
     'failWithNoStudyAccessFor',
     function (studyName: string) {
-      const obj = this._obj as unknown as Response;
+      const obj = this._obj as unknown as Response<unknown>;
 
       new chai.Assertion(obj).to.failWithError({
         statusCode: StatusCodes.FORBIDDEN,
@@ -55,7 +55,7 @@ export function publicApiMatchers(): void {
   chai.Assertion.addMethod(
     'failWithStudyNotFound',
     function (studyName: string) {
-      const obj = this._obj as unknown as Response;
+      const obj = this._obj as unknown as Response<unknown>;
 
       new chai.Assertion(obj).to.failWithError({
         statusCode: StatusCodes.NOT_FOUND,
@@ -67,7 +67,7 @@ export function publicApiMatchers(): void {
   chai.Assertion.addMethod(
     'failWithInvalidPayload',
     function (andInclude: string) {
-      const obj = this._obj as unknown as Response;
+      const obj = this._obj as unknown as Response<unknown>;
 
       new chai.Assertion(obj).to.failWithError({
         statusCode: StatusCodes.UNPROCESSABLE_ENTITY,
@@ -89,8 +89,8 @@ export function publicApiMatchers(): void {
       const body = this._obj as unknown as PostAnswerResponseDto[];
 
       for (let index = 0; index < body.length; index++) {
-        const expected = expectedAnswers[`${index}`];
-        const answer = body[`${index}`];
+        const expected = expectedAnswers[index]!;
+        const answer = body[index]!;
         const assertMessage = `answer #${index + 1} | ${answer.type}`;
 
         expect(answer.questionVariableName).to.equal(

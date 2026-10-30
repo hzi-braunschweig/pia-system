@@ -5,17 +5,19 @@
  */
 
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { PersonalDataService } from 'src/app/psa.app.core/providers/personaldata-service/personaldata-service';
+import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { AlertService } from '../../_services/alert.service';
-import { Observable } from 'rxjs';
 import { Router } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
-import { ProbandService } from '../../psa.app.core/providers/proband-service/proband.service';
+import { Observable } from 'rxjs';
+
+import { PersonalDataService } from 'src/app/psa.app.core/providers/personaldata-service/personaldata-service';
+
 import { DialogPopUpComponent } from '../../_helpers/dialog-pop-up';
+import { AlertService } from '../../_services/alert.service';
 import { AccountStatusPipe } from '../../pipes/account-status.pipe';
+import { ProbandService } from '../../psa.app.core/providers/proband-service/proband.service';
 
 export interface TableRow {
   id: number;

@@ -102,13 +102,16 @@
           <mat-header-cell *matHeaderCellDef></mat-header-cell>
           <mat-cell *matCellDef="let row">
             <button
+              id="view-compliance-button"
               (click)="showComplianceDetails(row.id)"
               color="accent"
               class="btn-view-compliance"
               mat-icon-button
             >
               <mat-icon>remove_red_eye</mat-icon>
-              <label>{{ 'COMPLIANCE.COMPLIANCE' | translate }}</label>
+              <label for="view-compliance-button">{{
+                'COMPLIANCE.COMPLIANCE' | translate
+              }}</label>
             </button>
           </mat-cell>
         </ng-container>

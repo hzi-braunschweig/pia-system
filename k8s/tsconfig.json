@@ -23,7 +23,7 @@
     "stripInternal": true,
     "target": "ES2017",
     "types": ["jest", "node"],
-    "sourceRoot": "src/",
+    "rootDir": "./src",
     "outDir": "dist"
   },
   "include": ["src/**/*.ts", "imports/*.ts"],

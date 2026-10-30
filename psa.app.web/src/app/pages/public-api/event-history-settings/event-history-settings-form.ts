@@ -5,6 +5,7 @@
  */
 
 import { AbstractControl } from '@angular/forms';
+
 import { EventHistorySettingsDto } from './event-history-settings.dto';
 
 export interface EventHistorySettingsForm {

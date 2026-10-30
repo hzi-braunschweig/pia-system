@@ -5,15 +5,18 @@
  */
 
 import { ComponentFixture, fakeAsync, tick } from '@angular/core/testing';
-import { ProbandsUntersuchungsteamComponent } from './probands-untersuchungsteam.component';
-import { Router } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { MockBuilder, MockRender } from 'ng-mocks';
 import { Subject } from 'rxjs';
+
 import { AppModule } from '../../../app.module';
-import { ProbandsListModule } from '../../../features/probands-list/probands-list.module';
 import { DialogNewProbandComponent } from '../../../dialogs/new-proband-dialog/new-proband-dialog';
+import { ProbandsListModule } from '../../../features/probands-list/probands-list.module';
+
+import { ProbandsUntersuchungsteamComponent } from './probands-untersuchungsteam.component';
+
 import SpyObj = jasmine.SpyObj;
 
 describe('ProbandsUntersuchungsteamComponent', () => {

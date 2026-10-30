@@ -2,7 +2,7 @@ include:
   - local: ci/rules.yml
 
 renovate:
-  image: renovate/renovate:42.13.3@sha256:5cdea7e2aadccbfe7fcf3451a53d037a27bc5463be4231b6109e10a2ab822a40
+  image: renovate/renovate:43.185.0@sha256:41a9a6a7fa9f42dc02df4100af490f8acd02cfabee0e79d322b934a41ff07d16
   stage: deploy
   extends: .no-cpu-request
   resource_group: renovate

@@ -4,12 +4,18 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import path from 'path';
+
+import JSZip from 'jszip';
+import short from 'short-uuid';
+
 import {
-  ProfessionalUser,
-  UserCredentials,
-  createProfessionalUser,
-  loginProfessional,
-} from '../../support/user.commands';
+  ADMIN_APP_URL,
+  PROBAND_APP_URL,
+  VALID_TEST_PASSWORD,
+} from 'cypress/support/constants';
+import { CreateProbandRequest } from 'src/app/psa.app.core/models/proband';
+
 import {
   RandomStudy,
   changePassword,
@@ -21,18 +27,13 @@ import {
   generateRandomStudy,
   getCredentialsForProbandByUsername,
   login,
-  logout,
 } from '../../support/commands';
-
-import short from 'short-uuid';
-import path from 'path';
-import JSZip from 'jszip';
-import { CreateProbandRequest } from 'src/app/psa.app.core/models/proband';
 import {
-  ADMIN_APP_URL,
-  PROBAND_APP_URL,
-  VALID_TEST_PASSWORD,
-} from 'cypress/support/constants';
+  ProfessionalUser,
+  UserCredentials,
+  createProfessionalUser,
+  loginProfessional,
+} from '../../support/user.commands';
 
 const translator = short();
 
@@ -125,7 +126,7 @@ describe('Release Test, role: "EinwilligungsManager", Consent', () => {
     // fill out consent as tn
     cy.visit(PROBAND_APP_URL);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, VALID_TEST_PASSWORD);
+    changePassword(VALID_TEST_PASSWORD);
 
     cy.get('[data-e2e="e2e-consent-name-firstname"]')
       .find('input')
@@ -177,7 +178,7 @@ describe('Release Test, role: "EinwilligungsManager", Consent', () => {
     cy.get('[data-e2e="e2e-compliance-edit-ok-button"]').click();
 
     // download compliances.csv
-    logout(true);
+    cy.logoutParticipant();
     cy.visit(ADMIN_APP_URL);
     login(ewCredentials.username, ewCredentials.password);
     cy.intercept('**/api/v1/user/studies').as('getStudies');

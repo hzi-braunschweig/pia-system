@@ -25,10 +25,13 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MockComponent, MockProvider } from 'ng-mocks';
+
 import { SampleTrackingService } from 'src/app/psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+
 import { MarkdownEditorComponent } from '../../features/markdown-editor/markdown-editor.component';
 
 import { DialogMarkdownLabresultEditorComponent } from './dialog-markdown-labresult-editor.component';
+
 import createSpyObj = jasmine.createSpyObj;
 import SpyObj = jasmine.SpyObj;
 

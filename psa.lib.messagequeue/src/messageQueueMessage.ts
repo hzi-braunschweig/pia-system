@@ -105,10 +105,6 @@ export interface QuestionnaireInstanceExpiredMessage {
   };
 }
 
-export interface FeedbackStatisticConfigurationUpdatedMessage {
-  configurationId: number;
-}
-
 export type MessageQueueMessage =
   | ProbandCreatedMessage
   | ProbandDeletedMessage
@@ -122,8 +118,7 @@ export type MessageQueueMessage =
   | QuestionnaireInstanceActivatedMessage
   | QuestionnaireInstanceExpiredMessage
   | QuestionnaireInstanceAnsweringStartedMessage
-  | QuestionnaireInstanceReleasedMessage
-  | FeedbackStatisticConfigurationUpdatedMessage;
+  | QuestionnaireInstanceReleasedMessage;
 
 export interface MessageTopicMap {
   [MessageQueueTopic.PROBAND_CREATED]: ProbandCreatedMessage;
@@ -141,9 +136,6 @@ export interface MessageTopicMap {
   [MessageQueueTopic.QUESTIONNAIRE_INSTANCE_EXPIRED]: QuestionnaireInstanceExpiredMessage;
   [MessageQueueTopic.QUESTIONNAIRE_INSTANCE_ANSWERING_STARTED]: QuestionnaireInstanceAnsweringStartedMessage;
   [MessageQueueTopic.QUESTIONNAIRE_INSTANCE_RELEASED]: QuestionnaireInstanceReleasedMessage;
-
-  [MessageQueueTopic.FEEDBACKSTATISTIC_CONFIGURATION_UPDATED]: FeedbackStatisticConfigurationUpdatedMessage;
-  [MessageQueueTopic.FEEDBACKSTATISTIC_OUTDATED]: void;
 
   [MessageQueueTopic.JOB_EVENTHISTORY_CLEANUP_EVENTS]: void;
 }

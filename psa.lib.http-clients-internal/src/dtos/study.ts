@@ -23,6 +23,7 @@ export interface StudyInternalDto {
   has_total_opposition: boolean | null;
   has_compliance_opposition: boolean | null;
   has_logging_opt_in: boolean | null;
+  has_information_portal_enabled: boolean | null;
 }
 
 export type StudyStatus = 'active' | 'deletion_pending' | 'deleted';

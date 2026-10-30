@@ -4,36 +4,40 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import 'reflect-metadata';
-import { DataSource, DataSourceOptions } from 'typeorm';
-import { config } from './config';
-import pgPromise, { IDatabase } from 'pg-promise';
 import {
   createTransactionRunner,
   DbConnectionGetterFn,
   RepositoryHelper,
   TransactionRunnerFn,
 } from '@pia/lib-service-core';
-import { QuestionnaireInstance } from './entities/questionnaireInstance';
-import { Questionnaire } from './entities/questionnaire';
-import { Question } from './entities/question';
+import pgPromise, { IDatabase } from 'pg-promise';
+import 'reflect-metadata';
+import { DataSource, DataSourceOptions } from 'typeorm';
+import util from 'node:util';
+import { config } from './config';
+import { Answer } from './entities/answer';
 import { AnswerOption } from './entities/answerOption';
 import { Condition } from './entities/condition';
-import { Answer } from './entities/answer';
-import util from 'util';
+import { Question } from './entities/question';
+import { Questionnaire } from './entities/questionnaire';
+import { QuestionnaireInstance } from './entities/questionnaireInstance';
+import { QuestionnaireInstanceOrigin } from './entities/questionnaireInstanceOrigin';
+import { QuestionnaireInstanceQueue } from './entities/questionnaireInstanceQueue';
 import { UserFile } from './entities/userFile';
 import { RenameLabelToVariableName1668436755983 } from './migrations/1668436755983-RenameLabelToVariableName';
 import { AddCustomName1705593083327 } from './migrations/1705593083327-AddCustomName';
 import { AddHelpText1710161762375 } from './migrations/1710161762375-AddHelpText';
-import { AddNotificationLinkToOverview1718963386491 } from './migrations/1718963386491-AddNotificationLinkToOverview';
 import { AddSortOrder1718022737421 } from './migrations/1718022737421-AddSortOrder';
-import { CreateQuestionnaireInstanceOrigins1723188490598 } from './migrations/1723188490598-CreateQuestionnaireInstanceOrigins';
-import { QuestionnaireInstanceOrigin } from './entities/questionnaireInstanceOrigin';
-import { QuestionnaireInstanceQueue } from './entities/questionnaireInstanceQueue';
+import { AddNotificationLinkToOverview1718963386491 } from './migrations/1718963386491-AddNotificationLinkToOverview';
 import { AddUseAutocompleteToAnswerOptions1721410716900 } from './migrations/1721410716900-AddUseAutocompleteToAnswerOptions';
+import { CreateQuestionnaireInstanceOrigins1723188490598 } from './migrations/1723188490598-CreateQuestionnaireInstanceOrigins';
 import { SnakeNamingStrategyWithPlural } from './util/snakeNamingStrategyWithPlural';
+import { AddExportIndex1765701153832 } from './migrations/1765701153832-AddExportIndex';
 
-const pgp = pgPromise({ capSQL: true, noLocking: config.isTestMode });
+const pgp: pgPromise.IMain = pgPromise({
+  capSQL: true,
+  noLocking: config.isTestMode,
+});
 // eslint-disable-next-line @typescript-eslint/no-magic-numbers
 const defaultStatementTimeout = 60 * 60 * 1000; // 1 hour
 
@@ -75,6 +79,7 @@ export const dataSourceOptions: DataSourceOptions = {
     AddSortOrder1718022737421,
     AddUseAutocompleteToAnswerOptions1721410716900,
     CreateQuestionnaireInstanceOrigins1723188490598,
+    AddExportIndex1765701153832,
   ],
 };
 

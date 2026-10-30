@@ -4,19 +4,21 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { TestBed } from '@angular/core/testing';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
-import { UserService } from './user.service';
-import { StudyAccess } from '../../models/studyAccess';
-import { ProfessionalAccount } from '../../models/professionalAccount';
-import { Study } from '../../models/study';
 import {
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+
+import { ProfessionalAccount } from '../../models/professionalAccount';
+import { Study } from '../../models/study';
+import { StudyAccess } from '../../models/studyAccess';
+
+import { UserService } from './user.service';
 
 describe('UserService', () => {
   let httpMock: HttpTestingController;

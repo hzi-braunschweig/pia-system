@@ -77,7 +77,7 @@ describe('Parse Placeholders Filter', () => {
     const templatePipelineDocument = createTemplatePipelineDocument();
     const result = parsePlaceholdersFilter(templatePipelineDocument);
 
-    expect(result.segments[4].content).to.equal('do_not_touch');
+    expect(result.segments[4]?.content).to.equal('do_not_touch');
   });
 
   function createTemplatePipelineDocument() {

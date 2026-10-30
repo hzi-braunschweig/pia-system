@@ -1,11 +1,21 @@
 {
   "root": true,
-  "ignorePatterns": ["dist/*", "node_modules/*", ".angular"],
+  "ignorePatterns": [
+    "dist/*",
+    "node_modules/*",
+    ".angular",
+    "coverage/*",
+    "out-tsc/*",
+    "scripts/*"
+  ],
   "env": {
-    "commonjs": true,
     "es2020": true
   },
-  "extends": ["eslint:recommended", "prettier"],
+  "extends": [
+    "eslint:recommended",
+    "plugin:eslint-comments/recommended",
+    "prettier"
+  ],
   "rules": {
     "no-console": "off",
     "no-var": "error",
@@ -28,10 +38,14 @@
       "files": ["src/**/*.ts", "cypress/**/*.ts"],
       "parser": "@typescript-eslint/parser",
       "parserOptions": {
-        "project": ["./tsconfig.json", "./cypress/tsconfig.json"],
-        "createDefaultProgram": true
+        "projectService": true
       },
-      "plugins": ["@typescript-eslint", "security", "import"],
+      "plugins": [
+        "@typescript-eslint",
+        "security",
+        "import",
+        "eslint-comments"
+      ],
       "settings": {
         "import/resolver": {
           "typescript": true,
@@ -42,6 +56,7 @@
         "plugin:@typescript-eslint/recommended",
         "plugin:@typescript-eslint/recommended-requiring-type-checking",
         "plugin:import/recommended",
+        "plugin:import/typescript",
         "plugin:security/recommended-legacy",
         "plugin:@angular-eslint/recommended",
         "plugin:@angular-eslint/template/process-inline-templates",
@@ -65,9 +80,9 @@
           }
         ],
 
-        "@typescript-eslint/array-type": ["warn", { "default": "array" }],
+        "@typescript-eslint/array-type": ["error", { "default": "array" }],
         "@typescript-eslint/consistent-indexed-object-style": [
-          "warn",
+          "error",
           "record"
         ],
         "@typescript-eslint/consistent-type-assertions": [
@@ -77,30 +92,32 @@
             "objectLiteralTypeAssertions": "allow-as-parameter"
           }
         ],
-        "@typescript-eslint/consistent-type-definitions": ["warn", "interface"],
+        "@typescript-eslint/consistent-type-definitions": [
+          "error",
+          "interface"
+        ],
         "@typescript-eslint/explicit-function-return-type": [
           "warn",
           { "allowHigherOrderFunctions": false }
         ],
         "@typescript-eslint/explicit-member-accessibility": ["warn"],
-        "@typescript-eslint/member-ordering": ["warn"],
         "@typescript-eslint/no-require-imports": ["error"],
-        "@typescript-eslint/no-unnecessary-boolean-literal-compare": ["warn"],
-        // "@typescript-eslint/no-unnecessary-condition": ["error"], // needs strictNullChecks tsconfig
+        "@typescript-eslint/no-unnecessary-boolean-literal-compare": ["error"],
+        "@typescript-eslint/no-unnecessary-condition": ["warn"],
         "@typescript-eslint/non-nullable-type-assertion-style": ["error"],
         "@typescript-eslint/prefer-for-of": ["error"],
         "@typescript-eslint/prefer-enum-initializers": ["warn"],
-        "@typescript-eslint/prefer-includes": ["warn"],
-        "@typescript-eslint/prefer-nullish-coalescing": ["off"],
-        "@typescript-eslint/prefer-optional-chain": ["warn"],
-        "@typescript-eslint/prefer-readonly": ["warn"],
+        "@typescript-eslint/prefer-includes": ["error"],
+        "@typescript-eslint/prefer-nullish-coalescing": ["warn"],
+        "@typescript-eslint/prefer-optional-chain": ["error"],
+        "@typescript-eslint/prefer-readonly": ["error"],
         "@typescript-eslint/prefer-reduce-type-parameter": ["error"],
         "@typescript-eslint/prefer-string-starts-ends-with": ["error"],
-        "@typescript-eslint/promise-function-async": ["warn"],
+        "@typescript-eslint/promise-function-async": ["error"],
         "@typescript-eslint/typedef": ["error"],
         "@typescript-eslint/unified-signatures": ["error"],
         "@typescript-eslint/dot-notation": [
-          "warn",
+          "error",
           { "allowIndexSignaturePropertyAccess": true }
         ],
         "@typescript-eslint/no-dupe-class-members": ["error"],
@@ -124,6 +141,27 @@
           { "functions": false }
         ],
         "@typescript-eslint/no-useless-constructor": ["warn"],
+        "@angular-eslint/prefer-on-push-component-change-detection": ["warn"],
+        "import/no-duplicates": ["error"],
+        "import/newline-after-import": ["error"],
+        "import/no-cycle": ["warn", { "maxDepth": 3 }],
+        "import/order": [
+          "error",
+          {
+            "alphabetize": { "order": "asc", "caseInsensitive": true },
+            "newlines-between": "always",
+            "groups": [
+              "builtin",
+              "external",
+              "internal",
+              "parent",
+              "sibling",
+              "index",
+              "object",
+              "type"
+            ]
+          }
+        ],
         "no-restricted-imports": [
           "error",
           {
@@ -141,49 +179,80 @@
           }
         ],
 
-        // rules changed from default (should be fixed) sorted by number of occurrences
-        // the commented ones are custom rules from above wich currently cannot be activated with "error"
-        // "@typescript-eslint/consistent-indexed-object-style":["warn"], // 2
-        // "@typescript-eslint/array-type":["warn"], // 3
-        // "@typescript-eslint/no-loop-func":["warn"], // 3
-        // "@typescript-eslint/no-unnecessary-boolean-literal-compare": ["warn"], // 3
-        // "@typescript-eslint/no-useless-constructor": ["warn"], // 4
-        // "@typescript-eslint/no-shadow":["warn"], // 6
+        // The following rules are currently set to non-blocking, because the legacy code still has issues with them.
+        // - Regular lines are changed from default
+        // - Commented lines are explicit rules from above
+        // Implementing new code or working on legacy code you should fix all warnings on your way.
+        // Then and now check the rules and turn them back on, if they are fixed:
+        // 1. replace all "warn" with "error"
+        // 2. pnpm run lint -o lint-output.json -f json
+        // 3. check the lint-output.json with./scripts/count-lint-rules.js
+        // 4. compare the result
+
+        // "@typescript-eslint/no-useless-constructor": ["warn"], // 5
+        // "@typescript-eslint/no-loop-func": ["warn"], // 5
         // "@typescript-eslint/prefer-enum-initializers": ["warn"], // 6
-        // "@typescript-eslint/consistent-type-definitions":["warn"], // 9
-        "@typescript-eslint/no-unused-expressions": ["warn"], // 9
-        // "@typescript-eslint/prefer-includes":["warn"], // 9
+        // "@typescript-eslint/no-use-before-define": ["warn"], // 7
+        // "@typescript-eslint/no-shadow": ["warn"], // 8
+        "@typescript-eslint/no-unused-expressions": ["warn"], // 13
+        // "@angular-eslint/component-selector": ["warn"], // 15
+        // "@typescript-eslint/consistent-type-assertions": ["warn"], // 21
         "@typescript-eslint/no-unsafe-enum-comparison": ["warn"], // 24
-        // "@typescript-eslint/prefer-optional-chain":["warn"], // 25
-        "@typescript-eslint/no-unsafe-return": ["warn"], // 29
-        "@typescript-eslint/require-await": ["warn"], // 44
-        "@typescript-eslint/no-misused-promises": ["warn"], // 53
-        "@typescript-eslint/no-unused-vars": ["warn"], // 67
-        // "@typescript-eslint/explicit-function-return-type": ["warn"], // 69
-        "@typescript-eslint/no-explicit-any": ["warn"], // 88
-        // "@typescript-eslint/dot-notation": ["warn"], // 104
-        // "@typescript-eslint/promise-function-async":["warn"], // 105
-        "import/named": ["warn"], // 140
-        "@typescript-eslint/no-floating-promises": ["warn"], // 147
-        "@typescript-eslint/no-unsafe-argument": ["warn"], // 225
-        // "@typescript-eslint/member-ordering":["warn"], // 243
-        // "@typescript-eslint/prefer-readonly": ["warn"], // 299
-        // "@typescript-eslint/no-use-before-define":["warn"], // 330
-        // "@typescript-eslint/prefer-nullish-coalescing": ["off"], // 360 // needs strictNullChecks tsconfig
-        "@typescript-eslint/no-unsafe-assignment": ["warn"], // 408
-        "@typescript-eslint/unbound-method": ["warn", { "ignoreStatic": true }], // 418
-        "@typescript-eslint/no-unsafe-member-access": ["warn"], // 474
-        // "@typescript-eslint/explicit-member-accessibility": ["warn"], // 877
-        // "@typescript-eslint/no-magic-numbers":["warn"], // 988
-        "@typescript-eslint/no-unsafe-call": ["warn"], // 1162
-        "@angular-eslint/prefer-standalone": ["warn"] // 122
+        // "@typescript-eslint/prefer-nullish-coalescing": ["warn"], // 32
+        "@typescript-eslint/no-unsafe-return": ["warn"], // 33
+        "@typescript-eslint/no-unused-vars": ["warn"], // 34
+        "@typescript-eslint/require-await": ["warn"], // 48
+        "@typescript-eslint/no-misused-promises": ["warn"], // 49
+        "@typescript-eslint/no-floating-promises": ["warn"], // 64
+        "@typescript-eslint/no-explicit-any": ["warn"], // 86
+        // "@typescript-eslint/explicit-function-return-type": ["warn"], // 86
+        "@angular-eslint/prefer-standalone": ["warn"], // 115
+        // "@angular-eslint/prefer-on-push-component-change-detection": ["warn"], // 120
+        "@typescript-eslint/unbound-method": ["warn"], // 126
+        // "@typescript-eslint/no-unnecessary-condition": ["warn"], // 193
+        // "@typescript-eslint/no-magic-numbers": ["warn"], // 203
+        "@typescript-eslint/no-unsafe-call": ["warn"], // 216
+        "@typescript-eslint/no-unsafe-argument": ["warn"], // 255
+        "@typescript-eslint/no-unsafe-assignment": ["warn"], // 417
+        "@typescript-eslint/no-unsafe-member-access": ["warn"] // 587
+        // "@typescript-eslint/explicit-member-accessibility": ["warn"] // 794
       }
     },
     {
-      "files": ["src/**/*.html"],
-      "extends": ["plugin:@angular-eslint/template/recommended"],
+      "files": ["src/**/*.spec.ts"],
       "rules": {
-        "@angular-eslint/template/eqeqeq": ["warn"]
+        // Test-idiomatic false positives: jasmine spies are bound, and
+        // fire-and-forget calls in fakeAsync are flushed by tick(). Magic
+        // numbers in fixtures/assertions are the data under test.
+        "@typescript-eslint/unbound-method": "off",
+        "@typescript-eslint/no-floating-promises": "off",
+        "@typescript-eslint/no-magic-numbers": "off"
+      }
+    },
+    {
+      "files": ["cypress/**/*.ts"],
+      "extends": ["plugin:cypress/recommended"],
+      "plugins": ["cypress"],
+      "env": {
+        "cypress/globals": true
+      },
+      "rules": {
+        "@typescript-eslint/no-unused-expressions": "off",
+        "cypress/unsafe-to-chain-command": "warn",
+        "cypress/no-unnecessary-waiting": "warn"
+      }
+    },
+    {
+      "files": ["*.html"],
+      "extends": [
+        "plugin:@angular-eslint/template/recommended",
+        "plugin:@angular-eslint/template/accessibility"
+      ],
+      "rules": {
+        // currently set to non-blocking, see above
+        "@angular-eslint/template/interactive-supports-focus": ["warn"], // 5
+        "@angular-eslint/template/click-events-have-key-events": ["warn"], // 5
+        "@angular-eslint/template/eqeqeq": ["warn"] // 69
       }
     }
   ]

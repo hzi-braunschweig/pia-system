@@ -4,18 +4,17 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import fetchMocker from 'fetch-mock';
-import { StatusCodes } from 'http-status-codes';
 import chai, { expect } from 'chai';
 import chaiAsPromised from 'chai-as-promised';
+import fetchMocker from 'fetch-mock';
+import { StatusCodes } from 'http-status-codes';
 import { createSandbox } from 'sinon';
 import { Readable } from 'stream';
 
-import { HttpClient } from '../core/httpClient';
-import { QuestionnaireserviceClient } from './questionnaireserviceClient';
-import { CreateQuestionnaireInstanceInternalDto } from '../dtos/questionnaireInstance';
 import * as os from 'os';
-import ReadableStream = NodeJS.ReadableStream;
+import { HttpClient } from '../core/httpClient';
+import { CreateQuestionnaireInstanceInternalDto } from '../dtos/questionnaireInstance';
+import { QuestionnaireserviceClient } from './questionnaireserviceClient';
 
 chai.use(chaiAsPromised);
 
@@ -356,7 +355,7 @@ describe('QuestionnaireserviceClient', () => {
     });
   });
 
-  function createAnswersReadable(): ReadableStream {
+  function createAnswersReadable(): NodeJS.ReadableStream {
     function* generate(): Generator<string> {
       yield JSON.stringify({
         questionnaireId: 123,

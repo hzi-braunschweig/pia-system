@@ -5,8 +5,9 @@
  */
 
 import { HttpHandlerFn, HttpHeaders, HttpRequest } from '@angular/common/http';
-import { contentTypeInterceptor } from './content-type-interceptor';
 import { of } from 'rxjs';
+
+import { contentTypeInterceptor } from './content-type-interceptor';
 
 describe('contentTypeInterceptor', () => {
   it('should add a default Content-Type header if none is set', () => {

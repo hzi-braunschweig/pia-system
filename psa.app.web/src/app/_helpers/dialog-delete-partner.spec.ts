@@ -4,15 +4,18 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { UserService } from '../psa.app.core/providers/user-service/user.service';
-import { AppModule } from '../app.module';
 import { fakeAsync, tick } from '@angular/core/testing';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+
+import { AppModule } from '../app.module';
+import { UserService } from '../psa.app.core/providers/user-service/user.service';
+
 import {
   DialogDeletePartnerComponent,
   DialogDeletePartnerData,
 } from './dialog-delete-partner';
+
 import SpyObj = jasmine.SpyObj;
 import createSpyObj = jasmine.createSpyObj;
 import createSpy = jasmine.createSpy;

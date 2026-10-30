@@ -10,12 +10,15 @@ import {
   TestBed,
   tick,
 } from '@angular/core/testing';
-import { ProbandsComponent } from './probands.component';
 import { By } from '@angular/platform-browser';
 import { MockBuilder } from 'ng-mocks';
-import { AppModule } from '../../../app.module';
-import SpyObj = jasmine.SpyObj;
+
 import { CurrentUser } from '../../../_services/current-user.service';
+import { AppModule } from '../../../app.module';
+
+import { ProbandsComponent } from './probands.component';
+
+import SpyObj = jasmine.SpyObj;
 
 describe('ProbandsComponent', () => {
   let fixture: ComponentFixture<ProbandsComponent>;

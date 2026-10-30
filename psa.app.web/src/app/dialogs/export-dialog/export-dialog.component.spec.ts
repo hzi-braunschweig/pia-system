@@ -4,13 +4,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { DialogExportDataComponent } from './export-dialog.component';
 import {
   ComponentFixture,
   fakeAsync,
   TestBed,
   tick,
 } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatOption } from '@angular/material/core';
@@ -25,27 +25,35 @@ import {
   MatDialogRef,
   MatDialogTitle,
 } from '@angular/material/dialog';
-import { MatError, MatFormField } from '@angular/material/form-field';
+import {
+  MatError,
+  MatFormField,
+  MatHint,
+  MatLabel,
+} from '@angular/material/form-field';
 import { MatGridList, MatGridTile } from '@angular/material/grid-list';
 import { MatSelect } from '@angular/material/select';
-import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
-import { AlertService } from '../../_services/alert.service';
-import { MockComponent, MockDirective, MockModule, MockPipe } from 'ng-mocks';
-import { ReactiveFormsModule } from '@angular/forms';
-import { LoadingSpinnerComponent } from '../../features/loading-spinner/loading-spinner.component';
+import { By } from '@angular/platform-browser';
 import { TranslatePipe } from '@ngx-translate/core';
-import { MatSelectSearchComponent } from '../../features/mat-select-search/mat-select-search.component';
+import Keycloak from 'keycloak-js';
+import { MockComponent, MockDirective, MockModule, MockPipe } from 'ng-mocks';
+
+import { AlertService } from '../../_services/alert.service';
+import { CurrentUser } from '../../_services/current-user.service';
+import { LoadingSpinnerComponent } from '../../features/loading-spinner/loading-spinner.component';
 import { MatOptionSelectAllComponent } from '../../features/mat-option-select-all/mat-option-select-all.component';
+import { MatSelectSearchComponent } from '../../features/mat-select-search/mat-select-search.component';
+import { createProband } from '../../psa.app.core/models/instance.helper.spec';
 import {
   Questionnaire,
   QuestionnaireListResponse,
 } from '../../psa.app.core/models/questionnaire';
-import { By } from '@angular/platform-browser';
-import { createProband } from '../../psa.app.core/models/instance.helper.spec';
 import { ProbandService } from '../../psa.app.core/providers/proband-service/proband.service';
-import { CurrentUser } from '../../_services/current-user.service';
+import { QuestionnaireService } from '../../psa.app.core/providers/questionnaire-service/questionnaire-service';
+
+import { DialogExportDataComponent } from './export-dialog.component';
+
 import SpyObj = jasmine.SpyObj;
-import Keycloak from 'keycloak-js';
 
 describe('DialogExportDataComponent', () => {
   let component: DialogExportDataComponent;
@@ -111,6 +119,8 @@ describe('DialogExportDataComponent', () => {
         MockComponent(MatSelectSearchComponent),
         MockComponent(MatOption),
         MockDirective(MatError),
+        MockDirective(MatLabel),
+        MockDirective(MatHint),
         MockComponent(MatOptionSelectAllComponent),
         MockComponent(MatCheckbox),
         MockDirective(MatDialogActions),

@@ -9,9 +9,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
 import { NotificationService } from 'src/app/psa.app.core/providers/notification-service/notification-service';
-import { NotificationPresenter } from '../../_services/notification-presenter.service';
 import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
+
 import { CurrentUser } from '../../_services/current-user.service';
+import { NotificationPresenter } from '../../_services/notification-presenter.service';
 
 @Component({
   templateUrl: 'home.component.html',

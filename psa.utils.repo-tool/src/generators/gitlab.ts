@@ -14,12 +14,14 @@ interface GitlabCiModules {
     list: {
       docker: string;
       lint: string;
+      typescript: string;
       install: string;
       unit: string;
       int: string;
     };
     array: {
       lint: string[];
+      typescript: string[];
       unit: string[];
       int: string[];
       e2e: string[];
@@ -51,6 +53,7 @@ export class GitlabCI {
         list: {
           docker: jobs.docker.map((job) => job.name).join(' '),
           lint: jobs.lint.join(' '),
+          typescript: jobs.typescript.join(' '),
           install: jobs.docker
             .filter((job) => job.npmInstall)
             .map((job) => job.name)
@@ -63,6 +66,7 @@ export class GitlabCI {
           e2e: jobs.testE2e,
           unit: jobs.testUnit,
           lint: jobs.lint,
+          typescript: jobs.typescript,
           openapi: jobs.openApi,
         },
       },

@@ -35,7 +35,8 @@ INSERT INTO pending_study_changes(id, requested_by, requested_for, study_id, des
                                   has_total_opposition_from, has_total_opposition_to, has_compliance_opposition_from,
                                   has_compliance_opposition_to, pseudonym_prefix_from, pseudonym_prefix_to,
                                   pseudonym_suffix_length_from, pseudonym_suffix_length_to, has_logging_opt_in_from,
-                                  has_logging_opt_in_to)
+                                  has_logging_opt_in_to, has_information_portal_enabled_from,
+                                  has_information_portal_enabled_to)
 VALUES (88888888, 'qtest-forscher1', 'qtest-forscher2', 'QTestStudy3', 'QTestStudy3 Beschreibung',
         'QTestStudy3 Beschreibung Changed', FALSE, TRUE, NULL, NULL, 0, 0, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE,
-        FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, NULL, NULL, FALSE, TRUE);
+        FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, TRUE, NULL, NULL, FALSE, TRUE, FALSE, TRUE);

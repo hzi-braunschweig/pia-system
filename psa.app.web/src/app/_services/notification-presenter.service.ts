@@ -7,10 +7,12 @@
 import { Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { NotificationDto } from '../psa.app.core/models/notification';
-import { CurrentUser } from './current-user.service';
 import { filter } from 'rxjs/operators';
+
 import { DialogNotificationComponent } from '../dialogs/dialog-notification/dialog-notification.component';
+import { NotificationDto } from '../psa.app.core/models/notification';
+
+import { CurrentUser } from './current-user.service';
 
 @Injectable()
 export class NotificationPresenter {

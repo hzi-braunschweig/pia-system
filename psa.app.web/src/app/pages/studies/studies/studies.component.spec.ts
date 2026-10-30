@@ -5,38 +5,45 @@
  */
 
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { MockBuilder } from 'ng-mocks';
-import { AppModule } from 'src/app/app.module';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ComponentFixture,
   fakeAsync,
   TestBed,
   tick,
 } from '@angular/core/testing';
-import { StudiesComponent } from './studies.component';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatSortModule } from '@angular/material/sort';
+import { By } from '@angular/platform-browser';
 import {
   ActivatedRoute,
   ActivatedRouteSnapshot,
   convertToParamMap,
   ParamMap,
 } from '@angular/router';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorModule } from '@angular/material/paginator';
-import { MatSortModule } from '@angular/material/sort';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
-import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
-import { createStudy } from '../../../psa.app.core/models/instance.helper.spec';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MockBuilder } from 'ng-mocks';
 import { NEVER, Subject } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
+
+import { AppModule } from 'src/app/app.module';
+
+import { CurrentUser } from '../../../_services/current-user.service';
+import {
+  createPendingStudyChange,
+  createStudy,
+} from '../../../psa.app.core/models/instance.helper.spec';
 import { SpecificHttpError } from '../../../psa.app.core/models/specificHttpError';
+import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
+import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
 import { StudyChangeService } from '../study-change.service';
+
+import { StudiesComponent } from './studies.component';
+
 import SpyObj = jasmine.SpyObj;
 import Spy = jasmine.Spy;
 import createSpyObj = jasmine.createSpyObj;
-import { CurrentUser } from '../../../_services/current-user.service';
-import { By } from '@angular/platform-browser';
 
 describe('StudiesComponent', () => {
   let fixture: ComponentFixture<StudiesComponent>;
@@ -57,13 +64,13 @@ describe('StudiesComponent', () => {
     // Provider and Services
     snapshot = createSpyObj<ActivatedRouteSnapshot>(
       'ActivatedRouteSnapshot',
-      undefined,
+      [],
       ['queryParamMap']
     );
     queryParamMapGetter = Object.getOwnPropertyDescriptor(
       snapshot,
       'queryParamMap'
-    ).get as Spy;
+    )?.get as Spy;
     authService = createSpyObj<AuthService>('AuthService', [
       'getPendingDeletion',
       'deletePendingStudyChange',
@@ -73,7 +80,11 @@ describe('StudiesComponent', () => {
       createStudy({ name: 'Teststudy1' }),
       createStudy({
         name: 'Teststudy2',
-        pendingStudyChange: { id: 1, requested_for: 'TestForscher' },
+        pendingStudyChange: createPendingStudyChange({
+          id: 1,
+          study_id: 'Teststudy2',
+          requested_for: 'TestForscher',
+        }),
       }),
     ]);
     afterClosedSubject = new Subject();
@@ -115,7 +126,7 @@ describe('StudiesComponent', () => {
   describe('init without params', () => {
     beforeEach(fakeAsync(() => {
       // Setup mocks before creating component
-      queryParamMapGetter.and.returnValue(convertToParamMap(undefined));
+      queryParamMapGetter.and.returnValue(convertToParamMap({}));
       createComponent();
       tick();
       fixture.detectChanges();
@@ -128,7 +139,7 @@ describe('StudiesComponent', () => {
       );
 
       // Act
-      createStudyButton.nativeElement.click();
+      (createStudyButton.nativeElement as HTMLElement).click();
 
       // Assert
       expect(studyChangeService.changeStudyAsSysAdmin).toHaveBeenCalled();

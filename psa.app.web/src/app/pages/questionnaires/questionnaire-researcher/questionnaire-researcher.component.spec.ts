@@ -4,47 +4,50 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { AppModule } from '../../../app.module';
+import { fakeAsync, tick } from '@angular/core/testing';
+import { MediaObserver } from '@angular/flex-layout';
+import {
+  MatDialog,
+  MatDialogConfig,
+  MatDialogRef,
+} from '@angular/material/dialog';
+import { By } from '@angular/platform-browser';
 import {
   ActivatedRoute,
   ActivatedRouteSnapshot,
   convertToParamMap,
   Router,
 } from '@angular/router';
-import { QuestionnaireService } from '../../../psa.app.core/providers/questionnaire-service/questionnaire-service';
-import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
-import { fakeAsync, tick } from '@angular/core/testing';
-import { QuestionnaireResearcherComponent } from './questionnaire-researcher.component';
 import { TranslateService } from '@ngx-translate/core';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+import { NEVER, of } from 'rxjs';
+
+import { AnswerType } from 'src/app/psa.app.core/models/answerType';
+
+import { DialogOkCancelComponent } from '../../../_helpers/dialog-ok-cancel';
 import {
-  MatDialog,
-  MatDialogConfig,
-  MatDialogRef,
-} from '@angular/material/dialog';
-import { MediaObserver } from '@angular/flex-layout';
+  DialogPopUpComponent,
+  DialogPopUpData,
+} from '../../../_helpers/dialog-pop-up';
 import { AlertService } from '../../../_services/alert.service';
+import { AppModule } from '../../../app.module';
 import {
   createAnswerOption,
   createQuestion,
   createQuestionnaire,
   createStudy,
 } from '../../../psa.app.core/models/instance.helper.spec';
-import { NEVER, of } from 'rxjs';
-import {
-  DialogPopUpComponent,
-  DialogPopUpData,
-} from '../../../_helpers/dialog-pop-up';
-import { DialogOkCancelComponent } from '../../../_helpers/dialog-ok-cancel';
 import {
   Condition,
   ConditionType,
 } from '../../../psa.app.core/models/questionnaire';
-import { By } from '@angular/platform-browser';
+import { QuestionnaireService } from '../../../psa.app.core/providers/questionnaire-service/questionnaire-service';
+import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
+
+import { QuestionnaireResearcherComponent } from './questionnaire-researcher.component';
 
 import createSpyObj = jasmine.createSpyObj;
 import SpyObj = jasmine.SpyObj;
-import { AnswerType } from 'src/app/psa.app.core/models/answerType';
 
 describe('QuestionnaireResearcherComponent', () => {
   let fixture: MockedComponentFixture;

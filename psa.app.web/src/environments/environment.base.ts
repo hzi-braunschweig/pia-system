@@ -17,7 +17,6 @@ export interface Environment extends BaseEnvironment {
   production: boolean;
   baseUrl: string;
   defaultLanguage: string;
-  isSormasEnabled: boolean;
   isDevelopmentSystem: boolean;
   isE2ETestSystem: boolean;
   authserver: KeycloakConfig;

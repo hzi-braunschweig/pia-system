@@ -114,6 +114,7 @@ describe('/admin/clients', () => {
           name: 'Test 1',
           secret: 'secret',
           studies: ['test-study-1', 'test-study-2'],
+          permissions: ['MDAT', 'METADATA'],
           createdAt: '2021-01-01',
         },
         {
@@ -121,6 +122,7 @@ describe('/admin/clients', () => {
           name: 'Test 2',
           secret: 'secret',
           studies: ['test-study-1', 'test-study-2'],
+          permissions: ['MDAT', 'METADATA'],
           createdAt: '2023-12-31',
         },
       ]);
@@ -197,7 +199,7 @@ describe('/admin/clients', () => {
 
     it('should return the created client', async () => {
       // Arrange
-      mockCreateApiClient(testSandbox);
+      mockCreateApiClient(testSandbox, []);
 
       // Act
       const response = await chai
@@ -207,6 +209,7 @@ describe('/admin/clients', () => {
         .send({
           name: 'Test 1',
           studies: ['test-study-1', 'test-study-2'],
+          permissions: [],
         });
 
       // Assert
@@ -216,7 +219,96 @@ describe('/admin/clients', () => {
         name: 'Test 1',
         secret: 'secret',
         studies: ['test-study-1', 'test-study-2'],
+        permissions: [],
         createdAt: '2024-01-01',
+      });
+    });
+
+    it('should create a client with MDAT permission', async () => {
+      // Arrange
+      mockCreateApiClient(testSandbox, ['MDAT']);
+
+      // Act
+      const response = await chai
+        .request(apiAddress)
+        .post(`/admin/clients`)
+        .set(sysAdminHeader)
+        .send({
+          name: 'Test MDAT Export',
+          studies: ['test-study-1'],
+          permissions: ['MDAT'],
+        });
+
+      // Assert
+      expect(response).to.have.status(StatusCodes.OK);
+      expect(response.body).to.deep.equal({
+        clientId: 'pia-public-api-test-1',
+        name: 'Test 1',
+        secret: 'secret',
+        studies: ['test-study-1', 'test-study-2'],
+        permissions: ['MDAT'],
+        createdAt: '2024-01-01',
+      });
+    });
+
+    it('should create a client with multiple compatible permissions', async () => {
+      // Arrange
+      mockCreateApiClient(testSandbox, ['MDAT', 'METADATA']);
+
+      // Act
+      const response = await chai
+        .request(apiAddress)
+        .post(`/admin/clients`)
+        .set(sysAdminHeader)
+        .send({
+          name: 'Test Multiple',
+          studies: ['test-study-1'],
+          permissions: ['MDAT', 'METADATA'],
+        });
+
+      // Assert
+      expect(response).to.have.status(StatusCodes.OK);
+      expect(
+        (response.body as { permissions: string[] }).permissions
+      ).to.have.members(['MDAT', 'METADATA']);
+    });
+
+    [
+      {
+        permissions: ['MDAT_LAB', 'METADATA'],
+        description: 'MDAT_LAB + METADATA',
+      },
+      {
+        permissions: ['IDAT', 'MDAT'],
+        description: 'IDAT + MDAT',
+      },
+      {
+        permissions: ['MDAT_LAB', 'IDAT'],
+        description: 'MDAT_LAB + IDAT',
+      },
+      {
+        permissions: ['MDAT_LAB', 'MDAT'],
+        description: 'MDAT_LAB + MDAT',
+      },
+      {
+        permissions: ['INVALID_PERMISSION'],
+        description: 'INVALID_PERMISSION',
+      },
+    ].forEach(({ permissions, description }) => {
+      it(`should return 400 for invalid permission combination: ${description}`, async () => {
+        // Act
+        const response = await chai
+          .request(apiAddress)
+          .post(`/admin/clients`)
+          .set(sysAdminHeader)
+          .send({
+            name: 'Test Invalid',
+            studies: ['test-study-1'],
+            permissions,
+          });
+
+        // Assert
+        expect(response).to.have.status(StatusCodes.BAD_REQUEST);
       });
     });
   });

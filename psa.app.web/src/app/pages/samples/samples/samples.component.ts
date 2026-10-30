@@ -4,42 +4,43 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { formatDate, Location } from '@angular/common';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatPaginator, MatPaginatorIntl } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { ActivatedRoute, Router } from '@angular/router';
-import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
-import { DialogYesNoComponent } from '../../../dialogs/dialog-yes-no/dialog-yes-no';
-import { DialogInfoComponent } from '../../../_helpers/dialog-info';
-import {
-  DialogPopUpComponent,
-  DialogPopUpData,
-} from '../../../_helpers/dialog-pop-up';
-import { formatDate, Location } from '@angular/common';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import { filter } from 'rxjs/operators';
+
 import {
   DeletionType,
   DialogDeletePartnerComponent,
   DialogDeletePartnerData,
   DialogDeletePartnerResult,
 } from '../../../_helpers/dialog-delete-partner';
-import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
-import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
-import { AlertService } from '../../../_services/alert.service';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { DialogInfoComponent } from '../../../_helpers/dialog-info';
+import {
+  DialogPopUpComponent,
+  DialogPopUpData,
+} from '../../../_helpers/dialog-pop-up';
 import { MatPaginatorIntlGerman } from '../../../_helpers/mat-paginator-intl';
-import { BloodSample, LabResult } from '../../../psa.app.core/models/labresult';
-import { Proband } from '../../../psa.app.core/models/proband';
-import { PendingSampleDeletion } from '../../../psa.app.core/models/pendingDeletion';
+import { AlertService } from '../../../_services/alert.service';
 import { CurrentUser } from '../../../_services/current-user.service';
+import { DialogYesNoComponent } from '../../../dialogs/dialog-yes-no/dialog-yes-no';
+import { BloodSample, LabResult } from '../../../psa.app.core/models/labresult';
+import { PendingSampleDeletion } from '../../../psa.app.core/models/pendingDeletion';
+import { Proband } from '../../../psa.app.core/models/proband';
+import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
+import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
+import { RemarkDialogComponent } from '../sample-remark-dialog/remark-dialog.component';
 import {
   ScanDialogComponent,
   ScanDialogData,
   ScanDialogResult,
 } from '../sample-scan-dialog/scan-dialog.component';
-import { RemarkDialogComponent } from '../sample-remark-dialog/remark-dialog.component';
-import { filter } from 'rxjs/operators';
 
 interface BloodSampleRow extends BloodSample {
   blood_sample_carried_out_value: string;
@@ -250,10 +251,7 @@ export class SamplesComponent implements OnInit {
             } catch (e) {
               console.error(e);
             }
-            if (
-              pendingDeletionObject &&
-              pendingDeletionObject.requested_for === this.user.username
-            ) {
+            if (pendingDeletionObject?.requested_for === this.user.username) {
               labResult.pendingDeletionObject = pendingDeletionObject;
             }
           } else if (labResult.study_status === 'deleted') {

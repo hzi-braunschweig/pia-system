@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import {
   HttpErrorResponse,
   HttpEvent,
@@ -12,10 +12,10 @@ import {
   HttpInterceptorFn,
   HttpRequest,
 } from '@angular/common/http';
+import { inject } from '@angular/core';
+import Keycloak from 'keycloak-js';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { DOCUMENT } from '@angular/common';
-import Keycloak from 'keycloak-js';
 
 /**
  * Logs user out and navigates back to login if backend returns unauthorized error

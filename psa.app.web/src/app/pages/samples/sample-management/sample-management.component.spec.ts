@@ -5,35 +5,38 @@
  */
 
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { fakeAsync, tick } from '@angular/core/testing';
+import { MediaObserver } from '@angular/flex-layout';
+import { FormControl } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatSortModule } from '@angular/material/sort';
+import { MatTableModule } from '@angular/material/table';
+import { Router } from '@angular/router';
 import {
   MockBuilder,
   MockedComponentFixture,
   MockRender,
   ngMocks,
 } from 'ng-mocks';
-import { AppModule } from '../../../app.module';
-import { MatDialog } from '@angular/material/dialog';
-import { fakeAsync, tick } from '@angular/core/testing';
-import { SampleManagementComponent } from './sample-management.component';
-import { CurrentUser } from '../../../_services/current-user.service';
-import { ProbandService } from '../../../psa.app.core/providers/proband-service/proband.service';
-import { Router } from '@angular/router';
-import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
-import { DataService } from '../../../_services/data.service';
-import { PersonalDataService } from '../../../psa.app.core/providers/personaldata-service/personaldata-service';
-import { AccountStatusPipe } from '../../../pipes/account-status.pipe';
-import { MediaObserver } from '@angular/flex-layout';
 import { NEVER } from 'rxjs';
+
+import { CurrentUser } from '../../../_services/current-user.service';
+import { DataService } from '../../../_services/data.service';
+import { AppModule } from '../../../app.module';
+import { AccountStatusPipe } from '../../../pipes/account-status.pipe';
 import {
   createPersonalData,
   createProband,
 } from '../../../psa.app.core/models/instance.helper.spec';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorModule } from '@angular/material/paginator';
-import { MatSortModule } from '@angular/material/sort';
-import { FormControl } from '@angular/forms';
-import { MatTableModule } from '@angular/material/table';
+import { PersonalDataService } from '../../../psa.app.core/providers/personaldata-service/personaldata-service';
+import { ProbandService } from '../../../psa.app.core/providers/proband-service/proband.service';
+import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+
+import { SampleManagementComponent } from './sample-management.component';
+
 import SpyObj = jasmine.SpyObj;
 
 describe('SampleManagementComponent', () => {

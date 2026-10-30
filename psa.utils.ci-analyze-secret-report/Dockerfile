@@ -1,4 +1,4 @@
-FROM node:20.18.1-alpine@sha256:24fb6aa7020d9a20b00d6da6d1714187c45ed00d1eb4adb01395843c338b9372 AS base
+FROM dhi.io/node:24.18.0-alpine-dev@sha256:d508453231109fbe96a39045ecc794ac18f8b99ca218a0806833d65bb2750e03 AS base
 
 ARG DIR=.
-COPY $DIR/analyze.js ./
+COPY $DIR/analyze.js /analyze.js

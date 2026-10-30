@@ -1,0 +1,31 @@
+packages:
+  - k8s
+  - psa.*
+  - psa.lib.*/projects/*
+
+auditConfig:
+  ignoreGhsas:
+    - GHSA-fx4w-v43j-vc45
+
+catalog:
+  '@hapi/hapi': ~21.4.3
+  '@types/node': ~24.13.3
+
+allowBuilds:
+  cypress: true
+
+# committed lockfiles are trusted; skips the per-entry supply-chain
+# re-verification on install (one registry request per lockfile entry —
+# too slow across the per-package lockfiles and times out in docker
+# builds). minimumReleaseAge still applies when lockfiles are updated.
+trustLockfile: true
+
+# never auto-install before `pnpm run`: CI jobs run scripts against
+# node_modules symlinked from prebuilt npm-install images; an implicit
+# workspace install would replace them with links to unbuilt sources
+# (and installs every workspace package, including the apps).
+verifyDepsBeforeRun: false
+
+preferSymlinkedExecutables: true
+
+sharedWorkspaceLockfile: false

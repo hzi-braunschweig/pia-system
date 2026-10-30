@@ -5,6 +5,7 @@
  */
 
 import { FormGroup } from '@angular/forms';
+
 import { EventHistorySettingsForm } from './event-history-settings-form';
 
 export function validateRetentionTime(

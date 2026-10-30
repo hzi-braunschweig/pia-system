@@ -4,14 +4,18 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { AppModule } from 'src/app/app.module';
 import { fakeAsync, tick } from '@angular/core/testing';
-import { InternalUsersComponent } from './internal-users.component';
-import { AuthService } from '../../psa.app.core/providers/auth-service/auth-service';
-import { createProfessionalAccount } from '../../psa.app.core/models/instance.helper.spec';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+
+import { AppModule } from 'src/app/app.module';
+
 import { MaterialModule } from '../../material.module';
+import { createProfessionalAccount } from '../../psa.app.core/models/instance.helper.spec';
+import { AuthService } from '../../psa.app.core/providers/auth-service/auth-service';
 import { UserService } from '../../psa.app.core/providers/user-service/user.service';
+
+import { InternalUsersComponent } from './internal-users.component';
+
 import SpyObj = jasmine.SpyObj;
 
 describe('InternalUsersComponent', () => {

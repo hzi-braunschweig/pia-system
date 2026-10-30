@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Chart, Size } from 'cdk8s';
+import { Chart, Duration, Size } from 'cdk8s';
 import { Construct } from 'constructs';
 import { Configuration, Variables } from '../../configuration';
 import {
@@ -103,6 +103,13 @@ export abstract class NodeJSService extends Chart {
           ...(options?.noProbes
             ? {}
             : {
+                startup: Probe.fromHttpGet('/health', {
+                  port: 4000,
+                  failureThreshold: 120,
+                  initialDelaySeconds: Duration.seconds(1),
+                  periodSeconds: Duration.seconds(1),
+                  timeoutSeconds: Duration.seconds(5),
+                }),
                 readiness: Probe.fromHttpGet('/health', { port: 4000 }),
                 liveness: Probe.fromHttpGet('/health', { port: 4000 }),
               }),

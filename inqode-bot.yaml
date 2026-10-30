@@ -1,0 +1,8 @@
+prompts:
+  code_review: |-
+    - Do not consider code formatting as part of the review process.
+  work_on_merge_request: |-
+    - Install dependencies using `pnpm install --frozen-lockfile --reporter=silent`
+    - Build the project with `cd psa.lib.charts/ && pnpm install --frozen-lockfile --reporter=silent && pnpm build && cd .. && pnpm install --frozen-lockfile --reporter=silent && pnpm run build --output-logs errors-only`
+    - Fix linting using `pnpm --recursive --loglevel error lint --fix --quiet`
+    - Format using `pnpm run format --loglevel error`

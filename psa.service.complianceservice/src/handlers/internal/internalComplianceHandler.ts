@@ -15,8 +15,8 @@ export class InternalComplianceHandler {
   public static hasComplianceAgree: Lifecycle.Method = async (request) => {
     return internalComplianceInteractor.hasComplianceAgree(
       request,
-      request.params['studyName'] as string,
-      request.params['pseudonym'] as string,
+      request.params['studyName']!,
+      request.params['pseudonym']!,
       request.query['system'] as string[],
       request.query['generic'] as string[]
     );

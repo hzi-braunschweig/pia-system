@@ -3,16 +3,9 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import Hapi from '@hapi/hapi';
+import { PublicApiAuthenticator } from '@pia/lib-service-core';
 import { config } from './config';
-import { AccessToken, PublicApiAuthenticator } from '@pia/lib-service-core';
 
-export const hapiAuthentication = async (
-  request: Hapi.Request,
-  securityName: string
-): Promise<AccessToken> =>
-  await PublicApiAuthenticator.authenticate(
-    securityName,
-    request,
-    config.servers.authserver.adminTokenIntrospectionClient
-  );
+export const hapiAuthentication = new PublicApiAuthenticator(
+  config.servers.authserver.adminTokenIntrospectionClient
+).authenticate;

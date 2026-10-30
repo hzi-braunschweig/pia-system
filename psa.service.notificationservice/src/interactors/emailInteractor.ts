@@ -5,9 +5,13 @@
  */
 
 import Boom from '@hapi/boom';
-import { MailService, AccessToken, asyncMap } from '@pia/lib-service-core';
-import { userserviceClient } from '../clients/userserviceClient';
+import {
+  asyncMap,
+  MailService,
+  RequestAuthCredentials,
+} from '@pia/lib-service-core';
 import { personaldataserviceClient } from '../clients/personaldataserviceClient';
+import { userserviceClient } from '../clients/userserviceClient';
 import { EmailRecipient, EmailRequest } from '../models/email';
 
 export class EmailInteractor {
@@ -18,7 +22,7 @@ export class EmailInteractor {
    * @returns list of mails which were successfully sent
    */
   public static async sendEmailToProbands(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     payload: EmailRequest
   ): Promise<EmailRecipient[]> {
     if (

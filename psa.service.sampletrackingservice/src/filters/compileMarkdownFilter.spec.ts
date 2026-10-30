@@ -21,7 +21,7 @@ describe('Compile Markdown Filter', () => {
     const result = compileMarkdownFilter(templatePipelineDocument);
 
     expect(result.segments).to.have.lengthOf(1);
-    expect(result.segments[0].content).to.include(
+    expect(result.segments[0]?.content).to.include(
       '<h1 id="marked---markdown-parser">Marked - Markdown Parser</h1>\n' +
         '<p>{{ libraryName }} lets you convert {{ language }} into HTML.  Markdown is a simple text format whose goal is to be very easy to read and write, even when not converted to HTML.  This demo page will let you type anything you like and see how it gets converted.  Live.  No more waiting around.</p>'
     );
@@ -32,7 +32,7 @@ describe('Compile Markdown Filter', () => {
     const result = compileMarkdownFilter(templatePipelineDocument);
 
     expect(result.segments).to.have.lengthOf(1);
-    expect(result.segments[0].content).to.equal(getMarkdownTemplate());
+    expect(result.segments[0]?.content).to.equal(getMarkdownTemplate());
   });
 
   function createTemplatePipelineDocument(type = 'MARKDOWN_TEMPLATE') {

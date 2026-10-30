@@ -55,6 +55,7 @@ export class RandomDataService {
       hub_email: null,
       has_required_totp: false,
       has_open_self_registration: false,
+      has_information_portal_enabled: false,
     };
   }
 

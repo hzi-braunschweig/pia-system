@@ -49,11 +49,11 @@ export class MailServer extends Chart {
 
           imagePullPolicy: ImagePullPolicy.IF_NOT_PRESENT,
 
-          args: [`-auth-file=${authMountPath}`],
+          args: [`--ui-auth-file=${authMountPath}`],
 
           securityContext: {
             ...configuration.getDefaultSecurityContext(),
-            // mailhog user
+            // run as non-root
             user: 1000,
             group: 1000,
           },
@@ -84,6 +84,10 @@ export class MailServer extends Chart {
               volume: Volume.fromSecret(this, 'auth-file', authFile.secret),
               path: authMountPath,
               subPath: authFile.name,
+            },
+            {
+              path: '/tmp',
+              volume: Volume.fromEmptyDir(this, 'tmp-dir', 'tmp-dir'),
             },
           ],
         },

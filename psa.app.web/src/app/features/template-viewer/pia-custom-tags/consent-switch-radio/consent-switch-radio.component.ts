@@ -5,12 +5,13 @@
  */
 
 import { Component, Input, OnInit } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+
 import {
   CustomTagSegment,
   SegmentType,
   TemplateSegment,
 } from '../../../../psa.app.core/models/Segments';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ContainerForFormControlUsageComponent } from '../../container-for-form-control-usage.component';
 
 @Component({

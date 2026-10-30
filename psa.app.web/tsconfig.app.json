@@ -1,10 +1,7 @@
 /* To learn more about this file see: https://angular.io/config/tsconfig. */
+/* Angular build config (referenced by angular.json) and `typecheck` target.
+ * Inherits the app file list from tsconfig.app.strict.json, then applies
+ * tsconfig.loose.json last so its relaxed flags win over base strictness. */
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "outDir": "./out-tsc/app",
-    "types": []
-  },
-  "files": ["src/main.ts", "src/polyfills.ts"],
-  "include": ["src/**/*.d.ts"]
+  "extends": ["./tsconfig.app.strict.json", "./tsconfig.loose.json"]
 }

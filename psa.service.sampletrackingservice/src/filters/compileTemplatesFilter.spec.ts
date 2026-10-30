@@ -22,11 +22,11 @@ describe('Compile Templates Filter', () => {
     const result = compileTemplatesFilter(templatePipelineDocument);
 
     expect(result.segments).to.have.lengthOf(2);
-    expect(result.segments[0].content).to.include(
+    expect(result.segments[0]?.content).to.include(
       '<h1 id="marked---markdown-parser">Marked - Markdown Parser</h1>\n' +
         '<p>Mustache lets you convert HTML into HTML.  Markdown is a simple text format whose goal is to be very easy to read and write, even when not converted to HTML.  This demo page will let you type anything you like and see how it gets converted.  Live.  No more waiting around.</p>'
     );
-    expect(result.segments[0].content).not.to.include(
+    expect(result.segments[0]?.content).not.to.include(
       '<h2 id="how-to-use-the-demo">How To Use The Demo</h2>'
     );
   });
@@ -36,8 +36,8 @@ describe('Compile Templates Filter', () => {
     const result = compileTemplatesFilter(templatePipelineDocument);
 
     expect(result.segments).to.have.lengthOf(2);
-    expect(result.segments[0].content).to.equal(getHtmlTemplate());
-    expect(result.segments[1].content).to.equal('do_not_touch');
+    expect(result.segments[0]?.content).to.equal(getHtmlTemplate());
+    expect(result.segments[1]?.content).to.equal('do_not_touch');
   });
 
   function createTemplatePipelineDocument(type = 'HTML_TEMPLATE') {

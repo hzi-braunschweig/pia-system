@@ -5,6 +5,7 @@
  */
 
 import { UserCredentials, loginProfessional } from './user.commands';
+
 import Chainable = Cypress.Chainable;
 
 export interface Credentials {
@@ -22,7 +23,7 @@ export function updateLabResultTemplateText(
   forscherCredentials: Credentials,
   studyName: string,
   markdownText: string
-): Chainable<unknown> {
+): Chainable {
   return cy
     .loginProfessional(forscherCredentials)
     .then((token) =>
@@ -41,7 +42,7 @@ export function updateLabResultTemplateText(
 export function postLabResult(
   probandId: string,
   labResult: LabResult
-): Chainable<unknown> {
+): Chainable {
   return cy
     .get<UserCredentials>('@utCred')
     .then(loginProfessional)

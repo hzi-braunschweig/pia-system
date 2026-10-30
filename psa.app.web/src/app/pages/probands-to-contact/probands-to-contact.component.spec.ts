@@ -5,25 +5,29 @@
  */
 
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { AppModule } from 'src/app/app.module';
 import { fakeAsync, tick } from '@angular/core/testing';
-import {
-  ProbandsToContactComponent,
-  TableRow,
-} from './probands-to-contact.component';
-import { ProbandService } from '../../psa.app.core/providers/proband-service/proband.service';
-import { PersonalDataService } from '../../psa.app.core/providers/personaldata-service/personaldata-service';
+import { MatCardModule } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatSortModule } from '@angular/material/sort';
+import { Router } from '@angular/router';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+
+import { AppModule } from 'src/app/app.module';
+
 import {
   createPersonalData,
   createProbandToContact,
 } from '../../psa.app.core/models/instance.helper.spec';
-import { MatPaginatorModule } from '@angular/material/paginator';
-import { MatSortModule } from '@angular/material/sort';
-import { MatDialog } from '@angular/material/dialog';
-import { Router } from '@angular/router';
+import { PersonalDataService } from '../../psa.app.core/providers/personaldata-service/personaldata-service';
+import { ProbandService } from '../../psa.app.core/providers/proband-service/proband.service';
+
+import {
+  ProbandsToContactComponent,
+  TableRow,
+} from './probands-to-contact.component';
+
 import SpyObj = jasmine.SpyObj;
-import { MatCardModule } from '@angular/material/card';
 
 describe('ProbandsToContactComponent', () => {
   let fixture: MockedComponentFixture;

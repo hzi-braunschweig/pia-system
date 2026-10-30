@@ -5,19 +5,19 @@
  */
 
 import Boom from '@hapi/boom';
-import pgHelper from '../services/postgresqlHelper';
-import { ProbandService } from '../services/probandService';
-import { loggingserviceClient } from '../clients/loggingserviceClient';
-import { personaldataserviceClient } from '../clients/personaldataserviceClient';
-import { runTransaction } from '../db';
 import {
-  AccessToken,
   getPrimaryRealmRole,
   MailContent,
   MailService,
+  RequestAuthCredentials,
 } from '@pia/lib-service-core';
+import { loggingserviceClient } from '../clients/loggingserviceClient';
+import { personaldataserviceClient } from '../clients/personaldataserviceClient';
 import { config } from '../config';
-import { ProbandsRepository } from '../repositories/probandsRepository';
+import { runTransaction } from '../db';
+import { AccountNotFound } from '../errors';
+import { getArrayIntersection } from '../helpers/arrayIntersection';
+import { ProfessionalAccount } from '../models/account';
 import {
   PendingDeletionDto,
   PendingDeletionRequest,
@@ -26,21 +26,21 @@ import {
   PendingSampleDeletionDto,
   PendingStudyDeletionDto,
 } from '../models/pendingDeletion';
-import { Study } from '../models/study';
-import { ProfessionalAccountService } from '../services/professionalAccountService';
-import { ProfessionalAccount } from '../models/account';
-import { AccountNotFound } from '../errors';
-import { ProbandAccountService } from '../services/probandAccountService';
 import { ProfessionalRole } from '../models/role';
-import { getArrayIntersection } from '../helpers/arrayIntersection';
+import { Study } from '../models/study';
+import { ProbandsRepository } from '../repositories/probandsRepository';
 import { messageQueueService } from '../services/messageQueueService';
+import pgHelper from '../services/postgresqlHelper';
+import { ProbandAccountService } from '../services/probandAccountService';
+import { ProbandService } from '../services/probandService';
+import { ProfessionalAccountService } from '../services/professionalAccountService';
 
 export class PendingDeletionsInteractor {
   /**
    * Gets a pending deletion from DB if user is allowed to
    */
   public static async getPendingDeletion(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number
   ): Promise<PendingDeletionDto> {
     const pendingDeletion = (await pgHelper.getPendingDeletion(
@@ -57,7 +57,7 @@ export class PendingDeletionsInteractor {
    * gets a pending deletion from DB if user is allowed to
    */
   public static async getPendingDeletionForProbandId(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string
   ): Promise<PendingProbandDeletionDto> {
     const pendingDeletion = (await pgHelper.getPendingDeletionByForIdAndType(
@@ -75,7 +75,7 @@ export class PendingDeletionsInteractor {
    * Gets a pending deletion from DB if user is allowed to
    */
   public static async getPendingDeletionForSampleId(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     sampleId: string
   ): Promise<PendingSampleDeletionDto> {
     const pendingDeletion = (await pgHelper.getPendingDeletionByForIdAndType(
@@ -93,7 +93,7 @@ export class PendingDeletionsInteractor {
    * Gets a pending deletion from DB if user is allowed to
    */
   public static async getPendingDeletionForStudy(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     studyName: string
   ): Promise<PendingStudyDeletionDto> {
     const pendingDeletion = (await pgHelper.getPendingDeletionByForIdAndType(
@@ -124,7 +124,7 @@ export class PendingDeletionsInteractor {
    * Creates the pending deletion in DB if it does not exist and the requester is allowed to
    */
   public static async createPendingDeletion(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     data: PendingDeletionRequest
   ): Promise<PendingDeletionDto> {
     const userRole = getPrimaryRealmRole(decodedToken);
@@ -180,7 +180,7 @@ export class PendingDeletionsInteractor {
    * Updates a pending deletion in DB, confirms deletion and delets all data
    */
   public static async updatePendingDeletion(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number
   ): Promise<void> {
     const userRole = getPrimaryRealmRole(decodedToken);
@@ -212,7 +212,7 @@ export class PendingDeletionsInteractor {
    * Deletes a pending deletion and cancels the deletion request
    */
   public static async cancelPendingDeletion(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number
   ): Promise<void> {
     const userRole = getPrimaryRealmRole(decodedToken);
@@ -258,7 +258,7 @@ export class PendingDeletionsInteractor {
 
   private static assertPendingDeletionRequestIsAllowed(
     pendingDeletion: PendingDeletionDto,
-    decodedToken: AccessToken
+    decodedToken: RequestAuthCredentials
   ): void {
     if (
       pendingDeletion.requested_for !== decodedToken.username &&

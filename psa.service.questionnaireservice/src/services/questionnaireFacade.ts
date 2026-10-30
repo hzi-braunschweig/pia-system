@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import type { Pseudonym, StudyName } from '@pia/lib-publicapi';
 import { userserviceClient } from '../clients/userserviceClient';
 import { GetQuestionnaireInstanceResponseDto } from '../controllers/public/dtos/getQuestionnaireInstanceDtos';
 import {
@@ -14,21 +15,27 @@ import {
   PostAnswerRequestDto,
   PostAnswerResponseDto,
 } from '../controllers/public/dtos/postAnswerDto';
+import { QuestionaireAnswersDto } from '../controllers/public/dtos/QuestionaireAnswersDto';
 import { Answer } from '../entities/answer';
 import { QuestionnaireInstance } from '../entities/questionnaireInstance';
 import {
   InvalidAnswersError,
+  QuestionnaireInstanceAnswersNotFoundError,
+  QuestionnaireInstanceNotFoundError,
   QuestionOrAnswerOptionNotFoundError,
   ReleaseNeedsAnswersError,
   StudyNotFoundError,
 } from '../errors';
+import { AnswersExport } from '../interactors/public/answersExport';
 import { PartialAnswerDto } from '../models/answer';
 import { CustomName } from '../models/questionnaire';
-import { QuestionnaireInstanceStatus } from '../models/questionnaireInstance';
+import {
+  QuestionnaireInstanceIdentifier,
+  QuestionnaireInstanceStatus,
+} from '../models/questionnaireInstance';
 import { AnswerService } from './answerService';
 import { AnswerValidatorService } from './answerValidatorService';
 import { QuestionnaireInstanceService } from './questionnaireInstanceService';
-import { Pseudonym, StudyName } from '@pia/lib-publicapi';
 
 export class QuestionnaireFacade {
   public static async getQuestionnaireInstances(
@@ -66,6 +73,52 @@ export class QuestionnaireFacade {
       progress: instance.progress,
       releaseVersion: instance.releaseVersion,
     }));
+  }
+
+  public static async getQuestionnaireInstanceAnswers(
+    studyName: StudyName,
+    pseudonym: Pseudonym,
+    identifier: QuestionnaireInstanceIdentifier
+  ): Promise<QuestionaireAnswersDto> {
+    const study = await userserviceClient.getStudy(studyName);
+
+    if (!study) {
+      throw new StudyNotFoundError(studyName);
+    }
+
+    const instance = await QuestionnaireInstanceService.get(
+      identifier,
+      studyName,
+      pseudonym
+    );
+
+    const answerExportItem = await AnswersExport.exportQuestionnaireInstance(
+      studyName,
+      pseudonym,
+      instance.id
+    );
+    if (answerExportItem === undefined) {
+      throw new QuestionnaireInstanceNotFoundError('No answers found');
+    }
+
+    if (answerExportItem.answer_status === null) {
+      throw new QuestionnaireInstanceAnswersNotFoundError(
+        'answer status is null'
+      );
+    }
+
+    return {
+      answer_date: answerExportItem.answer_date,
+      answer_status: answerExportItem.answer_status,
+      answers: answerExportItem.answers,
+      is_test_participant: answerExportItem.is_test_participant,
+      participant: answerExportItem.participant,
+      questionnaire_cycle: answerExportItem.questionnaire_cycle,
+      questionnaire_date_of_issue: answerExportItem.questionnaire_date_of_issue,
+      questionnaire_id: answerExportItem.questionnaire_id,
+      questionnaire_name: answerExportItem.questionnaire_name,
+      questionnaire_version: answerExportItem.questionnaire_version,
+    };
   }
 
   public static async patchInstance(

@@ -37,30 +37,14 @@ A service can use a library that is included in this monorepo.
 To utilize that functionality you can install the library using relative paths.
 
 ```bash
-psa.service.code-sharing-example$ npm install --save ../psa.lib.code-sharing-example/
-```
-
-Inside the `Dockerfile` of `psa.service.code-sharing-example` the dependent lib has to be copied before the `npm ci` call:
-
-```dockerfile
-WORKDIR /usr/src/node-app/
-
-ARG DIR=
-
-COPY $DIR/package.json package.json
-COPY $DIR/package-lock.json package-lock.json
-
-#copy dependencies
-COPY psa.lib.code-sharing-example/ ../psa.lib.code-sharing-example
-
-RUN npm ci --omit=dev
+psa.service.code-sharing-example$ pnpm add ../psa.lib.code-sharing-example/
 ```
 
 ## Update generated files
 
 Finally, you need to run the following [`psa.utils.repo-tool`](../psa.utils.repo-tool) scripts to update configuration files:
 
-`npm run generate`
+`pnpm run generate`
 
 This adds necessary docker, unit-/integration-tests and linting entries to [./ci/generated.yaml](../ci/generated.yml).
 

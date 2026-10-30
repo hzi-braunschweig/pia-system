@@ -18,10 +18,11 @@ import {
   NG_VALUE_ACCESSOR,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { Subscription } from 'rxjs';
-import { MatSelectSearchModule } from '../mat-select-search/mat-select-search.module';
-import { MarkdownModule } from 'ngx-markdown';
 import { TranslateModule } from '@ngx-translate/core';
+import { MarkdownModule } from 'ngx-markdown';
+import { Subscription } from 'rxjs';
+
+import { MatSelectSearchModule } from '../mat-select-search/mat-select-search.module';
 
 const MARKDOWN_EDITOR_VALUE_ACCESSOR = {
   provide: NG_VALUE_ACCESSOR,

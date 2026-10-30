@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { getRepository } from 'typeorm';
+import { dataSource } from '../db';
 import { StudyWelcomeMail } from '../entities/studyWelcomeMail';
 import {
   StudyWelcomeMailContent,
@@ -47,7 +47,7 @@ export class StudyWelcomeMailService {
     studyName: string,
     welcomeMail: StudyWelcomeMailTemplateRequestDto
   ): Promise<StudyWelcomeMailTemplateResponseDto> {
-    return await getRepository(StudyWelcomeMail).save({
+    return await dataSource.getRepository(StudyWelcomeMail).save({
       studyName,
       ...welcomeMail,
     });
@@ -57,8 +57,9 @@ export class StudyWelcomeMailService {
     studyName: string
   ): Promise<StudyWelcomeMailTemplateResponseDto> {
     return (
-      (await getRepository(StudyWelcomeMail).findOne(studyName)) ??
-      this.getDefaultWelcomeMail(studyName)
+      (await dataSource
+        .getRepository(StudyWelcomeMail)
+        .findOneBy({ studyName })) ?? this.getDefaultWelcomeMail(studyName)
     );
   }
 

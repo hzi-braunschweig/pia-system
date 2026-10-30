@@ -4,11 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MarkRequired } from 'ts-essentials';
 import GroupRepresentation from '@keycloak/keycloak-admin-client/lib/defs/groupRepresentation';
 import UserRepresentation from '@keycloak/keycloak-admin-client/lib/defs/userRepresentation';
-import { asyncMap } from '@pia/lib-service-core';
 import { AuthServerClient } from '@pia-system/lib-auth-server-client';
+import { MarkRequired } from 'ts-essentials';
 import {
   AccountCreateError,
   AccountNotFound,
@@ -40,17 +39,46 @@ export type SafeGroupRepresentation = MarkRequired<
   'id' | 'path'
 >;
 
+/**
+ * A realm's groups keyed by group name, as returned by {@link getGroups} and
+ * consumed by the name-based lookups.
+ */
+export type GroupsByName = Map<string, SafeGroupRepresentation>;
+
 export abstract class AccountService {
   protected static readonly USER_FETCH_LIMIT = 1000;
 
+  /**
+   * Loads a realm's groups mapped by name. Without {@link groupName} it loads
+   * the whole realm, so a caller resolving many studies can look each up in one
+   * map instead of fetching the list per study. With {@link groupName} it passes
+   * the authserver `search` filter to fetch only matching groups.
+   *
+   * The authserver's `search` on this client version only matches substrings,
+   * not exact names, so the filter narrows the fetch but does not identify the
+   * group; the caller still looks it up by exact name in the returned map (an
+   * exact server-side filter needs the Keycloak update planned in a separate
+   * ticket).
+   */
+  public static async getGroups(
+    authClient: AuthServerClient,
+    groupName?: string
+  ): Promise<GroupsByName> {
+    return this.fetchGroupMap(authClient, groupName);
+  }
+
   protected static async getAccountsByStudyName(
     studyName: string,
-    authClient: AuthServerClient
+    authClient: AuthServerClient,
+    groups?: GroupsByName
   ): Promise<SafeUserRepresentation[]> {
-    const { id } = await this.getGroupByNameOrFail(studyName, authClient);
-
+    const group = await this.getGroupByNameOrFail(
+      studyName,
+      authClient,
+      groups
+    );
     const users = await authClient.groups.listMembers({
-      id,
+      id: group.id,
       max: this.USER_FETCH_LIMIT,
       realm: authClient.realm,
     });
@@ -76,13 +104,14 @@ export abstract class AccountService {
     authClient: AuthServerClient,
     temporaryPassword: boolean
   ): Promise<void> {
-    const groups = await asyncMap(
-      account.studies,
-      async (groupName) =>
-        (
-          await this.getGroupByNameOrFail(groupName, authClient)
-        ).path
-    );
+    const allGroups = await this.getGroups(authClient);
+    const groups = account.studies.map((groupName) => {
+      const group = allGroups.get(groupName);
+      if (!group) {
+        throw new StudyNotFoundError();
+      }
+      return group.path;
+    });
 
     const role = await this.getRole(account.role, authClient);
 
@@ -146,25 +175,23 @@ export abstract class AccountService {
       .map((group) => group.name);
   }
 
+  /**
+   * Resolves a group by name, or throws {@link StudyNotFoundError}. Pass a
+   * prefetched {@link groups} map (e.g. from {@link getGroups}) to resolve
+   * without a fetch; otherwise the group is fetched via the name filter.
+   */
   protected static async getGroupByNameOrFail(
     groupName: string,
     authClient: AuthServerClient,
-    includeAttributes = false
+    groups?: GroupsByName
   ): Promise<SafeGroupRepresentation> {
-    const availableGroups = await authClient.groups.find({
-      realm: authClient.realm,
-      briefRepresentation: !includeAttributes,
-    });
-    const groupRepresentation = availableGroups.find(
-      (group) => group.name === groupName
-    );
-    if (
-      !groupRepresentation ||
-      !this.isSafeGroupRepresentation(groupRepresentation)
-    ) {
+    const group = (
+      groups ?? (await this.fetchGroupMap(authClient, groupName))
+    ).get(groupName);
+    if (!group) {
       throw new StudyNotFoundError();
     }
-    return groupRepresentation;
+    return group;
   }
 
   protected static async getUserOrFail(
@@ -227,6 +254,24 @@ export abstract class AccountService {
     group: GroupRepresentation
   ): group is SafeGroupRepresentation {
     return !!group.id && !!group.path;
+  }
+
+  private static async fetchGroupMap(
+    authClient: AuthServerClient,
+    groupName?: string
+  ): Promise<GroupsByName> {
+    const groups = await authClient.groups.find({
+      realm: authClient.realm,
+      briefRepresentation: false,
+      ...(groupName ? { search: groupName } : {}),
+    });
+    const groupMap = new Map<string, SafeGroupRepresentation>();
+    for (const group of groups) {
+      if (group.name && this.isSafeGroupRepresentation(group)) {
+        groupMap.set(group.name, group);
+      }
+    }
+    return groupMap;
   }
 
   private static warnIfUserFetchLimitReached(

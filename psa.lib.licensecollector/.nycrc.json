@@ -1,7 +1,7 @@
 {
   "all": true,
   "reporter": ["text", "cobertura", "json"],
-  "extension": [".ts", ".js"],
+  "extension": [".ts"],
   "include": ["src/**/*.*"],
   "exclude": ["**/*.spec.*", "src/index.*"]
 }

@@ -1,0 +1,32 @@
+{
+  "entryFile": "src/index.ts",
+  "noImplicitAdditionalProperties": "throw-on-extras",
+  "controllerPathGlobs": ["src/controllers/public/*Controller.ts"],
+  "spec": {
+    "outputDirectory": "spec",
+    "specFileBaseName": "openapi",
+    "specVersion": 3,
+    "yaml": true,
+    "basePath": "/",
+    "version": "1",
+    "tags": [
+      {
+        "name": "InformationPortal",
+        "description": "Endpoints exposing aggregated consent data from an external trust agency backend to the PIA information portal."
+      }
+    ],
+    "securityDefinitions": {
+      "jwt-proband": {
+        "type": "apiKey",
+        "name": "authorization",
+        "in": "header"
+      }
+    }
+  },
+  "routes": {
+    "middleware": "hapi",
+    "routesDir": "src",
+    "routesFileName": "publicRoutes.generated.ts",
+    "authenticationModule": "./src/auth.ts"
+  }
+}

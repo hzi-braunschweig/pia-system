@@ -5,20 +5,20 @@
  */
 
 import chai from 'chai';
-import chaiHttp from 'chai-http';
 import chaiExclude from 'chai-exclude';
+import chaiHttp from 'chai-http';
+import fetchMocker from 'fetch-mock';
 import { StatusCodes } from 'http-status-codes';
 import sinon, { createSandbox, SinonSandbox } from 'sinon';
 import * as util from 'util';
-import fetchMocker from 'fetch-mock';
 
 import { HttpClient } from '@pia-system/lib-http-clients-internal';
-import { Server } from '../../src/server';
-import { Compliance, ComplianceText, sequelize } from '../../src/db';
-import { messageQueueService } from '../../src/services/messageQueueService';
-import { config } from '../../src/config';
-import { AuthServerMock, AuthTokenMockBuilder } from '@pia/lib-service-core';
 import { MessageQueueTopic } from '@pia/lib-messagequeue';
+import { AuthServerMock, AuthTokenMockBuilder } from '@pia/lib-service-core';
+import { config } from '../../src/config';
+import { Compliance, ComplianceText, sequelize } from '../../src/db';
+import { Server } from '../../src/server';
+import { messageQueueService } from '../../src/services/messageQueueService';
 
 const expect = chai.expect;
 chai.use(chaiHttp);
@@ -170,15 +170,18 @@ describe('Compliance API with MessageQueue', () => {
       expect(res).to.have.status(StatusCodes.OK);
       expect(res.body).to.haveOwnProperty('timestamp');
       expect(res.body).excluding('timestamp').to.deep.equal(compl_res);
-      const complDb = await Compliance.findOne({
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      const complDb = (await Compliance.findOne({
         where: {
           mappingId: 'e959c22a-ab73-4b70-8871-48c23080b87b',
           study: 'QTeststudie1',
         },
-      });
+      })) as any | null;
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       expect(new Date(complDb?.timestamp as Date).getTime()).to.be.greaterThan(
         now - 1
       );
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       expect(complDb?.complianceText).to.equal(compl.complianceText);
 
       while (pseudonym !== 'qtest-proband1') {

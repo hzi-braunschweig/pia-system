@@ -5,9 +5,9 @@
  */
 
 import { NgModule } from '@angular/core';
-import { MatOptionSelectAllComponent } from './mat-option-select-all.component';
-
 import { MatPseudoCheckboxModule } from '@angular/material/core';
+
+import { MatOptionSelectAllComponent } from './mat-option-select-all.component';
 
 @NgModule({
   declarations: [MatOptionSelectAllComponent],

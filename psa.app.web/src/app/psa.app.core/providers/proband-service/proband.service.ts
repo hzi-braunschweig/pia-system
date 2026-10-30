@@ -4,14 +4,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Proband } from '../../models/proband';
+import { Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { map } from 'rxjs/operators';
+
 import { PendingComplianceChange } from '../../models/pendingComplianceChange';
 import { PendingProbandDeletion } from '../../models/pendingDeletion';
+import { Proband } from '../../models/proband';
 import { ProbandToContact } from '../../models/probandToContact';
-import { map } from 'rxjs/operators';
-import { firstValueFrom } from 'rxjs';
 
 @Injectable()
 export class ProbandService {

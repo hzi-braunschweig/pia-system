@@ -10,21 +10,24 @@ import {
   TestBed,
   tick,
 } from '@angular/core/testing';
-import { ComplianceEditExaminerComponent } from './compliance-edit-examiner.component';
-import { ComplianceService } from '../../../../psa.app.core/providers/compliance-service/compliance-service';
-import { AlertService } from '../../../../_services/alert.service';
 import { MatDialog } from '@angular/material/dialog';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { TranslateModule } from '@ngx-translate/core';
+import { MockComponents, MockModule, MockProvider } from 'ng-mocks';
+
+import { AlertService } from '../../../../_services/alert.service';
+import { LoadingSpinnerComponent } from '../../../../features/loading-spinner/loading-spinner.component';
+import { LoadingSpinnerModule } from '../../../../features/loading-spinner/loading-spinner.module';
+import { TemplateModule } from '../../../../features/template-viewer/template.module';
 import {
   ComplianceDataResponse,
   ComplianceText,
 } from '../../../../psa.app.core/models/compliance';
-import { LoadingSpinnerComponent } from '../../../../features/loading-spinner/loading-spinner.component';
-import { MockComponents, MockModule, MockProvider } from 'ng-mocks';
-import { TemplateModule } from '../../../../features/template-viewer/template.module';
-import { LoadingSpinnerModule } from '../../../../features/loading-spinner/loading-spinner.module';
 import { SegmentType } from '../../../../psa.app.core/models/Segments';
+import { ComplianceService } from '../../../../psa.app.core/providers/compliance-service/compliance-service';
+
+import { ComplianceEditExaminerComponent } from './compliance-edit-examiner.component';
+
 import SpyObj = jasmine.SpyObj;
 
 class MockAuthManager {

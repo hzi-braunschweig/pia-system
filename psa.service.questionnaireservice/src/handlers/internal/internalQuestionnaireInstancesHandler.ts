@@ -12,14 +12,18 @@ import { CreateQuestionnaireInstanceInternalDto } from '@pia-system/lib-http-cli
 export class InternalQuestionnaireInstancesHandler {
   public static getOne: Lifecycle.Method = async (request) => {
     return await InternalQuestionnaireInstancesInteractor.getQuestionnaireInstance(
-      request.params['id'] as number,
-      request.query['filterQuestionnaireByConditions'] as boolean | undefined
+      request.params['id'] as unknown as number,
+      request.query['filterQuestionnaireByConditions'] as unknown as
+        | boolean
+        | undefined
     );
   };
 
   public static getAllForProband: Lifecycle.Method = async (request) => {
-    const pseudonym = request.params['pseudonym'] as string;
-    const loadQuestionnaire = request.query['loadQuestionnaire'] as boolean;
+    const pseudonym = request.params['pseudonym']!;
+    const loadQuestionnaire = request.query[
+      'loadQuestionnaire'
+    ] as unknown as boolean;
     const status = request.query['status'] as QuestionnaireInstanceStatus[];
     return await InternalQuestionnaireInstancesInteractor.getQuestionnaireInstancesForProband(
       pseudonym,
@@ -30,7 +34,7 @@ export class InternalQuestionnaireInstancesHandler {
   public static getQuestionnaireInstanceAnswers: Lifecycle.Method = async (
     request
   ) => {
-    const id = request.params['id'] as number;
+    const id = request.params['id'] as unknown as number;
     return await InternalQuestionnaireInstancesInteractor.getQuestionnaireInstanceAnswers(
       id
     );

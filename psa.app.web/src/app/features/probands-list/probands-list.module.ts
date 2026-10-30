@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
+import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatOptionModule } from '@angular/material/core';
@@ -19,14 +19,16 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { TranslateModule } from '@ngx-translate/core';
-import { ProbandsListComponent } from './probands-list.component';
-import { TranslatedUserFactory } from './translated-user/translated-user.factory';
+
 import { LoadingSpinnerModule } from '../loading-spinner/loading-spinner.module';
+
+import { ProbandsListActionComponent } from './probands-list-action.component';
 import {
   ProbandsListEntryActionComponent,
   ProbandsListEntryActionButtonComponent,
 } from './probands-list-entry-action.component';
-import { ProbandsListActionComponent } from './probands-list-action.component';
+import { ProbandsListComponent } from './probands-list.component';
+import { TranslatedUserFactory } from './translated-user/translated-user.factory';
 
 @NgModule({
   imports: [

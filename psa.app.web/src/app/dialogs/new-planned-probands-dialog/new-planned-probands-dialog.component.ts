@@ -12,11 +12,13 @@ import {
   QueryList,
   ViewChildren,
 } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
-import { AlertService } from '../../_services/alert.service';
-import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+
 import { PlannedProband } from 'src/app/psa.app.core/models/plannedProband';
+import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
+
+import { AlertService } from '../../_services/alert.service';
 
 @Component({
   selector: 'new-planned-probands-dialog',

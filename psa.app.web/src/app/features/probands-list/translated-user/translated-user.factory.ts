@@ -6,9 +6,11 @@
 
 import { Injectable } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+
 import { AccountStatusPipe } from '../../../pipes/account-status.pipe';
-import { TranslatedUser } from './translated-user.model';
 import { Proband } from '../../../psa.app.core/models/proband';
+
+import { TranslatedUser } from './translated-user.model';
 
 @Injectable()
 export class TranslatedUserFactory {

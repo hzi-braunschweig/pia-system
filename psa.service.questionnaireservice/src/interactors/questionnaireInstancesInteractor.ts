@@ -5,9 +5,9 @@
  */
 
 import {
-  AccessToken,
   assertStudyAccess,
   getPrimaryRealmRole,
+  RequestAuthCredentials,
 } from '@pia/lib-service-core';
 import {
   QuestionnaireInstance as QuestionnaireInstanceDeprecated,
@@ -22,7 +22,7 @@ import { QuestionnaireInstanceService } from '../services/questionnaireInstanceS
  */
 export class QuestionnaireInstancesInteractor {
   public static async getQuestionnaireInstance(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number
   ): Promise<QuestionnaireInstanceDeprecated> {
     switch (getPrimaryRealmRole(decodedToken)) {
@@ -117,7 +117,7 @@ export class QuestionnaireInstancesInteractor {
   }
 
   public static async getQuestionnaireInstances(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     status: QuestionnaireInstanceStatus[]
   ): Promise<QuestionnaireInstanceDeprecated[]> {
     return QuestionnaireInstanceRepository.getQuestionnaireInstancesWithQuestionnaireAsProband(
@@ -130,7 +130,7 @@ export class QuestionnaireInstancesInteractor {
   }
 
   public static async getQuestionnaireInstancesForUser(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     user_id: string
   ): Promise<QuestionnaireInstanceDeprecated[] | QuestionnaireInstanceForPM[]> {
     let probandQIs:
@@ -170,7 +170,7 @@ export class QuestionnaireInstancesInteractor {
   }
 
   public static async updateQuestionnaireInstance(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number,
     status: QuestionnaireInstanceStatus | null,
     progress: number,

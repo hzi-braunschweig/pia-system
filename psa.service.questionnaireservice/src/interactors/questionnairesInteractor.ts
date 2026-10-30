@@ -6,8 +6,8 @@
 
 import Boom from '@hapi/boom';
 import {
-  AccessToken,
   assertStudyAccess,
+  RequestAuthCredentials,
   SpecificError,
 } from '@pia/lib-service-core';
 import { DatabaseError } from 'pg-protocol';
@@ -40,7 +40,7 @@ export class QuestionnairesInteractor {
    * @returns null if successful
    */
   public static async deleteQuestionnaire(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number,
     version: number
   ): Promise<void> {
@@ -62,7 +62,7 @@ export class QuestionnairesInteractor {
    * @returns questionnaire
    */
   public static async createQuestionnaire(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     questionnaire: QuestionnaireRequest
   ): Promise<Questionnaire> {
     await this.checkIfUserHasWriteAccessForStudy(
@@ -99,7 +99,7 @@ export class QuestionnairesInteractor {
    * @returns questionnaire
    */
   public static async updateQuestionnaire(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number,
     version: number,
     updatedQuestionnaire: QuestionnaireRequest
@@ -136,7 +136,7 @@ export class QuestionnairesInteractor {
    * @returns questionnaire
    */
   public static async patch(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number,
     version: number,
     changedAttributes: Partial<QuestionnaireRequest>
@@ -169,7 +169,7 @@ export class QuestionnairesInteractor {
    * @returns questionnaire
    */
   public static async reviseQuestionnaire(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number,
     revisedQuestionnaire: QuestionnaireRequest
   ): Promise<Questionnaire> {
@@ -256,7 +256,7 @@ export class QuestionnairesInteractor {
    * @returns questionnaire
    */
   public static async getQuestionnaire(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number,
     version: number
   ): Promise<Questionnaire> {
@@ -277,7 +277,7 @@ export class QuestionnairesInteractor {
    * @returns questionnaires
    */
   public static async getQuestionnaires(
-    decodedToken: AccessToken
+    decodedToken: RequestAuthCredentials
   ): Promise<Questionnaire[]> {
     return await QuestionnaireRepository.getQuestionnairesByStudyIds(
       decodedToken.studies
@@ -288,7 +288,7 @@ export class QuestionnairesInteractor {
   }
 
   private static async checkIfUserHasWriteAccessForStudy(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     study_id: string
   ): Promise<void> {
     assertStudyAccess(study_id, decodedToken);
@@ -311,7 +311,7 @@ export class QuestionnairesInteractor {
   }
 
   private static async checkIfUserHasWriteAccessOnRequestedQuestionnaire(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     id: number,
     version?: number
   ): Promise<void> {

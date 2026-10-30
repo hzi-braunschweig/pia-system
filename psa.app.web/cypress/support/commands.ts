@@ -4,18 +4,18 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {
-  fetchPasswordForUserFromMailHog,
-  loginSysAdmin,
-} from './user.commands';
+import short from 'short-uuid';
+
 import {
   CreateProbandRequest,
   ProbandOrigin,
 } from '../../src/app/psa.app.core/models/proband';
-import Chainable = Cypress.Chainable;
-import { Study } from './study.commands';
+
 import { Credentials } from './sample-tracking.commands';
-import short from 'short-uuid';
+import { Study } from './study.commands';
+import { fetchPasswordForUser, loginSysAdmin } from './user.commands';
+
+import Chainable = Cypress.Chainable;
 
 const translator = short();
 
@@ -23,7 +23,7 @@ export function getForscherToken(): Chainable {
   return cy
     .fixture('users')
     .then((res) => res.new.Forscher.username)
-    .then((username) => fetchPasswordForUserFromMailHog(username.toString()))
+    .then((username) => fetchPasswordForUser(username.toString()))
     .then((res) =>
       cy.loginProfessional({ username: res.username, password: res.password })
     );
@@ -83,22 +83,14 @@ export function updateProbandData(pseudonym, data, token): Chainable {
   });
 }
 
-export function logout(confirm: boolean = true): void {
-  cy.get('[data-e2e="e2e-logout"]').click();
-  if (confirm) {
-    cy.get('#confirmButton').click();
-  }
-
-  // make sure that the user is really logged out by waiting for the sign in
-  cy.get('[data-e2e="login-form"]');
-}
-
 export function login(
   username: string,
   password: string,
   skipUsername = false
 ): Chainable<JQuery<HTMLElement>> {
-  cy.get('[data-e2e="login-form"]');
+  // This wait spans the full visit → Angular bootstrap → Keycloak redirect
+  // chain, so it needs more headroom than the default command timeout.
+  cy.get('[data-e2e="login-form"]', { timeout: 60000 });
 
   if (!skipUsername) {
     cy.get('[data-e2e="login-input-username"]').type(username);
@@ -110,7 +102,7 @@ export function login(
   return cy.get('[data-e2e="login-button"]').click();
 }
 
-export function changePassword(oldPass, newPass): void {
+export function changePassword(newPass): void {
   cy.get('[data-e2e="login-update-form"]');
 
   cy.get('[data-e2e="login-password-new"]').type(newPass, {
@@ -169,11 +161,8 @@ export function generateRandomProbandForStudyWithComplicances(): CreateProbandRe
 }
 
 export type RandomStudy = Study & {
-  has_rna_samples: boolean;
-  sample_prefix: string;
-  sample_suffix_length: null;
-  pseudonym_prefix: string;
-  pseudonym_suffix_length: string;
+  pseudonym_prefix: string | null;
+  pseudonym_suffix_length: number | null;
 };
 
 export function generateRandomStudy(): RandomStudy {
@@ -182,10 +171,7 @@ export function generateRandomStudy(): RandomStudy {
     description: 'Random study for random proband',
     pm_email: null,
     hub_email: null,
-    has_rna_samples: false,
-    sample_prefix: '',
-    sample_suffix_length: null,
-    pseudonym_prefix: '',
+    pseudonym_prefix: null,
     pseudonym_suffix_length: null,
     has_open_self_registration: false,
     max_allowed_accounts_count: null,
@@ -225,12 +211,30 @@ export function createQuestionnaire(questionnaire, token: string): Chainable {
 }
 
 export function fetchEMailsByUsername(username): Chainable {
+  const baseUrl = Cypress.env('MAILSERVER_BASEURL') || 'https://mail-pia-app';
   return cy
     .request({
       method: 'GET',
       url:
-        (Cypress.env('MAILSERVER_BASEURL') || 'https://mail-pia-app') +
-        `/api/v2/search?kind=to&query=${username}`,
+        baseUrl +
+        `/api/v1/search?query=${encodeURIComponent(`to:${username}`)}`,
     })
-    .then((res) => res.body.items);
+    .then((res) => {
+      // search results only contain message summaries (no body), so fetch the
+      // full message for each match to expose its (already decoded) Text/HTML
+      const messages = [];
+      return cy
+        .wrap(res.body.messages as { ID: string }[])
+        .each((summary: { ID: string }) =>
+          cy
+            .request({
+              method: 'GET',
+              url: baseUrl + `/api/v1/message/${summary.ID}`,
+            })
+            .then((messageRes) => {
+              messages.push(messageRes.body);
+            })
+        )
+        .then(() => cy.wrap(messages));
+    });
 }

@@ -4,19 +4,21 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, Inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { ReplaySubject } from 'rxjs';
+
 import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
 import { PersonalDataService } from 'src/app/psa.app.core/providers/personaldata-service/personaldata-service';
+
 import { AlertService } from '../_services/alert.service';
-import { ReplaySubject } from 'rxjs';
-import { HttpErrorResponse } from '@angular/common/http';
+import { ProfessionalAccount } from '../psa.app.core/models/professionalAccount';
 import {
   GetProfessionalAccountsFilters,
   UserService,
 } from '../psa.app.core/providers/user-service/user.service';
-import { ProfessionalAccount } from '../psa.app.core/models/professionalAccount';
 
 export type DeletionType = 'general' | 'personal' | 'study' | 'sample';
 export type DeletionAction = 'requested' | 'rejected' | 'confirmed';

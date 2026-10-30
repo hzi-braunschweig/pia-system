@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import * as pgHelper from '../services/postgresqlHelper';
 import Boom from '@hapi/boom';
-import { AccessToken } from '@pia/lib-service-core';
-import { StudyWelcomeText } from '../models/studyWelcomeText';
+import { RequestAuthCredentials } from '@pia/lib-service-core';
 import { StudyAddress } from '../models/studyAddress';
 import { StudyForProbands } from '../models/studyForProbands';
+import { StudyWelcomeText } from '../models/studyWelcomeText';
+import * as pgHelper from '../services/postgresqlHelper';
 
 /**
  * @description interactor that handles study requests based on users permissions
@@ -57,7 +57,7 @@ export class StudiesInteractor {
    * @returns promise a promise that will be resolved in case of success or rejected otherwise
    */
   public static async getStudyAddresses(
-    decodedToken: AccessToken
+    decodedToken: RequestAuthCredentials
   ): Promise<StudyAddress[]> {
     try {
       return (await pgHelper.getStudyAddresses(

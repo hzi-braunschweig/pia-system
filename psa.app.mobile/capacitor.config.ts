@@ -9,7 +9,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   appId: 'de.pia.app',
   appName: 'PIA',
-  webDir: 'www/browser',
+  webDir: 'www',
   cordova: {
     preferences: {
       'android-minSdkVersion': '26',

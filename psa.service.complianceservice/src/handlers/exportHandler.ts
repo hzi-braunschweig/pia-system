@@ -22,7 +22,7 @@ export class ExportHandler {
 
       const streamTimeout = new StreamTimeout(ExportHandler.streamTimeout);
       const stream = ExportInteractor.export({
-        studyName: request.params['studyName'] as string,
+        studyName: request.params['studyName']!,
       });
       stream.on('end', () => {
         request.log(['export'], 'Export finished.');

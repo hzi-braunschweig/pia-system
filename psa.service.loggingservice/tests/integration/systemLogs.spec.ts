@@ -11,10 +11,13 @@ import { StatusCodes } from 'http-status-codes';
 
 import { Server } from '../../src/server';
 import { config } from '../../src/config';
-import { Response } from './instance.helper.spec';
 import { cleanup, setup } from './systemLogs.spec.data/setup.helper';
 import { SystemLogRes } from '../../src/model/systemLog';
-import { AuthServerMock, AuthTokenMockBuilder } from '@pia/lib-service-core';
+import {
+  AuthServerMock,
+  AuthTokenMockBuilder,
+  Response,
+} from '@pia/lib-service-core';
 
 chai.use(chaiHttp);
 

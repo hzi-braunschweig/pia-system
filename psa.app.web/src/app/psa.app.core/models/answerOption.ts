@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Condition } from './questionnaire';
 import { AnswerType } from './answerType';
+import { Condition } from './questionnaire';
 
 export interface AnswerOption {
   id: number;

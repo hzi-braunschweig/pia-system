@@ -8,6 +8,8 @@ import { Users } from '@keycloak/keycloak-admin-client/lib/resources/users';
 import { Clients } from '@keycloak/keycloak-admin-client/lib/resources/clients';
 import { adminAuthClient } from '../../src/clients/authServerClient';
 import { Groups } from '@keycloak/keycloak-admin-client/lib/resources/groups';
+import { Roles } from '@keycloak/keycloak-admin-client/lib/resources/roles';
+import { ApiPermission, API_PERMISSION_ROLE_MAP } from '@pia/lib-service-core';
 
 export function mockGetApiClients(sandbox: SinonSandbox): void {
   const clientsStub: SinonStubbedInstance<Clients> = sandbox.stub(
@@ -49,9 +51,22 @@ export function mockGetApiClients(sandbox: SinonSandbox): void {
       name: 'test-study-2',
     },
   ]);
+  usersStub.listRealmRoleMappings.resolves([
+    {
+      id: 'role-1',
+      name: 'public-api-mdat',
+    },
+    {
+      id: 'role-2',
+      name: 'public-api-metadata',
+    },
+  ]);
 }
 
-export function mockCreateApiClient(sandbox: SinonSandbox): void {
+export function mockCreateApiClient(
+  sandbox: SinonSandbox,
+  permissions: ApiPermission[] = []
+): void {
   const clientsStub: SinonStubbedInstance<Clients> = sandbox.stub(
     adminAuthClient.clients
   );
@@ -62,7 +77,7 @@ export function mockCreateApiClient(sandbox: SinonSandbox): void {
   // addGroupMembershipsToTokenOfClient
   clientsStub.addProtocolMapper.resolves();
 
-  // addGroupMembershipsToClient
+  // addGroupMembershipsToClient and addPermissionsToClient
   clientsStub.getServiceAccountUser.resolves({
     id: '2001',
   });
@@ -83,6 +98,28 @@ export function mockCreateApiClient(sandbox: SinonSandbox): void {
     adminAuthClient.users
   );
   usersStub.addToGroup.resolves();
+
+  const rolesStub: SinonStubbedInstance<Roles> = sandbox.stub(
+    adminAuthClient.roles
+  );
+  rolesStub.findOneByName.callsFake(async (params) =>
+    Promise.resolve({
+      id: `role-${params?.name ?? 'unknown'}`,
+      name: params?.name ?? '',
+    })
+  );
+  usersStub.addRealmRoleMappings.resolves();
+
+  const roleNames = permissions.map((perm) => {
+    return API_PERMISSION_ROLE_MAP[perm];
+  });
+
+  usersStub.listRealmRoleMappings.resolves(
+    roleNames.map((name, index) => ({
+      id: `role-${index}`,
+      name: name,
+    }))
+  );
 
   // getApiClient
   clientsStub.findOne.resolves({

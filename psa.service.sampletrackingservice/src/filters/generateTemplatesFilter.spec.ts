@@ -15,6 +15,7 @@
 
 const expect = require('chai').expect;
 import { generateTemplatesFilter } from './generateTemplatesFilter';
+import { PipelineDocument } from './model/pipelineDocument';
 
 describe('Generate Templates Filter', () => {
   it('should convert pia-laboratory-result-table placeholder into a HTML template', () => {
@@ -38,6 +39,7 @@ describe('Generate Templates Filter', () => {
 
     expect(result.segments[3]).to.deep.equal({
       type: 'PLACEHOLDER',
+      content: '',
       element: {
         name: 'pia-another-placeholder',
         attributes: [{ key: 'size', value: 'large' }],
@@ -46,7 +48,7 @@ describe('Generate Templates Filter', () => {
     });
   });
 
-  function createTemplatePipelineDocument() {
+  function createTemplatePipelineDocument(): PipelineDocument {
     return {
       entity: null,
       segments: [
@@ -57,6 +59,7 @@ describe('Generate Templates Filter', () => {
         },
         {
           type: 'PLACEHOLDER',
+          content: '',
           element: {
             name: 'pia-laboratory-result-table',
             attributes: [],
@@ -85,6 +88,7 @@ describe('Generate Templates Filter', () => {
         },
         {
           type: 'PLACEHOLDER',
+          content: '',
           element: {
             name: 'pia-another-placeholder',
             attributes: [{ key: 'size', value: 'large' }],

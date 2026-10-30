@@ -17,7 +17,7 @@ check-generated:
     NPM_INSTALL_BAKE_TARGET_FILE: 'new-npm-install.hcl'
     GITLABCI_TARGET_FILE: 'new-gitlab-ci-generated.yml'
   script:
-    - node /usr/src/node-app/dist/index.js generate
+    - node /app/dist/index.js generate
     - diff bake.hcl $BAKE_TARGET_FILE
     - diff npm-install.hcl $NPM_INSTALL_BAKE_TARGET_FILE
     - diff ./ci/generated.yml $GITLABCI_TARGET_FILE

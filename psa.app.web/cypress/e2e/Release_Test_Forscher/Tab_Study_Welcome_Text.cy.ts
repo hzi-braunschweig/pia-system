@@ -4,11 +4,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {
-  createProfessionalUser,
-  loginProfessional,
-  UserCredentials,
-} from '../../support/user.commands';
+import short from 'short-uuid';
+
+import { selectStudy } from 'cypress/support/study.commands';
+
+import { CreateProbandRequest } from '../../../src/app/psa.app.core/models/proband';
 import {
   changePassword,
   createPlannedProband,
@@ -18,11 +18,12 @@ import {
   generateRandomStudy,
   getCredentialsForProbandByUsername,
   login,
-  logout,
 } from '../../support/commands';
-import { CreateProbandRequest } from '../../../src/app/psa.app.core/models/proband';
-import { selectStudy } from 'cypress/support/study.commands';
-import short from 'short-uuid';
+import {
+  createProfessionalUser,
+  loginProfessional,
+  UserCredentials,
+} from '../../support/user.commands';
 
 const translator = short();
 
@@ -164,12 +165,12 @@ describe('Release Test, role: "Forscher", Tab: Study Welcome Text', () => {
     cy.get('[data-e2e="publish-text-button"]').click();
     cy.get('#confirmbutton').click();
 
-    logout(false);
+    cy.logoutProfessional();
 
     // Check text for proband A
     cy.visit(probandAppUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-home-content"]')
       .find('h1')
@@ -182,11 +183,11 @@ describe('Release Test, role: "Forscher", Tab: Study Welcome Text', () => {
       .contains('Foo Bar')
       .should('not.exist');
 
-    logout();
+    cy.logoutParticipant();
 
     // Check text for proband B
     login(probandCredentialsB.username, probandCredentialsB.password);
-    changePassword(probandCredentialsB.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-home-content"]').find('h1').should('not.exist');
     cy.get('[data-e2e="e2e-home-content"]')
@@ -194,11 +195,11 @@ describe('Release Test, role: "Forscher", Tab: Study Welcome Text', () => {
       .should('not.exist');
     cy.get('[data-e2e="e2e-home-content"]').contains('Foo Bar').should('exist');
 
-    logout();
+    cy.logoutParticipant();
 
     // Check text for proband C
     login(probandCredentialsC.username, probandCredentialsC.password);
-    changePassword(probandCredentialsC.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-home-content"]').find('h1').should('not.exist');
     cy.get('[data-e2e="e2e-home-content"]')
@@ -223,19 +224,19 @@ describe('Release Test, role: "Forscher", Tab: Study Welcome Text', () => {
     cy.get('[data-e2e="publish-text-button"]').click();
     cy.get('#confirmbutton').click();
 
-    logout(false);
+    cy.logoutProfessional();
 
     // Test that first test is shown
     cy.visit(probandAppUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.get('[data-e2e="e2e-home-content"]')
       .find('h1')
       .contains('First Text')
       .should('exist');
 
-    logout();
+    cy.logoutParticipant();
 
     cy.visit(adminAppUrl);
     login(forscherCredentials.username, forscherCredentials.password);
@@ -251,7 +252,7 @@ describe('Release Test, role: "Forscher", Tab: Study Welcome Text', () => {
     cy.get('[data-e2e="publish-text-button"]').click();
     cy.get('#confirmbutton').click();
 
-    logout(false);
+    cy.logoutProfessional();
 
     // Test that welcome text is changed
     cy.visit(probandAppUrl);

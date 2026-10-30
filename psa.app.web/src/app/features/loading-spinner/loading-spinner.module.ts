@@ -5,8 +5,9 @@
  */
 
 import { NgModule } from '@angular/core';
-import { LoadingSpinnerComponent } from './loading-spinner.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+
+import { LoadingSpinnerComponent } from './loading-spinner.component';
 
 @NgModule({
   imports: [MatProgressSpinnerModule],

@@ -4,27 +4,28 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { Location } from '@angular/common';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, MatPaginatorIntl } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
-import { AlertService } from '../../../_services/alert.service';
+import { MatTableDataSource } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
-import { Location } from '@angular/common';
+
 import { DialogDeleteComponent } from '../../../_helpers/dialog-delete';
-import {
-  DialogUserStudyAccessComponent,
-  DialogUserStudyAccessComponentData,
-  DialogUserStudyAccessComponentReturn,
-} from '../../../dialogs/user-study-dialog/user-study-dialog';
+import { MatPaginatorIntlGerman } from '../../../_helpers/mat-paginator-intl';
+import { AlertService } from '../../../_services/alert.service';
 import {
   DialogUserEditComponent,
   DialogUserEditComponentData,
   DialogUserEditComponentReturn,
 } from '../../../dialogs/user-edit-dialog/user-edit-dialog';
+import {
+  DialogUserStudyAccessComponent,
+  DialogUserStudyAccessComponentData,
+  DialogUserStudyAccessComponentReturn,
+} from '../../../dialogs/user-study-dialog/user-study-dialog';
 import { Study } from '../../../psa.app.core/models/study';
-import { MatPaginatorIntlGerman } from '../../../_helpers/mat-paginator-intl';
-import { MatTableDataSource } from '@angular/material/table';
 import { AccessLevel } from '../../../psa.app.core/models/studyAccess';
 import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
 

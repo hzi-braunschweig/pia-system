@@ -4,30 +4,33 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { IMockBuilder, MockBuilder } from 'ng-mocks';
-import { AppModule } from '../../app.module';
-import {
-  DialogNewProbandComponent,
-  DialogNewProbandComponentData,
-} from './new-proband-dialog';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { AuthService } from '../../psa.app.core/providers/auth-service/auth-service';
-import { UserService } from '../../psa.app.core/providers/user-service/user.service';
-import {
-  CreateProbandRequest,
-  ProbandOrigin,
-} from '../../psa.app.core/models/proband';
 import {
   ComponentFixture,
   fakeAsync,
   TestBed,
   tick,
 } from '@angular/core/testing';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { IMockBuilder, MockBuilder } from 'ng-mocks';
 import { first } from 'rxjs/operators';
+
+import { AppModule } from '../../app.module';
 import {
   createProband,
   createStudy,
 } from '../../psa.app.core/models/instance.helper.spec';
+import {
+  CreateProbandRequest,
+  ProbandOrigin,
+} from '../../psa.app.core/models/proband';
+import { AuthService } from '../../psa.app.core/providers/auth-service/auth-service';
+import { UserService } from '../../psa.app.core/providers/user-service/user.service';
+
+import {
+  DialogNewProbandComponent,
+  DialogNewProbandComponentData,
+} from './new-proband-dialog';
+
 import createSpyObj = jasmine.createSpyObj;
 import SpyObj = jasmine.SpyObj;
 

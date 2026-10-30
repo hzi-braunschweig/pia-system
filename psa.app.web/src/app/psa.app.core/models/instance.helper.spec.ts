@@ -5,6 +5,7 @@
  */
 
 import { QuestionnaireFormType } from 'src/app/pages/questionnaires/questionnaire-researcher/questionnaire-form';
+
 import { AnswerOption } from './answerOption';
 import { AnswerType } from './answerType';
 import { ComplianceDataResponse, ComplianceText } from './compliance';
@@ -19,8 +20,48 @@ import { ProfessionalAccount } from './professionalAccount';
 import { Question } from './question';
 import { Questionnaire } from './questionnaire';
 import { SegmentType } from './Segments';
-import { Study } from './study';
+import { PendingStudyChange, Study } from './study';
 import { User } from './user';
+
+export function createPendingStudyChange(
+  overwrite: Partial<PendingStudyChange> = {}
+): PendingStudyChange {
+  return {
+    id: 1,
+    requested_by: 'TestForscherPartner',
+    requested_for: 'TestForscher',
+    study_id: '',
+    description_from: null,
+    description_to: null,
+    sample_prefix_from: null,
+    sample_prefix_to: null,
+    sample_suffix_length_from: null,
+    sample_suffix_length_to: null,
+    pseudonym_prefix_from: null,
+    pseudonym_prefix_to: null,
+    pseudonym_suffix_length_from: null,
+    pseudonym_suffix_length_to: null,
+    has_rna_samples_from: false,
+    has_rna_samples_to: false,
+    has_answers_notify_feature_from: false,
+    has_answers_notify_feature_to: false,
+    has_answers_notify_feature_by_mail_from: false,
+    has_answers_notify_feature_by_mail_to: false,
+    has_four_eyes_opposition_from: false,
+    has_four_eyes_opposition_to: false,
+    has_partial_opposition_from: false,
+    has_partial_opposition_to: false,
+    has_total_opposition_from: false,
+    has_total_opposition_to: false,
+    has_compliance_opposition_from: false,
+    has_compliance_opposition_to: false,
+    has_logging_opt_in_from: false,
+    has_logging_opt_in_to: false,
+    has_information_portal_enabled_from: false,
+    has_information_portal_enabled_to: false,
+    ...overwrite,
+  };
+}
 
 export function createStudy(overwrite: Partial<Study> = {}): Study {
   return {
@@ -36,6 +77,7 @@ export function createStudy(overwrite: Partial<Study> = {}): Study {
     has_partial_opposition: false,
     has_total_opposition: false,
     has_logging_opt_in: false,
+    has_information_portal_enabled: false,
     has_required_totp: false,
     pseudonym_prefix: 'DEV',
     pseudonym_suffix_length: 8,

@@ -35,7 +35,8 @@ INSERT INTO pending_study_changes(id, requested_by, requested_for, study_id, des
                                   has_answers_notify_feature_by_mail_to, has_four_eyes_opposition_from,
                                   has_four_eyes_opposition_to, has_partial_opposition_from, has_partial_opposition_to,
                                   has_total_opposition_from, has_total_opposition_to, has_compliance_opposition_from,
-                                  has_compliance_opposition_to, has_logging_opt_in_from, has_logging_opt_in_to)
+                                  has_compliance_opposition_to, has_logging_opt_in_from, has_logging_opt_in_to,
+                                  has_information_portal_enabled_from, has_information_portal_enabled_to)
 VALUES (1234560, 'forscher1@example.com', 'forscher2@example.com', 'QTestStudie1', 'QTestStudie1 Beschreibung',
         'DescriptionChange', FALSE, TRUE, NULL, NULL, 0, 0, FALSE, TRUE, FALSE, TRUE, TRUE, FALSE, TRUE, FALSE, TRUE,
-        FALSE, TRUE, FALSE, FALSE, TRUE);
+        FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, TRUE);

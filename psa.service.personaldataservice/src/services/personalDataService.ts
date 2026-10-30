@@ -5,7 +5,7 @@
  */
 
 import Boom from '@hapi/boom';
-import { runTransaction } from '../db';
+import { runMonitoredTransaction } from '../db';
 import { PersonalDataRepository } from '../repositories/personalDataRepository';
 import { PersonalDataDb, PersonalDataReq } from '../models/personalDataDb';
 import { probandAuthClient } from '../clients/authServerClient';
@@ -32,7 +32,7 @@ export class PersonalDataService {
     if (!proband.complianceContact) {
       throw new ParticipantRefusesContactError();
     }
-    return runTransaction(async (transaction) => {
+    return runMonitoredTransaction(async (transaction) => {
       const existingPersonalData = await PersonalDataRepository.getPersonalData(
         proband.pseudonym,
         { transaction }
@@ -59,7 +59,7 @@ export class PersonalDataService {
         );
       }
       return result;
-    });
+    }, 'PersonalDataService.createOrUpdate');
   }
 
   public static async getPersonalData(

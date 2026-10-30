@@ -34,9 +34,10 @@ import { format } from 'date-fns';
 import { NgxMaterialTimepickerTheme } from 'ngx-material-timepicker';
 import { firstValueFrom, Observable } from 'rxjs';
 import { filter } from 'rxjs/operators';
+
 import { generateExportDataFrom } from 'src/app/_helpers/questioinnaire-exporter';
 import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
-import { environment } from '../../../../environments/environment';
+
 import {
   APP_DATE_FORMATS_SHORT,
   AppDateAdapter,
@@ -64,6 +65,7 @@ import {
 } from '../../../psa.app.core/models/questionnaire';
 import { Study } from '../../../psa.app.core/models/study';
 import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
+
 import { QuestionnaireEditOptions } from './questionnaire-edit-options';
 import {
   AnswerOptionForm,
@@ -151,7 +153,7 @@ export class QuestionnaireResearcherComponent implements OnInit {
   notify_when_not_filled: boolean;
   notify_when_not_filled_time: string = null;
   notify_when_not_filled_day: number = null;
-  supportsKeepAnswers: boolean = environment.isSormasEnabled;
+  supportsKeepAnswers: boolean = false;
 
   conditionLinks = QuestionnaireEditOptions.conditionLinks;
   questionnaireTypes = QuestionnaireEditOptions.questionnaireTypes;
@@ -948,9 +950,8 @@ export class QuestionnaireResearcherComponent implements OnInit {
     const variable_name = question?.variable_name ?? '';
     const id = question ? question.id : null;
     const position = question ? question.position : null;
-    const isMandatory =
-      question && question.is_mandatory ? question.is_mandatory : false;
-    const hasCondition = !!(question && question.condition);
+    const isMandatory = question?.is_mandatory ? question.is_mandatory : false;
+    const hasCondition = !!question?.condition;
     const questionIndex = this.myForm.controls.questions.controls.length;
 
     this.myForm.controls.questions.push(
@@ -1457,7 +1458,7 @@ export class QuestionnaireResearcherComponent implements OnInit {
 
   private checkValue(control: AbstractControl): any {
     const valueText = control.value.toString();
-    if (valueText && valueText.indexOf(';') === -1) {
+    if (valueText?.indexOf(';') === -1) {
       return null;
     } else {
       return { checkValue: true };
@@ -1677,36 +1678,33 @@ export class QuestionnaireResearcherComponent implements OnInit {
   ): void {
     const questionControl =
       this.myForm.controls.questions.controls[questionIndex];
-    const condition_type =
-      question && question.condition ? question.condition.condition_type : null;
-    const condition_questionnaire_id =
-      question && question.condition
-        ? question.condition.condition_target_questionnaire
-        : null;
-    const condition_questionnaire_version =
-      question && question.condition
-        ? question.condition.condition_target_questionnaire_version
-        : null;
-    const condition_answer_option_id =
-      question && question.condition
-        ? question.condition.condition_target_answer_option
-        : null;
+    const condition_type = question?.condition
+      ? question.condition.condition_type
+      : null;
+    const condition_questionnaire_id = question?.condition
+      ? question.condition.condition_target_questionnaire
+      : null;
+    const condition_questionnaire_version = question?.condition
+      ? question.condition.condition_target_questionnaire_version
+      : null;
+    const condition_answer_option_id = question?.condition
+      ? question.condition.condition_target_answer_option
+      : null;
     const condition_target_question_pos = question
       ? question.condition.condition_target_question_pos
       : null;
     const condition_target_answer_option_pos = question
       ? question.condition.condition_target_answer_option_pos
       : null;
-    const condition_operand =
-      question && question.condition
-        ? question.condition.condition_operand
-        : null;
-    let condition_value: any =
-      question && question.condition
-        ? question.condition.condition_value
-        : null;
-    const condition_link =
-      question && question.condition ? question.condition.condition_link : null;
+    const condition_operand = question?.condition
+      ? question.condition.condition_operand
+      : null;
+    let condition_value: any = question?.condition
+      ? question.condition.condition_value
+      : null;
+    const condition_link = question?.condition
+      ? question.condition.condition_link
+      : null;
     let condition_question_id;
 
     if (question) {
@@ -2390,10 +2388,7 @@ export class QuestionnaireResearcherComponent implements OnInit {
       const questionnaireConditionLink =
         form.controls.condition.controls.condition_link;
 
-      if (
-        questionnaireConditionLink &&
-        questionnaireConditionLink.value === null
-      ) {
+      if (questionnaireConditionLink?.value === null) {
         questionnaireConditionLink.disable();
       }
     }

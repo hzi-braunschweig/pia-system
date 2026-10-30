@@ -13,6 +13,8 @@ export class SystemLogHandler {
   public static getSystemLogs: Lifecycle.Method = async (
     request
   ): Promise<SystemLogRes[]> => {
-    return SystemLogInteractor.getSystemLogs(request.query as SystemLogFilter);
+    return SystemLogInteractor.getSystemLogs(
+      request.query as unknown as SystemLogFilter
+    );
   };
 }

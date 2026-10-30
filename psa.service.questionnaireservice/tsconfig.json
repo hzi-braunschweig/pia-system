@@ -1,5 +1,5 @@
 {
-  "extends": "@pia/lib-service-core",
+  "extends": "@pia/tsconfig",
   "compilerOptions": {
     // ONLY_FOR_JS:
     "allowJs": true

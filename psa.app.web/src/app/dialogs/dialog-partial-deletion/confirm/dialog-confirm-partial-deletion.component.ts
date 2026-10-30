@@ -4,19 +4,21 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
-import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
-import { SampleTrackingService } from 'src/app/psa.app.core/providers/sample-tracking-service/sample-tracking.service';
-import { LabResult } from '../../../psa.app.core/models/labresult';
-import { AlertService } from '../../../_services/alert.service';
-import { HttpErrorResponse } from '@angular/common/http';
-import { QuestionnaireInstance } from '../../../psa.app.core/models/questionnaireInstance';
-import { PendingPartialDeletionResponse } from '../../../psa.app.core/models/pendingPartialDeletion';
-import { DatePipe } from '@angular/common';
-import { PartialDeletionViewHeaderData } from '../view/dialog-view-partial-deletion.component';
 import { TranslateService } from '@ngx-translate/core';
+
+import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
+import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
+import { SampleTrackingService } from 'src/app/psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+
+import { AlertService } from '../../../_services/alert.service';
+import { LabResult } from '../../../psa.app.core/models/labresult';
+import { PendingPartialDeletionResponse } from '../../../psa.app.core/models/pendingPartialDeletion';
+import { QuestionnaireInstance } from '../../../psa.app.core/models/questionnaireInstance';
+import { PartialDeletionViewHeaderData } from '../view/dialog-view-partial-deletion.component';
 
 export interface DialogConfirmPartialDeletionData {
   partialDeletionResponse: PendingPartialDeletionResponse;

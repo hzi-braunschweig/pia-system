@@ -5,6 +5,7 @@
  */
 
 import { Component, Input, OnInit } from '@angular/core';
+
 import { ConsentInputRadioComponent } from '../consent-input-radio/consent-input-radio.component';
 
 @Component({

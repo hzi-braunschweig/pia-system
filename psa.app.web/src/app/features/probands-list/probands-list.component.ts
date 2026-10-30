@@ -15,14 +15,16 @@ import {
 import { MatPaginator, MatPaginatorIntl } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
-import { TranslatedUser } from './translated-user/translated-user.model';
-import { TranslatedUserFilter } from './translated-user/translated-user-filter';
-import { AlertService } from '../../_services/alert.service';
-import { TranslatedUserFactory } from './translated-user/translated-user.factory';
+
 import { MatPaginatorIntlGerman } from '../../_helpers/mat-paginator-intl';
+import { AlertService } from '../../_services/alert.service';
+import { CurrentUser } from '../../_services/current-user.service';
 import { Proband } from '../../psa.app.core/models/proband';
 import { ProbandService } from '../../psa.app.core/providers/proband-service/proband.service';
-import { CurrentUser } from '../../_services/current-user.service';
+
+import { TranslatedUserFilter } from './translated-user/translated-user-filter';
+import { TranslatedUserFactory } from './translated-user/translated-user.factory';
+import { TranslatedUser } from './translated-user/translated-user.model';
 
 export interface ProbandsListEntryActionConfig {
   columnName: string;

@@ -7,7 +7,7 @@
 import { AbstractExportFeature } from './abstractExportFeature';
 import { Readable, pipeline } from 'stream';
 import { CsvService } from '../../services/csvService';
-import { LegacyAnswersTransform } from '../../services/csvTransformStreams/legacyAnswersTransform';
+import { LegacyAnswersTransform } from '../../services/transformStreams/legacyAnswersTransform';
 import { UserFile } from '../../models/userFile';
 
 /**

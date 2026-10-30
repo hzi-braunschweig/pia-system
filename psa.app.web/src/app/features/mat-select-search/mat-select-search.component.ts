@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -20,7 +21,10 @@ import {
   ViewChild,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
 import { MatOption } from '@angular/material/core';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatSelect } from '@angular/material/select';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -29,6 +33,7 @@ import { take, takeUntil } from 'rxjs/operators';
   selector: 'mat-select-search',
   templateUrl: 'mat-select-search.component.html',
   styleUrls: ['mat-select-search.component.scss'],
+  imports: [CommonModule, MatButtonModule, MatIconModule, MatInputModule],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -37,7 +42,6 @@ import { take, takeUntil } from 'rxjs/operators';
     },
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
 })
 export class MatSelectSearchComponent
   implements OnInit, OnDestroy, AfterViewInit, ControlValueAccessor

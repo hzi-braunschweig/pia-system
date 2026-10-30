@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { HintComponent } from './hint.component';
-import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-test',

@@ -8,7 +8,7 @@ import Boom from '@hapi/boom';
 import emailValidator from 'email-validator';
 import { MailContent, MailService } from '@pia/lib-service-core';
 
-import { runTransaction } from '../db';
+import { runMonitoredTransaction, runTransaction } from '../db';
 import { config } from '../config';
 import { userserviceClient } from '../clients/userserviceClient';
 import { loggingserviceClient } from '../clients/loggingserviceClient';
@@ -26,7 +26,7 @@ export class PendingDeletionService {
   public static async executeDeletion(
     deletion: PendingDeletionReq
   ): Promise<void> {
-    return runTransaction(async (transaction) => {
+    return runMonitoredTransaction(async (transaction) => {
       await PersonalDataRepository.deletePersonalData(deletion.proband_id, {
         transaction,
       });
@@ -44,7 +44,7 @@ export class PendingDeletionService {
         requestedFor: deletion.requested_for,
         type: 'personal',
       });
-    });
+    }, 'PendingDeletionService.executeDeletion');
   }
 
   public static async deletePendingDeletion(pseudonym: string): Promise<void> {
@@ -71,7 +71,7 @@ export class PendingDeletionService {
       throw Boom.notFound('Could not find study of proband');
     }
 
-    return runTransaction(async (transaction) => {
+    return runMonitoredTransaction(async (transaction) => {
       const pendingDeletion =
         await PendingDeletionRepository.createPendingDeletion(
           { ...deletion, study: studyName },
@@ -92,7 +92,7 @@ export class PendingDeletionService {
         throw Boom.badData('PM could not be reached via email.');
       });
       return pendingDeletion;
-    });
+    }, 'PendingDeletionService.createPendingDeletion');
   }
 
   private static _createProbandDeletionEmailContent(

@@ -5,19 +5,19 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import * as amqp from 'amqplib';
-import { expect } from 'chai';
-import { AuthEventProxyServer } from '../../../src/server';
-import { KeycloakGenericEvent } from '../../../src/models/keycloakEvent';
-import { ProxyTestTool } from './proxyTestTool';
-import { config } from '../../../src/config';
-import { createSandbox } from 'sinon';
-import { afterEach } from 'mocha';
-import { mockAuthClientResponse } from './utils';
 import {
   MessageQueueTopic,
   ProbandRegisteredMessage,
 } from '@pia/lib-messagequeue';
+import * as amqp from 'amqplib';
+import { expect } from 'chai';
+import { afterEach } from 'mocha';
+import { createSandbox } from 'sinon';
+import { config } from '../../../src/config';
+import { KeycloakGenericEvent } from '../../../src/models/keycloakEvent';
+import { AuthEventProxyServer } from '../../../src/server';
+import { ProxyTestTool } from './proxyTestTool';
+import { mockAuthClientResponse } from './utils';
 
 function encodeContent(
   content: Partial<KeycloakGenericEvent> | Record<string, string>
@@ -105,8 +105,8 @@ describe('Keycloak Registration Proxy', () => {
 
     publishKeycloakRegisterEvent(
       'KK.EVENT.CLIENT.foo-bar.SUCCESS.pia-proband-mobile-app-client.REGISTER',
-      undefined,
-      undefined
+      'username',
+      'email'
     );
 
     await new Promise((resolve) => setTimeout(resolve, 100));

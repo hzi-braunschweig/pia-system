@@ -8,7 +8,7 @@ check-sonarqube:
     - .no-cpu-request
   stage: push
   image:
-    name: sonarsource/sonar-scanner-cli:11.4@sha256:14f46a51cbfde162e30cfd673bff542eca59860a0e904bcd2614f192605bd704
+    name: sonarsource/sonar-scanner-cli:12.1@sha256:a429d20d22c8d97b9a10ea5585f1c56d2a54796f0ae3da06c7a1a49eec78e6c2
     entrypoint: ['']
   needs:
     - job: accumulate-coverage

@@ -1,36 +1,36 @@
 PODS:
-  - Capacitor (7.4.2):
+  - Capacitor (7.6.6):
     - CapacitorCordova
-  - CapacitorApp (7.1.0):
+  - CapacitorApp (7.1.2):
     - Capacitor
-  - CapacitorAppLauncher (7.0.2):
+  - CapacitorAppLauncher (7.0.4):
     - Capacitor
-  - CapacitorBarcodeScanner (2.0.3):
+  - CapacitorBarcodeScanner (2.2.6):
     - Capacitor
-    - OSBarcodeLib (~> 1.1.3)
-  - CapacitorCamera (7.0.2):
+    - OSBarcodeLib (= 2.0.1)
+  - CapacitorCamera (7.0.5):
     - Capacitor
-  - CapacitorCordova (7.4.2)
-  - CapacitorFilesystem (7.1.2):
+  - CapacitorCordova (7.6.6)
+  - CapacitorFilesystem (7.1.8):
     - Capacitor
-    - IONFilesystemLib (~> 1.0)
-  - CapacitorKeyboard (7.0.1):
+    - IONFilesystemLib (~> 1.1.1)
+  - CapacitorKeyboard (7.0.6):
     - Capacitor
-  - CapacitorNetwork (7.0.1):
+  - CapacitorNetwork (7.0.4):
     - Capacitor
   - CapacitorPreferences (7.0.4):
     - Capacitor
-  - CapacitorPushNotifications (7.0.1):
+  - CapacitorPushNotifications (7.0.6):
     - Capacitor
-  - CapacitorSplashScreen (7.0.1):
+  - CapacitorSplashScreen (7.0.5):
     - Capacitor
-  - CapacitorStatusBar (7.0.1):
+  - CapacitorStatusBar (7.0.6):
     - Capacitor
   - CapawesomeCapacitorBadge (7.0.1):
     - Capacitor
   - CapawesomeTeamCapacitorFileOpener (7.0.1):
     - Capacitor
-  - CordovaPlugins (7.4.2):
+  - CordovaPlugins (7.6.6):
     - CapacitorCordova
   - FirebaseCore (11.6.0):
     - FirebaseCoreInternal (~> 11.6.0)
@@ -79,13 +79,13 @@ PODS:
   - GoogleUtilities/UserDefaults (8.0.2):
     - GoogleUtilities/Logger
     - GoogleUtilities/Privacy
-  - IONFilesystemLib (1.1.1)
+  - IONFilesystemLib (1.1.2)
   - nanopb (3.30910.0):
     - nanopb/decode (= 3.30910.0)
     - nanopb/encode (= 3.30910.0)
   - nanopb/decode (3.30910.0)
   - nanopb/encode (3.30910.0)
-  - OSBarcodeLib (1.1.3)
+  - OSBarcodeLib (2.0.1)
   - PromisesObjC (2.4.0)
 
 DEPENDENCIES:
@@ -155,31 +155,31 @@ EXTERNAL SOURCES:
     :path: "../capacitor-cordova-ios-plugins"
 
 SPEC CHECKSUMS:
-  Capacitor: 9d9e481b79ffaeacaf7a85d6a11adec32bd33b59
-  CapacitorApp: 26587c2ce485d88ddb39adb21cac64f8e481afe3
-  CapacitorAppLauncher: b70f649f609bab6412eccdd413bd7f0dd42df4a9
-  CapacitorBarcodeScanner: 29c88bf098adb0830975d4f14c107a6bb7722e3d
-  CapacitorCamera: f9e54db0a18bb218a8dc360907d63aaefe9209ff
-  CapacitorCordova: 5e58d04631bc5094894ac106e2bf1da18a9e6151
-  CapacitorFilesystem: 337eeaf16a9fa5a44d2329df411523fa3a9a6ee9
-  CapacitorKeyboard: 09fd91dcde4f8a37313e7f11bde553ad1ed52036
-  CapacitorNetwork: 15cb4385f0913a8ceb5e9a4d7af1ec554bdb8de8
+  Capacitor: 961efd309ab0e390a8081b63c561186f61a6714d
+  CapacitorApp: f01a913211780e0718dae9750442c3e23f96e106
+  CapacitorAppLauncher: a4f8a38922f861e585d887185ef28432e17c3eca
+  CapacitorBarcodeScanner: 2d699fe5b8731cdfa3db03a4062e68b9a75c5c72
+  CapacitorCamera: 9e952270be355797f769aa835bb7643a96c871fe
+  CapacitorCordova: 3a4e0027a89a59421c918d19aee9d6ba1c7a3556
+  CapacitorFilesystem: c63fc54df41e5a6761785a7f3c49dc696c22e296
+  CapacitorKeyboard: a2e0869edd229490ce36aed2549c0d6b95e27ee8
+  CapacitorNetwork: b719d692a8d1310da8d26d6648d3aa1ef1e100e1
   CapacitorPreferences: 69d9991307507aeab8ef8019c10b9babfda0e9ca
-  CapacitorPushNotifications: 6a2794788c583dd89215f1805ca4bced1b13dbdf
-  CapacitorSplashScreen: 1d67815a422a9b61539c94f283c08ed56667c0fc
-  CapacitorStatusBar: 6e7af040d8fc4dd655999819625cae9c2d74c36f
+  CapacitorPushNotifications: b8e30637549ce91468b8c4dddbef2657be831f4c
+  CapacitorSplashScreen: 409eeaaeac603d264f209c0fcb718aa22fe1f7bb
+  CapacitorStatusBar: 416e9e53fd6397e668d4a181cd2131617d949bd6
   CapawesomeCapacitorBadge: 7fc1fa00c920b88eabb8451ddc92bdc75da2cffa
   CapawesomeTeamCapacitorFileOpener: ae3340a148c8947dda81ed2a8a600988667909b3
-  CordovaPlugins: 4cb034a912c3cec74a8ee802d72ecae51888160b
+  CordovaPlugins: 494526a687968fc6d76e080e1758ffefccf5fdaf
   FirebaseCore: 48b0dd707581cf9c1a1220da68223fb0a562afaa
   FirebaseCoreInternal: d98ab91e2d80a56d7b246856a8885443b302c0c2
   FirebaseInstallations: efc0946fc756e4d22d8113f7c761948120322e8c
   FirebaseMessaging: e1aca1fcc23e8b9eddb0e33f375ff90944623021
   GoogleDataTransport: aae35b7ea0c09004c3797d53c8c41f66f219d6a7
   GoogleUtilities: 26a3abef001b6533cf678d3eb38fd3f614b7872d
-  IONFilesystemLib: dfa8706539ac9ab77ccfd6e5b3830ce9b5e57f6c
+  IONFilesystemLib: 21a63377696b2d8fab5632ecfb7d2ac67bddb68a
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
-  OSBarcodeLib: f2e981270a64faf476cb790864262b29ab8cd68a
+  OSBarcodeLib: 57987d2eb1f916f701f4554e20e349b3cb83f023
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
 
 PODFILE CHECKSUM: 2f1d83e2d8e9a444ee48305494eb529fcbfc9764

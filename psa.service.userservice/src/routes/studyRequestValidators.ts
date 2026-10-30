@@ -5,15 +5,39 @@
  */
 
 import Joi from 'joi';
-import { getRepository } from 'typeorm';
-import { Study as StudyPayload } from '../models/study';
+import { dataSource } from '../db';
 import { Study } from '../entities/study';
 import { assert } from 'ts-essentials';
 import { StudyService } from '../services/studyService';
 
 const numericCharactersCount = 10;
 const defaultPseudonymSuffixLength = 8; // configured at studies table schema
+const minPseudonymSuffixLength = 2;
 const duplicatePseudonymConflictAvoidRatio = 0.1;
+
+/**
+ * Payload accepted by the create (POST) and update (PUT) study admin
+ * endpoints, in the snake_case wire format the clients send. Clients may omit
+ * the fields that carry a default in studyPayloadValidation; Joi fills them in,
+ * so every field is present (the defaulted ones as null/false) after
+ * validation — hence none are optional here.
+ */
+export interface StudyRequestPayload {
+  name: string;
+  description: string;
+  pm_email: string | null;
+  hub_email: string | null;
+  has_open_self_registration: boolean;
+  has_required_totp: boolean;
+  pseudonym_prefix: string | null;
+  pseudonym_suffix_length: number | null;
+  max_allowed_accounts_count: number | null;
+  has_information_portal_enabled: boolean;
+}
+
+export interface StudyRequestParams {
+  studyName: string;
+}
 
 /**
  * Validates, whether "max_allowed_accounts_count" is neither negative
@@ -49,11 +73,15 @@ function assertMaxAllowedAccountsCountLowerLimit(
  */
 function assertMaxAllowedAccountsCountUpperLimit(
   maxAllowedAccountsCount: number,
-  pseudonymSuffixLength: number | undefined
+  pseudonymSuffixLength: number | null
 ): void {
+  if (!pseudonymSuffixLength) {
+    throw new Error(
+      'value of "pseudonym_suffix_length" is required when "max_allowed_accounts_count" is set'
+    );
+  }
   const upperLimit =
-    numericCharactersCount **
-      (pseudonymSuffixLength ?? defaultPseudonymSuffixLength) *
+    numericCharactersCount ** pseudonymSuffixLength *
     duplicatePseudonymConflictAvoidRatio;
   assert(
     maxAllowedAccountsCount <= upperLimit,
@@ -61,36 +89,49 @@ function assertMaxAllowedAccountsCountUpperLimit(
   );
 }
 
-export const studyParamsValidation = Joi.object({
+export const studyParamsValidation = Joi.object<StudyRequestParams, true>({
   studyName: Joi.string()
     .description('the name of the study')
     .required()
-    .default('Teststudie1'),
-}).unknown();
+    .example('Teststudie1'),
+});
 
-export const studyPayloadValidation = Joi.object({
+export const studyPayloadValidation = Joi.object<StudyRequestPayload, true>({
   name: Joi.string()
     .description('the changed name of the study')
     .required()
-    .default('NeueTeststudieGeändert'),
+    .example('NeueTeststudieGeändert'),
   description: Joi.string()
     .description('the changed description of the study')
     .required()
-    .default('Beschreibung der neuen teststudie geändert'),
+    .example('Beschreibung der neuen teststudie geändert'),
   pm_email: Joi.string()
     .description('the changed central email address of PM')
     .required()
     .lowercase()
     .allow(null)
     .email()
-    .default('pm@pia.de'),
+    .example('pm@pia.de'),
   hub_email: Joi.string()
     .description('central email address of hub lab')
     .required()
     .lowercase()
     .allow(null)
     .email()
-    .default('hub@pia.de'),
+    .example('hub@pia.de'),
+  pseudonym_prefix: Joi.string()
+    .description('the prefix of generated pseudonyms of the study')
+    .optional()
+    .allow(null)
+    .default(null)
+    .example('PIA'),
+  pseudonym_suffix_length: Joi.number()
+    .description('the number of digits of generated pseudonyms of the study')
+    .optional()
+    .allow(null)
+    .min(minPseudonymSuffixLength)
+    .default(null)
+    .example(defaultPseudonymSuffixLength),
   has_open_self_registration: Joi.boolean()
     .description('if true, a self-registration is possible in the study')
     .required()
@@ -109,30 +150,35 @@ export const studyPayloadValidation = Joi.object({
     )
     .required()
     .default(true),
-})
-  .external(async (studyPayload: StudyPayload | null) => {
-    // eslint-disable-next-line @typescript-eslint/prefer-optional-chain
-    if (studyPayload && studyPayload.max_allowed_accounts_count !== null) {
-      const existingStudyOrUndefined = await getRepository(Study).findOne(
+  has_information_portal_enabled: Joi.boolean()
+    .description(
+      'if true, the information portal is shown for participants of the study'
+    )
+    .optional()
+    .default(false),
+}).external(async (studyPayload: StudyRequestPayload) => {
+  const maxAllowedAccountsCount = studyPayload.max_allowed_accounts_count;
+  if (maxAllowedAccountsCount === null) {
+    return;
+  }
+  const existingStudy = await dataSource
+    .getRepository(Study)
+    .findOneBy({ name: studyPayload.name });
+  const currentAccountsCount = existingStudy
+    ? await StudyService.getCurrentAccountsCount(studyPayload.name)
+    : 0;
+  const currentMaxAllowedAccountsCount = existingStudy
+    ? (await StudyService.getMaxAllowedAccountsCountOfStudy(
         studyPayload.name
-      );
-      const currentAccountsCount = existingStudyOrUndefined
-        ? await StudyService.getCurrentAccountsCount(studyPayload.name)
-        : 0;
-      const currentMaxAllowedAccountsCount = existingStudyOrUndefined
-        ? (await StudyService.getMaxAllowedAccountsCountOfStudy(
-            studyPayload.name
-          )) ?? 0
-        : 0;
-      assertMaxAllowedAccountsCountLowerLimit(
-        studyPayload.max_allowed_accounts_count,
-        currentAccountsCount,
-        currentMaxAllowedAccountsCount
-      );
-      assertMaxAllowedAccountsCountUpperLimit(
-        studyPayload.max_allowed_accounts_count,
-        existingStudyOrUndefined?.pseudonym_suffix_length
-      );
-    }
-  }, 'validates, whether "max_allowed_accounts_count" is within the allowed limits')
-  .unknown();
+      )) ?? 0
+    : 0;
+  assertMaxAllowedAccountsCountLowerLimit(
+    maxAllowedAccountsCount,
+    currentAccountsCount,
+    currentMaxAllowedAccountsCount
+  );
+  assertMaxAllowedAccountsCountUpperLimit(
+    maxAllowedAccountsCount,
+    studyPayload.pseudonym_suffix_length
+  );
+}, 'validates, whether "max_allowed_accounts_count" is within the allowed limits');

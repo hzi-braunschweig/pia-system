@@ -6,7 +6,6 @@
 
 import { Lifecycle } from '@hapi/hapi';
 
-import { AccessToken } from '@pia/lib-service-core';
 import { FileInteractor } from '../interactors/fileInteractor';
 import { UserFileResponse } from '../models/userFile';
 
@@ -19,8 +18,8 @@ export class FileHandler {
     request
   ): Promise<UserFileResponse> => {
     const file = await FileInteractor.getFileById(
-      request.params['id'] as string,
-      request.auth.credentials as AccessToken
+      request.params['id']!,
+      request.auth.credentials
     );
     return {
       id: file.id,

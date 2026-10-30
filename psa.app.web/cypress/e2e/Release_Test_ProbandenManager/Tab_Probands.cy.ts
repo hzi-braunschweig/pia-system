@@ -4,12 +4,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {
-  createProfessionalUser,
-  loginProfessional,
-  ProfessionalUser,
-  UserCredentials,
-} from '../../support/user.commands';
+import path from 'path';
+
+import short from 'short-uuid';
+
+import { ADMIN_APP_URL } from 'cypress/support/constants';
+import { CreateProbandRequest } from 'src/app/psa.app.core/models/proband';
+
 import {
   createPlannedProband,
   createProband,
@@ -20,11 +21,12 @@ import {
   loginWithCred,
   RandomStudy,
 } from '../../support/commands';
-
-import short from 'short-uuid';
-import path from 'path';
-import { CreateProbandRequest } from 'src/app/psa.app.core/models/proband';
-import { ADMIN_APP_URL } from 'cypress/support/constants';
+import {
+  createProfessionalUser,
+  loginProfessional,
+  ProfessionalUser,
+  UserCredentials,
+} from '../../support/user.commands';
 
 const translator = short();
 

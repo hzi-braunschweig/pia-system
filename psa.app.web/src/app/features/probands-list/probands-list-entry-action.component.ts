@@ -15,11 +15,13 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
+
+import { Proband } from '../../psa.app.core/models/proband';
+
 import {
   ProbandsListComponent,
   ProbandsListEntryActionButtonConfig,
 } from './probands-list.component';
-import { Proband } from '../../psa.app.core/models/proband';
 
 @Component({
   selector: 'app-probands-list-entry-action-button',

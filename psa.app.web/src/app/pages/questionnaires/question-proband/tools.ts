@@ -50,8 +50,7 @@ export class Tools {
   public static checkIfNumberIsDecimal(control: FormControl): ValidationErrors {
     const formControlText = control.value;
     if (
-      formControlText &&
-      formControlText.toString().match(/^-?(0|[1-9]\d*)([.,]\d+)?$/) === null
+      formControlText?.toString().match(/^-?(0|[1-9]\d*)([.,]\d+)?$/) === null
     ) {
       return { notDecimalNumber: true };
     } else {
@@ -61,10 +60,7 @@ export class Tools {
 
   public static checkIfNumberIsInteger(control: FormControl): ValidationErrors {
     const formControlText = control.value;
-    if (
-      formControlText &&
-      formControlText.toString().match(/^([+-]?[1-9]\d*|0)$/) === null
-    ) {
+    if (formControlText?.toString().match(/^([+-]?[1-9]\d*|0)$/) === null) {
       return { notNumber: true };
     } else {
       return null;

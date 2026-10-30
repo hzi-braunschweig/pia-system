@@ -29,16 +29,19 @@ describe('/study/{studyName}/participants/{pseudonym}/samples', () => {
   const testSandbox = sinon.createSandbox();
   const fetchMock = fetchMocker.sandbox();
 
+  const pseudonym = 'participant-123456789';
+  const dummyId = 'SAMPLE-1123456789';
   const labResult: LabResult = {
     id: 'SAMPLE-1023456789',
-    dummyId: 'SAMPLE-1123456789',
-    pseudonym: 'participant-123456789',
+    dummyId,
+    pseudonym,
     status: LabResultStatus.New,
     studyStatus: StudyStatus.Active,
     dateOfSampling: null,
     newSamplesSent: null,
     performingDoctor: null,
     remark: null,
+    orderId: null,
   };
 
   before(async function () {
@@ -53,7 +56,7 @@ describe('/study/{studyName}/participants/{pseudonym}/samples', () => {
 
   beforeEach(() => {
     setupFetchMock(testSandbox, fetchMock);
-    mockCompliance(fetchMock, studyName, labResult.pseudonym, 'samples', true);
+    mockCompliance(fetchMock, studyName, pseudonym, 'samples', true);
   });
 
   afterEach(() => {
@@ -68,7 +71,9 @@ describe('/study/{studyName}/participants/{pseudonym}/samples', () => {
     });
 
     afterEach(async () => {
-      await getConnection().getRepository(LabResult).delete(labResult);
+      await getConnection().getRepository(LabResult).delete({
+        id: labResult.id,
+      });
     });
 
     context('should return 200 when', () => {
@@ -77,7 +82,7 @@ describe('/study/{studyName}/participants/{pseudonym}/samples', () => {
         const dateOfSampling = '2024-02-07T11:38:59.000Z';
         const requestBody: SampleDto = {
           dateOfSampling: new Date(dateOfSampling),
-          dummyId: labResult.dummyId,
+          dummyId,
         };
 
         const response = await chai
@@ -86,7 +91,7 @@ describe('/study/{studyName}/participants/{pseudonym}/samples', () => {
             '/study/' +
               studyName +
               '/participants/' +
-              labResult.pseudonym +
+              pseudonym +
               '/samples/' +
               sampleId
           )
@@ -113,7 +118,7 @@ describe('/study/{studyName}/participants/{pseudonym}/samples', () => {
             '/study/' +
               studyName +
               '/participants/' +
-              labResult.pseudonym +
+              pseudonym +
               '/samples/' +
               sampleId
           )
@@ -135,13 +140,7 @@ describe('/study/{studyName}/participants/{pseudonym}/samples', () => {
         const requestBody: SampleDto = {
           dateOfSampling: new Date('2024-02-07T11:38:59.000Z'),
         };
-        mockCompliance(
-          fetchMock,
-          studyName,
-          labResult.pseudonym,
-          'samples',
-          false
-        );
+        mockCompliance(fetchMock, studyName, pseudonym, 'samples', false);
 
         const response = await chai
           .request(apiAddress)
@@ -149,7 +148,7 @@ describe('/study/{studyName}/participants/{pseudonym}/samples', () => {
             '/study/' +
               studyName +
               '/participants/' +
-              labResult.pseudonym +
+              pseudonym +
               '/samples/' +
               labResult.id
           )
@@ -179,7 +178,7 @@ describe('/study/{studyName}/participants/{pseudonym}/samples', () => {
             '/study/' +
               studyName +
               '/participants/' +
-              labResult.pseudonym +
+              pseudonym +
               '/samples/' +
               nonExisitingSampleId
           )
@@ -203,9 +202,12 @@ describe('/study/{studyName}/participants/{pseudonym}/samples', () => {
             dummyId: 'WRONG-1123456789',
           };
 
-          await getConnection()
-            .getRepository(LabResult)
-            .update(labResult, { studyStatus });
+          await getConnection().getRepository(LabResult).update(
+            {
+              id: labResult.id,
+            },
+            { studyStatus }
+          );
 
           const response = await chai
             .request(apiAddress)
@@ -213,7 +215,7 @@ describe('/study/{studyName}/participants/{pseudonym}/samples', () => {
               '/study/' +
                 studyName +
                 '/participants/' +
-                labResult.pseudonym +
+                pseudonym +
                 '/samples/' +
                 labResult.id
             )
@@ -271,7 +273,7 @@ describe('/study/{studyName}/participants/{pseudonym}/samples', () => {
             '/study/' +
               studyName +
               '/participants/' +
-              labResult.pseudonym +
+              pseudonym +
               '/samples/' +
               invalidSampleId
           )
@@ -298,7 +300,7 @@ describe('/study/{studyName}/participants/{pseudonym}/samples', () => {
             '/study/' +
               studyName +
               '/participants/' +
-              labResult.pseudonym +
+              pseudonym +
               '/samples/' +
               labResult.id
           )

@@ -11,14 +11,13 @@ const path = require('path');
 module.exports = function (config) {
   config.set({
     basePath: '',
-    frameworks: ['jasmine', '@angular-devkit/build-angular', 'viewport'],
+    frameworks: ['jasmine', 'viewport'],
     plugins: [
       require('karma-jasmine'),
       require('karma-junit-reporter'),
       require('karma-chrome-launcher'),
       require('karma-jasmine-html-reporter'),
       require('karma-coverage'),
-      require('@angular-devkit/build-angular/plugins/karma'),
       require('karma-viewport'),
     ],
     client: {
@@ -34,9 +33,9 @@ module.exports = function (config) {
       reporters: [
         { type: 'html' },
         { type: 'text-summary' },
-        { type: 'cobertura', dir: 'coverage/', subdir: '.' },
-        { type: 'lcovonly', dir: 'coverage/', subdir: '.' },
-        { type: 'json', dir: 'coverage/', subdir: '.' },
+        { type: 'cobertura', subdir: '.', file: 'cobertura-coverage.xml' },
+        { type: 'lcovonly', subdir: '.', file: 'lcov.info' },
+        { type: 'json', subdir: '.', file: 'coverage-final.json' },
       ],
     },
     reporters: ['progress', 'coverage', 'kjhtml', 'junit'],
@@ -49,6 +48,11 @@ module.exports = function (config) {
     colors: true,
     logLevel: config.LOG_INFO,
     autoWatch: true,
+    // Fail fast instead of hanging until the 2h job timeout on a dead browser.
+    captureTimeout: 120000,
+    browserDisconnectTimeout: 10000,
+    browserDisconnectTolerance: 2,
+    browserNoActivityTimeout: 60000,
     browsers: ['Chrome'],
     customLaunchers: {
       ChromeHeadlessCI: {

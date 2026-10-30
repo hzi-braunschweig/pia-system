@@ -26,8 +26,9 @@ import {
 } from '../accountServiceRequestMock.helper.spec';
 import { Groups } from '@keycloak/keycloak-admin-client/lib/resources/groups';
 import { StudyWelcomeMailTemplateRequestDto } from '../../../src/models/studyWelcomeEmail';
-import { getRepository } from 'typeorm';
+import { dataSource } from '../../../src/db';
 import { StudyWelcomeMail } from '../../../src/entities/studyWelcomeMail';
+import { Study as StudyEntity } from '../../../src/entities/study';
 import { defaultStudyWelcomeMail } from '../../../src/services/studyWelcomeMail/defaultStudyWelcomeMail';
 
 chai.use(chaiHttp);
@@ -344,6 +345,9 @@ describe('/studies', function () {
       );
       adminAuthClientGroupsStub.update.resolves();
       adminAuthClientGroupsStub.create.resolves();
+      // 'LOCAL' maps to this URL in the backend mapping, so it passes the
+      // pseudonym-prefix check.
+      sandbox.stub(config, 'probandAppUrl').value('https://pia-app/');
       await setup();
     });
 
@@ -454,6 +458,7 @@ describe('/studies', function () {
           hub_email: 'hub@pia.de',
           has_required_totp: true,
           has_open_self_registration: true,
+          pseudonym_suffix_length: 8,
           max_allowed_accounts_count: 10000001,
         });
       expect(result).to.have.status(StatusCodes.BAD_REQUEST);
@@ -471,7 +476,25 @@ describe('/studies', function () {
           hub_email: 'hub@pia.de',
           has_required_totp: true,
           has_open_self_registration: true,
+          pseudonym_suffix_length: 8,
           max_allowed_accounts_count: -1,
+        });
+      expect(result).to.have.status(StatusCodes.BAD_REQUEST);
+    });
+
+    it('should return HTTP 400 if max_allowed_accounts_count is set without a pseudonym suffix length', async function () {
+      const result = await chai
+        .request(apiAddress)
+        .post('/admin/studies')
+        .set(sysadminHeader)
+        .send({
+          name: 'NewQTestStudy1',
+          description: 'QTestStudy1 Beschreibung',
+          pm_email: 'pm@pia.de',
+          hub_email: 'hub@pia.de',
+          has_required_totp: true,
+          has_open_self_registration: true,
+          max_allowed_accounts_count: 1000,
         });
       expect(result).to.have.status(StatusCodes.BAD_REQUEST);
     });
@@ -493,6 +516,89 @@ describe('/studies', function () {
       expect(result).to.have.status(StatusCodes.BAD_REQUEST);
     });
 
+    it('should return HTTP 422 if the pseudonym prefix is not in the backend mapping', async function () {
+      const result = await chai
+        .request(apiAddress)
+        .post('/admin/studies')
+        .set(sysadminHeader)
+        .send({
+          name: 'NewQTestStudy1',
+          description: 'QTestStudy1 Beschreibung',
+          pm_email: 'pm@pia.de',
+          hub_email: 'hub@pia.de',
+          has_required_totp: true,
+          has_open_self_registration: false,
+          pseudonym_prefix: 'NotAMappedPrefix',
+        });
+      expect(result).to.have.status(StatusCodes.UNPROCESSABLE_ENTITY);
+      expect(result.body.errorCode).to.equal('STUDY.INVALID_PSEUDONYM_PREFIX');
+    });
+
+    it('should return HTTP 400 if the pseudonym suffix length is below the minimum', async function () {
+      const result = await chai
+        .request(apiAddress)
+        .post('/admin/studies')
+        .set(sysadminHeader)
+        .send({
+          name: 'NewQTestStudy1',
+          description: 'QTestStudy1 Beschreibung',
+          pm_email: 'pm@pia.de',
+          hub_email: 'hub@pia.de',
+          has_required_totp: true,
+          has_open_self_registration: false,
+          pseudonym_suffix_length: 1,
+        });
+      expect(result).to.have.status(StatusCodes.BAD_REQUEST);
+    });
+
+    it('should return HTTP 400 if max_allowed_accounts_count exceeds the limit of the submitted suffix length', async function () {
+      const result = await chai
+        .request(apiAddress)
+        .post('/admin/studies')
+        .set(sysadminHeader)
+        .send({
+          name: 'NewQTestStudy1',
+          description: 'QTestStudy1 Beschreibung',
+          pm_email: 'pm@pia.de',
+          hub_email: 'hub@pia.de',
+          has_required_totp: true,
+          has_open_self_registration: true,
+          // suffix length 2 -> 10 ** 2 * 0.1 = 10 is the upper limit
+          pseudonym_suffix_length: 2,
+          max_allowed_accounts_count: 11,
+        });
+      expect(result).to.have.status(StatusCodes.BAD_REQUEST);
+    });
+
+    it('should return HTTP 200 and persist the pseudonym fields', async function () {
+      const result = await chai
+        .request(apiAddress)
+        .post('/admin/studies')
+        .set(sysadminHeader)
+        .send({
+          name: 'NewQTestStudy1',
+          description: 'QTestStudy1 Beschreibung',
+          pm_email: 'pm@pia.de',
+          hub_email: 'hub@pia.de',
+          has_required_totp: true,
+          has_open_self_registration: false,
+          pseudonym_prefix: 'LOCAL',
+          pseudonym_suffix_length: 5,
+        });
+      expect(result).to.have.status(StatusCodes.OK);
+      expect(result.body.pseudonym_prefix).to.equal('LOCAL');
+      expect(result.body.pseudonym_suffix_length).to.equal(5);
+
+      AuthServerMock.adminRealm().returnValid();
+
+      const persisted = await chai
+        .request(apiAddress)
+        .get('/admin/studies/NewQTestStudy1')
+        .set(sysadminHeader);
+      expect(persisted.body.pseudonym_prefix).to.equal('LOCAL');
+      expect(persisted.body.pseudonym_suffix_length).to.equal(5);
+    });
+
     it('should return HTTP 200 and create the study for SysAdmin', async function () {
       const result = await chai
         .request(apiAddress)
@@ -511,8 +617,8 @@ describe('/studies', function () {
       expect(result.body.pm_email).to.equal('pm@pia.de');
       expect(result.body.hub_email).to.equal('hub@pia.de');
       expect(result.body.has_rna_samples).to.equal(true);
-      expect(result.body.sample_prefix).to.equal('ZIFCO');
-      expect(result.body.sample_suffix_length).to.equal(10);
+      expect(result.body.sample_prefix).to.equal(null);
+      expect(result.body.sample_suffix_length).to.equal(null);
       expect(result.body.has_logging_opt_in).to.equal(false);
       expect(result.body.has_required_totp).to.equal(true);
 
@@ -547,8 +653,8 @@ describe('/studies', function () {
       expect(result.body.pm_email).to.equal(null);
       expect(result.body.hub_email).to.equal('hub@pia.de');
       expect(result.body.has_rna_samples).to.equal(true);
-      expect(result.body.sample_prefix).to.equal('ZIFCO');
-      expect(result.body.sample_suffix_length).to.equal(10);
+      expect(result.body.sample_prefix).to.equal(null);
+      expect(result.body.sample_suffix_length).to.equal(null);
       expect(result.body.has_logging_opt_in).to.equal(false);
       expect(result.body.has_required_totp).to.equal(false);
 
@@ -582,8 +688,8 @@ describe('/studies', function () {
       expect(result.body.pm_email).to.equal('pm@pia.de');
       expect(result.body.hub_email).to.equal(null);
       expect(result.body.has_rna_samples).to.equal(true);
-      expect(result.body.sample_prefix).to.equal('ZIFCO');
-      expect(result.body.sample_suffix_length).to.equal(10);
+      expect(result.body.sample_prefix).to.equal(null);
+      expect(result.body.sample_suffix_length).to.equal(null);
       expect(result.body.has_logging_opt_in).to.equal(false);
       expect(result.body.has_required_totp).to.equal(true);
 
@@ -636,6 +742,7 @@ describe('/studies', function () {
           hub_email: 'hub@pia2.de',
           has_required_totp: true,
           has_open_self_registration: true,
+          pseudonym_suffix_length: 5,
           max_allowed_accounts_count: 1000,
         });
 
@@ -658,6 +765,63 @@ describe('/studies', function () {
         }
       );
     });
+
+    it('should return HTTP 200 and create the study with has_information_portal_enabled defaulting to false', async function () {
+      const result = await chai
+        .request(apiAddress)
+        .post('/admin/studies')
+        .set(sysadminHeader)
+        .send({
+          name: 'NewQTestStudy1',
+          description: 'QTestStudy1 Beschreibung',
+          pm_email: 'pm@pia.de',
+          hub_email: 'hub@pia.de',
+          has_required_totp: true,
+          has_open_self_registration: false,
+        });
+      expect(result).to.have.status(StatusCodes.OK);
+      expect(result.body.name).to.equal('NewQTestStudy1');
+      expect(result.body.has_information_portal_enabled).to.equal(false);
+
+      const persistedStudy = await dataSource
+        .getRepository(StudyEntity)
+        .findOneBy({ name: 'NewQTestStudy1' });
+      expect(persistedStudy?.hasInformationPortalEnabled).to.equal(false);
+    });
+
+    it('should return HTTP 200 and create the study with has_information_portal_enabled set to true', async function () {
+      const result = await chai
+        .request(apiAddress)
+        .post('/admin/studies')
+        .set(sysadminHeader)
+        .send({
+          name: 'NewQTestStudy2',
+          description: 'QTestStudy1 Beschreibung',
+          pm_email: 'pm@pia.de',
+          hub_email: 'hub@pia.de',
+          has_required_totp: true,
+          has_open_self_registration: false,
+          has_information_portal_enabled: true,
+        });
+      expect(result).to.have.status(StatusCodes.OK);
+      expect(result.body.name).to.equal('NewQTestStudy2');
+      expect(result.body.has_information_portal_enabled).to.equal(true);
+
+      AuthServerMock.adminRealm().returnValid();
+
+      const result2 = await chai
+        .request(apiAddress)
+        .get('/admin/studies/NewQTestStudy2')
+        .set(sysadminHeader);
+      expect(result2).to.have.status(StatusCodes.OK);
+      expect(result2.body.name).to.equal('NewQTestStudy2');
+      expect(result2.body.has_information_portal_enabled).to.equal(true);
+
+      const persistedStudy = await dataSource
+        .getRepository(StudyEntity)
+        .findOneBy({ name: 'NewQTestStudy2' });
+      expect(persistedStudy?.hasInformationPortalEnabled).to.equal(true);
+    });
   });
 
   describe('PUT /admin/studies/{studyName}', function () {
@@ -679,6 +843,9 @@ describe('/studies', function () {
         ['Testproband'],
         probandAuthClientGroupsStub
       );
+      // 'LOCAL' maps to this URL in the backend mapping, so it passes the
+      // pseudonym-prefix check.
+      sandbox.stub(config, 'probandAppUrl').value('https://pia-app/');
       await setup();
     });
 
@@ -693,6 +860,53 @@ describe('/studies', function () {
         .set(sysadminHeader)
         .send({ name: 'QTestStudy1' });
       expect(result).to.have.status(StatusCodes.BAD_REQUEST);
+    });
+
+    it('should return HTTP 422 if the pseudonym prefix is not in the backend mapping', async function () {
+      const result = await chai
+        .request(apiAddress)
+        .put('/admin/studies/QTestStudy1')
+        .set(sysadminHeader)
+        .send({
+          name: 'QTestStudy1',
+          description: 'QTestStudy1Changed Beschreibung',
+          pm_email: 'pm@pia.de',
+          hub_email: 'hub@pia.de',
+          has_required_totp: true,
+          has_open_self_registration: false,
+          pseudonym_prefix: 'NotAMappedPrefix',
+        });
+      expect(result).to.have.status(StatusCodes.UNPROCESSABLE_ENTITY);
+      expect(result.body.errorCode).to.equal('STUDY.INVALID_PSEUDONYM_PREFIX');
+    });
+
+    it('should return HTTP 200 and persist the changed pseudonym fields', async function () {
+      const result = await chai
+        .request(apiAddress)
+        .put('/admin/studies/QTestStudy1')
+        .set(sysadminHeader)
+        .send({
+          name: 'QTestStudy1',
+          description: 'QTestStudy1Changed Beschreibung',
+          pm_email: 'pm@pia.de',
+          hub_email: 'hub@pia.de',
+          has_required_totp: true,
+          has_open_self_registration: false,
+          pseudonym_prefix: 'LOCAL',
+          pseudonym_suffix_length: 6,
+        });
+      expect(result).to.have.status(StatusCodes.OK);
+      expect(result.body.pseudonym_prefix).to.equal('LOCAL');
+      expect(result.body.pseudonym_suffix_length).to.equal(6);
+
+      AuthServerMock.adminRealm().returnValid();
+
+      const persisted = await chai
+        .request(apiAddress)
+        .get('/admin/studies/QTestStudy1')
+        .set(sysadminHeader);
+      expect(persisted.body.pseudonym_prefix).to.equal('LOCAL');
+      expect(persisted.body.pseudonym_suffix_length).to.equal(6);
     });
 
     it('should return HTTP 404 if the study does not exist', async function () {
@@ -807,7 +1021,7 @@ describe('/studies', function () {
       expect(result).to.have.status(StatusCodes.NOT_FOUND);
     });
 
-    it('should return HTTP 400 if max_allowed_accounts_count exceeds the maximum based on existing study', async function () {
+    it('should return HTTP 400 if max_allowed_accounts_count exceeds the maximum based on the submitted suffix length', async function () {
       const result = await chai
         .request(apiAddress)
         .put('/admin/studies/QTestStudy3')
@@ -819,6 +1033,8 @@ describe('/studies', function () {
           hub_email: 'hub@pia.de',
           has_required_totp: true,
           has_open_self_registration: true,
+          // suffix length 4 -> 10 ** 4 * 0.1 = 1000 is the upper limit
+          pseudonym_suffix_length: 4,
           max_allowed_accounts_count: 2000,
         });
       expect(result).to.have.status(StatusCodes.BAD_REQUEST);
@@ -836,6 +1052,7 @@ describe('/studies', function () {
           hub_email: 'hub@pia.de',
           has_required_totp: true,
           has_open_self_registration: true,
+          pseudonym_suffix_length: 4,
           max_allowed_accounts_count: 500,
         });
       expect(result).to.have.status(StatusCodes.BAD_REQUEST);
@@ -862,8 +1079,8 @@ describe('/studies', function () {
       expect(result.body.pm_email).to.equal('pm@pia2.de');
       expect(result.body.hub_email).to.equal('hub@pia2.de');
       expect(result.body.has_rna_samples).to.equal(true);
-      expect(result.body.sample_prefix).to.equal('ZIFCO');
-      expect(result.body.sample_suffix_length).to.equal(10);
+      expect(result.body.sample_prefix).to.equal(null);
+      expect(result.body.sample_suffix_length).to.equal(null);
       expect(result.body.has_answers_notify_feature).to.equal(false);
       expect(result.body.has_answers_notify_feature_by_mail).to.equal(false);
       expect(result.body.has_logging_opt_in).to.equal(false);
@@ -881,11 +1098,73 @@ describe('/studies', function () {
       expect(result2.body.pm_email).to.equal('pm@pia2.de');
       expect(result2.body.hub_email).to.equal('hub@pia2.de');
       expect(result2.body.has_rna_samples).to.equal(true);
-      expect(result2.body.sample_prefix).to.equal('ZIFCO');
-      expect(result2.body.sample_suffix_length).to.equal(10);
+      expect(result2.body.sample_prefix).to.equal(null);
+      expect(result2.body.sample_suffix_length).to.equal(null);
       expect(result2.body.has_answers_notify_feature).to.equal(false);
       expect(result2.body.has_answers_notify_feature_by_mail).to.equal(false);
       expect(result2.body.has_logging_opt_in).to.equal(false);
+    });
+
+    it('should return HTTP 200 and persist has_information_portal_enabled changes', async function () {
+      const result = await chai
+        .request(apiAddress)
+        .put('/admin/studies/QTestStudy2')
+        .set(sysadminHeader)
+        .send({
+          name: 'QTestStudy2',
+          description: 'QTestStudy2 Beschreibung',
+          pm_email: 'pm@pia2.de',
+          hub_email: 'hub@pia2.de',
+          has_required_totp: true,
+          has_open_self_registration: false,
+          has_information_portal_enabled: true,
+        });
+      expect(result).to.have.status(StatusCodes.OK);
+      expect(result.body.name).to.equal('QTestStudy2');
+      expect(result.body.has_information_portal_enabled).to.equal(true);
+
+      AuthServerMock.adminRealm().returnValid();
+      const result2 = await chai
+        .request(apiAddress)
+        .get('/admin/studies/QTestStudy2')
+        .set(forscherHeader2);
+      expect(result2).to.have.status(StatusCodes.OK);
+      expect(result2.body.has_information_portal_enabled).to.equal(true);
+
+      const enabledStudy = await dataSource
+        .getRepository(StudyEntity)
+        .findOneBy({ name: 'QTestStudy2' });
+      expect(enabledStudy?.hasInformationPortalEnabled).to.equal(true);
+
+      AuthServerMock.adminRealm().returnValid();
+      const result3 = await chai
+        .request(apiAddress)
+        .put('/admin/studies/QTestStudy2')
+        .set(sysadminHeader)
+        .send({
+          name: 'QTestStudy2',
+          description: 'QTestStudy2 Beschreibung',
+          pm_email: 'pm@pia2.de',
+          hub_email: 'hub@pia2.de',
+          has_required_totp: true,
+          has_open_self_registration: false,
+          has_information_portal_enabled: false,
+        });
+      expect(result3).to.have.status(StatusCodes.OK);
+      expect(result3.body.has_information_portal_enabled).to.equal(false);
+
+      AuthServerMock.adminRealm().returnValid();
+      const result4 = await chai
+        .request(apiAddress)
+        .get('/admin/studies/QTestStudy2')
+        .set(forscherHeader2);
+      expect(result4).to.have.status(StatusCodes.OK);
+      expect(result4.body.has_information_portal_enabled).to.equal(false);
+
+      const disabledStudy = await dataSource
+        .getRepository(StudyEntity)
+        .findOneBy({ name: 'QTestStudy2' });
+      expect(disabledStudy?.hasInformationPortalEnabled).to.equal(false);
     });
 
     it('should add RequireTotp role to study group in authserver', async () => {
@@ -925,6 +1204,7 @@ describe('/studies', function () {
           hub_email: 'hub@pia2.de',
           has_required_totp: true,
           has_open_self_registration: true,
+          pseudonym_suffix_length: 4,
           max_allowed_accounts_count: 1000,
         });
 
@@ -1217,7 +1497,7 @@ describe('/studies', function () {
 
     it('should return HTTP 200 if Forscher tries', async function () {
       // Arrange
-      await getRepository(StudyWelcomeMail).save({
+      await dataSource.getRepository(StudyWelcomeMail).save({
         studyName: 'QTestStudy1',
         subject: 'Welcome to our Teststudy',
         markdownText: '# Welcome to our _Teststudy_',

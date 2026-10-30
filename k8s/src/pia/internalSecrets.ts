@@ -15,8 +15,6 @@ const passwords = {
   ewpia_supersuser_db: null,
   ipia_superuser_db: null,
   loggingservice_db: null,
-  sormasservice_db: null,
-  feedbackstatisticservice_db: null,
   eventhistoryserver_db: null,
   personaldataservice_db: null,
   authserver_db: null,

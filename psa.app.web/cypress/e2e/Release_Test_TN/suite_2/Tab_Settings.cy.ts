@@ -4,6 +4,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import short from 'short-uuid';
+
+import {
+  createProfessionalUser,
+  loginProfessional,
+  UserCredentials,
+} from 'cypress/support/user.commands';
+
+import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
 import {
   changePassword,
   createPlannedProband,
@@ -13,15 +22,8 @@ import {
   generateRandomStudy,
   getCredentialsForProbandByUsername,
   login,
-  logout,
 } from '../../../support/commands';
-import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
-import {
-  createProfessionalUser,
-  loginProfessional,
-  UserCredentials,
-} from 'cypress/support/user.commands';
-import short from 'short-uuid';
+
 import Chainable = Cypress.Chainable;
 
 const translator = short();
@@ -87,7 +89,7 @@ describe('Release Test, role: "Proband", Tab: Settings', () => {
 
       cy.visit(appUrl);
       cy.expectPathname('/home');
-      logout();
+      cy.logoutParticipant();
     });
   });
 
@@ -128,10 +130,8 @@ describe('Release Test, role: "Proband", Tab: Settings', () => {
   }
 
   function changeProbandPassword(): Chainable<UserCredentials> {
-    return cy
-      .get<UserCredentials>('@probandCredentials')
-      .then(({ username }) => {
-        changePassword(username, newPassword);
-      });
+    return cy.get<UserCredentials>('@probandCredentials').then(() => {
+      changePassword(newPassword);
+    });
   }
 });

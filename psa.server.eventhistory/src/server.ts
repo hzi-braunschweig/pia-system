@@ -6,16 +6,21 @@
 
 import Hapi from '@hapi/hapi';
 import {
-  registerPlugins,
   registerAuthStrategies,
-  defaultPublicRoutesPaths,
+  registerPlugins,
   Server,
 } from '@pia/lib-service-core';
-import packageJson from '../package.json';
-import { connectDatabase, dataSource } from './db';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { config } from './config';
+import { connectDatabase, dataSource } from './db';
 import { RegisterRoutes } from './publicRoutes.generated';
+import { adminRoutes } from './routes/admin';
 import { messageQueueService } from './services/messageQueueService';
+
+const packageJson = JSON.parse(
+  readFileSync(path.join(__dirname, '../package.json'), 'utf-8')
+) as { name: string; version: string };
 
 export class EventHistoryServer implements Server {
   private readonly instance: Hapi.Server;
@@ -49,7 +54,7 @@ export class EventHistoryServer implements Server {
     await registerPlugins(this.instance, {
       name: packageJson.name,
       version: packageJson.version,
-      routes: defaultPublicRoutesPaths,
+      routes: adminRoutes,
     });
 
     RegisterRoutes(this.instance);

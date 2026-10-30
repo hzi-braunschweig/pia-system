@@ -6,10 +6,12 @@
 
 import { expect } from 'chai';
 import sinon from 'sinon';
-import { hasExistingPseudonymPrefix } from './studyHelper';
 import { config } from '../config';
 
 const sandbox = sinon.createSandbox();
+
+import { StudyInvalidPsyeudonymPrefixError } from '../errors';
+import { assertValidPseudonymPrefix } from './studyHelper';
 
 describe('StudyHelper', function () {
   before(() => {
@@ -19,25 +21,23 @@ describe('StudyHelper', function () {
     sandbox.restore();
   });
 
-  it('should return true if prefix exists', function () {
-    const result = hasExistingPseudonymPrefix('LOCAL');
-    expect(result).to.be.true;
+  it('should not throw if prefix exists', function () {
+    expect(() => assertValidPseudonymPrefix('LOCAL')).not.to.throw();
   });
 
-  it('should return false if prefix does not exist', function () {
-    const result = hasExistingPseudonymPrefix('nothing');
-    expect(result).to.be.false;
+  it('should throw StudyInvalidPsyeudonymPrefixError if prefix does not exist', function () {
+    expect(() => assertValidPseudonymPrefix('nothing')).to.throw(
+      StudyInvalidPsyeudonymPrefixError
+    );
   });
 
-  it('should trim trailing dashes', function () {
-    const result = hasExistingPseudonymPrefix('LOCAL-');
-    expect(result).to.be.true;
+  it('should not throw if prefix has trailing dashes', function () {
+    expect(() => assertValidPseudonymPrefix('LOCAL-')).not.to.throw();
   });
 
-  it('should return true if prefix is DEV and it is a development system', () => {
+  it('should not throw if prefix is DEV and it is a development system', () => {
     sandbox.stub(config, 'probandAppUrl').value('https://some-odd-url');
     sandbox.stub(config, 'isDevelopmentSystem').value(true);
-    const result = hasExistingPseudonymPrefix('DEV');
-    expect(result).to.be.true;
+    expect(() => assertValidPseudonymPrefix('DEV')).not.to.throw();
   });
 });

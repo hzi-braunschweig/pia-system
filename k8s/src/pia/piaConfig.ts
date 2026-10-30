@@ -23,13 +23,15 @@ const requiredConfigNames = [
   'probandPolicyUrl',
   'defaultLanguage',
   'userPasswordLength',
-  'isSormasEnabled',
   'mailhogAuth',
   'firebasePrivateKeyBase64',
   'firebaseProjectId',
   'firebaseClientEmail',
   'notificationHour',
   'notificationMinute',
+  'thsBaseUrl',
+  'thsBearerToken',
+  'thsTimeoutMs',
 ] as const;
 
 const optionalConfigNames = ['httpsProxyUrl'] as const;

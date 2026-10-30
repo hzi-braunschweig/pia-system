@@ -11,8 +11,9 @@ import {
   Input,
   Output,
 } from '@angular/core';
-import { Study, StudyStatus } from '../../../psa.app.core/models/study';
+
 import { CurrentUser } from '../../../_services/current-user.service';
+import { Study, StudyStatus } from '../../../psa.app.core/models/study';
 import { createRegistrationUrl } from '../study-registration-link';
 
 @Component({

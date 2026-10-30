@@ -4,24 +4,27 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { HttpEvent, HttpResponse } from '@angular/common/http';
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
+import { Observable } from 'rxjs';
+
+import { FileDownloadService } from 'src/app/_services/file-download.service';
+
+import { AlertService } from '../../../_services/alert.service';
+import { ProbandsListEntryActionConfig } from '../../../features/probands-list/probands-list.component';
+import { ComplianceAgreement } from '../../../psa.app.core/models/compliance';
+import { ComplianceService } from '../../../psa.app.core/providers/compliance-service/compliance-service';
+import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
 import {
   DialogViewComplianceComponent,
   DialogViewComplianceComponentData,
 } from '../compliance-view-dialog/dialog-view-compliance.component';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
-import { AlertService } from '../../../_services/alert.service';
-import { ProbandsListEntryActionConfig } from '../../../features/probands-list/probands-list.component';
-import { ComplianceAgreement } from '../../../psa.app.core/models/compliance';
+
 import { CompliancesFilter } from './compliances-filter';
-import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
-import { ComplianceService } from '../../../psa.app.core/providers/compliance-service/compliance-service';
-import { HttpEvent, HttpResponse } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { FileDownloadService } from 'src/app/_services/file-download.service';
 
 @Component({
   selector: 'app-compliance-manager',

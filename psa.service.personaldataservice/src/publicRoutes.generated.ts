@@ -2,9 +2,10 @@
 /* tslint:disable */
 /* eslint-disable */
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-import { TsoaRoute, fetchMiddlewares, HapiTemplateService } from '@tsoa/runtime';
+import type { TsoaRoute } from '@tsoa/runtime';
+import { fetchMiddlewares, HapiTemplateService } from '@tsoa/runtime';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-import { PersonalDataController } from './controllers/personalDataController';
+import { PersonalDataController } from './controllers/public/personalDataController';
 import { hapiAuthentication } from './auth';
 // @ts-ignore - no great way to install types from subpackage
 import { boomify, isBoom, type Payload } from '@hapi/boom';
@@ -86,6 +87,19 @@ const models: TsoaRoute.Models = {
         "enums": [403],
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "MissingApiRoleError": {
+        "dataType": "refObject",
+        "properties": {
+            "name": {"dataType":"string","required":true},
+            "message": {"dataType":"string","required":true},
+            "stack": {"dataType":"string"},
+            "causedBy": {"dataType":"any"},
+            "statusCode": {"ref":"StatusCodes.FORBIDDEN","default":403},
+            "errorCode": {"dataType":"enum","enums":["MISSING_API_ROLE"],"default":"MISSING_API_ROLE"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "MissingStudyAccessError": {
         "dataType": "refObject",
         "properties": {
@@ -148,27 +162,27 @@ export function RegisterRoutes(server: any) {
     //  NOTE: If you do not see routes for all of your controllers in this file, then you might not have informed tsoa of where to look
     //      Please look into the "controllerPathGlobs" config option described in the readme: https://github.com/lukeautry/tsoa
     // ###########################################################################################################
+        const argsPersonalDataController_patchPersonalData: Record<string, TsoaRoute.ParameterSchema> = {
+            studyName: {"in":"path","name":"studyName","required":true,"ref":"StudyName"},
+            pseudonym: {"in":"path","name":"pseudonym","required":true,"ref":"Pseudonym"},
+            personalData: {"in":"body","name":"personalData","required":true,"ref":"PersonalDataPatchRequestDto"},
+        };
         server.route({
             method: 'patch',
             path: '/public/studies/{studyName}/participants/{pseudonym}/personal-data',
             options: {
                 pre: [
                     {
-                      method: authenticateMiddleware([{"jwt-public":[]}])
+                      method: authenticateMiddleware([{"jwt-public":["public-api-idat"]}])
                     },
                     ...(fetchMiddlewares<RouteOptionsPreAllOptions>(PersonalDataController)),
                     ...(fetchMiddlewares<RouteOptionsPreAllOptions>(PersonalDataController.prototype.patchPersonalData)),
                 ],
                 handler: function PersonalDataController_patchPersonalData(request: Request, h: ResponseToolkit) {
-                    const args: Record<string, TsoaRoute.ParameterSchema> = {
-                            studyName: {"in":"path","name":"studyName","required":true,"ref":"StudyName"},
-                            pseudonym: {"in":"path","name":"pseudonym","required":true,"ref":"Pseudonym"},
-                            personalData: {"in":"body","name":"personalData","required":true,"ref":"PersonalDataPatchRequestDto"},
-                    };
 
                     let validatedArgs: any[] = [];
                     try {
-                        validatedArgs = templateService.getValidatedArgs({ args, request, h });
+                        validatedArgs = templateService.getValidatedArgs({ args: argsPersonalDataController_patchPersonalData, request, h });
                     } catch (err) {
                         const error = err as any;
                         if (isBoom(error)) {

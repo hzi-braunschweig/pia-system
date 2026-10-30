@@ -4,7 +4,7 @@ java-test-unit:
   extends:
     - .job-exclude-schedules-pipelines
   stage: test
-  image: maven:3.9.11-amazoncorretto-21-debian@sha256:55d0fa0ef06c61796456993b196c5790bd8c5c97642d12a959a7c750fe46e65a
+  image: maven:3.9.16-amazoncorretto-21-debian@sha256:c20a84adff63eda1868eff7ea3fa5ec9c85ae9ae00c3fbaf3dc3057cf9960afa
   variables:
     ARTIFACT_DIR_NAME: test-artifacts
   script:

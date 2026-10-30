@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Pseudonym } from '@pia/lib-publicapi';
+import type { Pseudonym } from '@pia/lib-publicapi';
 import { AccountStatus } from './accountStatus';
 
 /**
@@ -75,27 +75,63 @@ export interface ParticipantDto {
   deletedAt: Date | null;
 }
 
-export type CreateParticipantRequestDto = Partial<
-  Pick<
-    ParticipantDto,
-    | 'pseudonym'
-    | 'ids'
-    | 'studyCenter'
-    | 'examinationWave'
-    | 'isTestParticipant'
-  >
->;
+export interface CreateParticipantRequestDto {
+  pseudonym?: Pseudonym;
+  /**
+   * Optional external ids of the participant
+   */
+  ids?: string | null;
+  /**
+   * The optional name of the study center
+   * where the participant is examined.
+   * Only used for documentation reasons
+   */
+  studyCenter?: string | null;
+  /**
+   * The optional examination wave in which the
+   * participant participates.
+   * Only used for documentation reasons
+   *
+   * @isInt
+   */
+  examinationWave?: number | null;
+  /**
+   * The optional flag that indicates if the participant
+   * is a test participant and not a real participant.
+   */
+  isTestParticipant?: boolean;
+}
 
-export type CreateParticipantResponseDto = Pick<ParticipantDto, 'pseudonym'> & {
+export interface CreateParticipantResponseDto {
+  pseudonym: Pseudonym;
   password: string;
-};
+}
 
-export type PatchParticipantRequestDto = Partial<
-  Pick<
-    ParticipantDto,
-    'ids' | 'studyCenter' | 'examinationWave' | 'isTestParticipant'
-  >
->;
+export interface PatchParticipantRequestDto {
+  /**
+   * Optional external ids of the participant
+   */
+  ids?: string | null;
+  /**
+   * The optional name of the study center
+   * where the participant is examined.
+   * Only used for documentation reasons
+   */
+  studyCenter?: string | null;
+  /**
+   * The optional examination wave in which the
+   * participant participates.
+   * Only used for documentation reasons
+   *
+   * @isInt
+   */
+  examinationWave?: number | null;
+  /**
+   * The optional flag that indicates if the participant
+   * is a test participant and not a real participant.
+   */
+  isTestParticipant?: boolean;
+}
 
 /**
  * The type of deletion of a participant

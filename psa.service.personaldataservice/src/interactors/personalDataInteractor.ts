@@ -5,18 +5,21 @@
  */
 
 import * as Boom from '@hapi/boom';
-import { AccessToken, assertStudyAccess } from '@pia/lib-service-core';
+import {
+  assertStudyAccess,
+  RequestAuthCredentials,
+} from '@pia/lib-service-core';
 
 import { userserviceClient } from '../clients/userserviceClient';
-import { PersonalDataService } from '../services/personalDataService';
 import { PersonalDataDb, PersonalDataReq } from '../models/personalDataDb';
+import { PersonalDataService } from '../services/personalDataService';
 
 export class PersonalDataInteractor {
   /**
    * Gets the personal data for the given proband
    */
   public static async getPersonalData(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string
   ): Promise<PersonalDataDb> {
     const personalData = await PersonalDataService.getPersonalData(pseudonym);
@@ -43,7 +46,7 @@ export class PersonalDataInteractor {
    * Updates the personal data for the given proband
    */
   public static async updatePersonalData(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string,
     personalData: PersonalDataReq
   ): Promise<PersonalDataDb> {

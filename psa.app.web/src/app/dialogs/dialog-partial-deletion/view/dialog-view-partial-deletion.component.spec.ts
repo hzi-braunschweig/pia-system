@@ -4,12 +4,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { DialogViewPartialDeletionComponent } from './dialog-view-partial-deletion.component';
-import { AppModule } from '../../../app.module';
-import { mock } from 'ts-mockito';
-import { QuestionnaireInstance } from '../../../psa.app.core/models/questionnaireInstance';
 import { LOCALE_ID } from '@angular/core';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+import { mock } from 'ts-mockito';
+
+import { AppModule } from '../../../app.module';
+import { QuestionnaireInstance } from '../../../psa.app.core/models/questionnaireInstance';
+
+import { DialogViewPartialDeletionComponent } from './dialog-view-partial-deletion.component';
 
 describe('DialogViewPartialDeletionComponent', () => {
   let fixture: MockedComponentFixture;

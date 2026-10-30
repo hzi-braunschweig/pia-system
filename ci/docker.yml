@@ -7,7 +7,7 @@ build-docker:
     - .job-exclude-schedules-pipelines
     - .no-cpu-request
   stage: prepare
-  image: docker:28.4.0@sha256:2ceb471176ad51e37145d43ce7cbf0fa5d644a2b185bd537f0ef695fb3a37497
+  image: docker:29.5.0@sha256:8e3fae900cbfbdc14e8abca89a9e44363065cb535f34a09283c59cc0dde2de20
   # downloads may fail
   retry: 2
   variables:
@@ -19,11 +19,13 @@ build-docker:
   tags:
     - docker
   script:
+    # login to public docker registry
+    - docker login -u "$CI_DOCKER_IO_USER" -p "$CI_DOCKER_IO_PASSWORD"
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
     - export TAG=$IMAGE_ID
     - export IMAGE_REGISTRY=$CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME
     - export VERSION_INFO_PIPELINE_ID=$CI_PIPELINE_ID
-    - export VERSION_INFO_GIT_HASH=CI_COMMIT_SHA
+    - export VERSION_INFO_GIT_HASH=$CI_COMMIT_SHA
     - export VERSION_INFO_GIT_REF=$CI_COMMIT_REF_SLUG
     - docker buildx bake --push -f bake.hcl
   rules:

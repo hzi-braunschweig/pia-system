@@ -4,16 +4,18 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { Component, DoCheck } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+
 import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
 import { AlertService } from '../../../_services/alert.service';
-import { MatDialog } from '@angular/material/dialog';
 import {
   ComplianceDataRequest,
   ComplianceDataResponse,
 } from '../../../psa.app.core/models/compliance';
-import { Component, DoCheck } from '@angular/core';
-import { ComplianceForStudyWrapper } from './complianceForStudyWrapper';
 import { ComplianceService } from '../../../psa.app.core/providers/compliance-service/compliance-service';
+
+import { ComplianceForStudyWrapper } from './complianceForStudyWrapper';
 
 @Component({
   template: '',

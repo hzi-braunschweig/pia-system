@@ -5,28 +5,28 @@
  */
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 
-import { Server } from '../../src/server';
-import { dataSource, db } from '../../src/db';
-import { EventEmitter, once } from 'events';
-import { MessageQueueService } from '../../src/services/messageQueueService';
-import { createSandbox } from 'sinon';
 import {
   MessageQueueClient,
   MessageQueueTopic,
-  Producer,
   ProbandDeactivatedMessage,
+  Producer,
 } from '@pia/lib-messagequeue';
-import { config } from '../../src/config';
+import { expect } from 'chai';
+import { EventEmitter, once } from 'events';
+import { createSandbox } from 'sinon';
 import { FindOperator, In, Not, Repository } from 'typeorm';
+import { config } from '../../src/config';
+import { dataSource, db } from '../../src/db';
 import { Questionnaire } from '../../src/entities/questionnaire';
+import { QuestionnaireInstance } from '../../src/entities/questionnaireInstance';
+import { QuestionnaireType } from '../../src/models/questionnaire';
+import { QuestionnaireInstanceStatus } from '../../src/models/questionnaireInstance';
+import { Server } from '../../src/server';
+import { MessageQueueService } from '../../src/services/messageQueueService';
 import {
   createQuestionnaire,
   createQuestionnaireInstance,
 } from './instanceCreator.helper';
-import { QuestionnaireInstance } from '../../src/entities/questionnaireInstance';
-import { expect } from 'chai';
-import { QuestionnaireInstanceStatus } from '../../src/models/questionnaireInstance';
-import { QuestionnaireType } from '../../src/models/questionnaire';
 
 describe('MessageQueueService', () => {
   const testSandbox = createSandbox();
@@ -147,7 +147,7 @@ describe('MessageQueueService', () => {
         },
       });
       expect(inactiveOfP1After.length).to.equal(1);
-      expect(inactiveOfP1After[0].questionnaire.type).equals(
+      expect(inactiveOfP1After[0]?.questionnaire?.type).equals(
         'for_research_team'
       );
     });

@@ -297,6 +297,17 @@
             "claim.name": "studies",
             "userinfo.token.claim": "true"
           }
+        },
+        {
+          "name": "audience introspection client",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "pia-proband-token-introspection-client",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
         }
       ],
       "fullScopeAllowed": false
@@ -355,6 +366,17 @@
             "access.token.claim": "true",
             "claim.name": "studies",
             "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience introspection client",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "pia-proband-token-introspection-client",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
           }
         },
         {

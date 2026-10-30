@@ -6,8 +6,9 @@
 
 import { Component } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { DialogEditComplianceComponent } from '../compliance-edit-dialog/dialog-edit-compliance.component';
+
 import { Proband } from '../../../psa.app.core/models/proband';
+import { DialogEditComplianceComponent } from '../compliance-edit-dialog/dialog-edit-compliance.component';
 
 @Component({
   selector: 'app-compliance-examiner',

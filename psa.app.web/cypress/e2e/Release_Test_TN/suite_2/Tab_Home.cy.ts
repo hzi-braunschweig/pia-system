@@ -4,6 +4,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import short from 'short-uuid';
+
+import {
+  createProfessionalUser,
+  loginProfessional,
+  UserCredentials,
+} from 'cypress/support/user.commands';
+
+import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
 import {
   changePassword,
   createConsentForStudy,
@@ -17,13 +26,6 @@ import {
   login,
   updateProbandData,
 } from '../../../support/commands';
-import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
-import {
-  createProfessionalUser,
-  loginProfessional,
-  UserCredentials,
-} from 'cypress/support/user.commands';
-import short from 'short-uuid';
 
 const translator = short();
 
@@ -112,7 +114,7 @@ describe('Release Test, role: "Proband", Tab: Home', () => {
       cy.visit(appUrl);
 
       login(probandCredentials.username, probandCredentials.password);
-      changePassword(probandCredentials.password, newPassword);
+      changePassword(newPassword);
       cy.get('[data-e2e="e2e-consent-name-lastname"]')
         .find('input')
         .type('John');
@@ -168,7 +170,7 @@ describe('Release Test, role: "Proband", Tab: Home', () => {
     it('Welcome text should be available and part of the study', () => {
       cy.visit(appUrl);
       login(probandCredentials.username, probandCredentials.password);
-      changePassword(probandCredentials.password, newPassword);
+      changePassword(newPassword);
       cy.expectPathname('/home');
       cy.get('[data-e2e="e2e-home-content"]').contains(
         'Lieber PIA-Nutzer, liebe PIA-Nutzerin, wir freuen uns auf Ihre Eingaben!'
@@ -178,7 +180,7 @@ describe('Release Test, role: "Proband", Tab: Home', () => {
     it('should have store buttons for Android und iOS', () => {
       cy.visit(appUrl);
       login(probandCredentials.username, probandCredentials.password);
-      changePassword(probandCredentials.password, newPassword);
+      changePassword(newPassword);
       cy.get('[data-e2e="e2e-android-link"]');
       cy.get('[data-e2e="e2e-iOS-link"]');
     });
@@ -186,7 +188,7 @@ describe('Release Test, role: "Proband", Tab: Home', () => {
     it('Android und iOS store links should work', () => {
       cy.visit(appUrl);
       login(probandCredentials.username, probandCredentials.password);
-      changePassword(probandCredentials.password, newPassword);
+      changePassword(newPassword);
       cy.get('[data-e2e="e2e-android-link"]').should('be.visible');
       cy.get('[data-e2e="e2e-iOS-link"]').should('be.visible');
     });
@@ -194,7 +196,7 @@ describe('Release Test, role: "Proband", Tab: Home', () => {
     it('should visually check the start page and correct menu items should be available', () => {
       cy.visit(appUrl);
       login(probandCredentials.username, probandCredentials.password);
-      changePassword(probandCredentials.password, newPassword);
+      changePassword(newPassword);
 
       cy.expectPathname('/home');
       cy.get('[data-e2e="e2e-sidenav-content"]').should('be.visible');

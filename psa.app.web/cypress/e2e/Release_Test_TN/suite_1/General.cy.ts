@@ -4,12 +4,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import {
-  createProfessionalUser,
-  fetchPasswordResetLinkForUserFromMailHog,
-  loginProfessional,
-  UserCredentials,
-} from '../../../support/user.commands';
+import short from 'short-uuid';
+
+import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
 import {
   changePassword,
   createPlannedProband,
@@ -19,11 +16,14 @@ import {
   generateRandomStudy,
   getCredentialsForProbandByUsername,
   login,
-  logout,
   updateProbandData,
 } from '../../../support/commands';
-import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
-import short from 'short-uuid';
+import {
+  createProfessionalUser,
+  fetchPasswordResetLinkForUser,
+  loginProfessional,
+  UserCredentials,
+} from '../../../support/user.commands';
 
 const translator = short();
 
@@ -85,7 +85,7 @@ describe('Release Test, role: "Proband", General', () => {
   it('should login and change password', () => {
     cy.visit(appUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
     cy.expectPathname('/home');
   });
 
@@ -99,19 +99,19 @@ describe('Release Test, role: "Proband", General', () => {
     cy.get('.pf-c-form-control').type(proband.pseudonym);
     cy.get('input[type="submit"]').click();
 
-    fetchPasswordResetLinkForUserFromMailHog(
-      `${proband.pseudonym}@testpia-app.de`
-    ).then((passwordResetUrl) => {
-      expect(passwordResetUrl).to.be.a('string');
-      cy.visit(passwordResetUrl);
+    fetchPasswordResetLinkForUser(`${proband.pseudonym}@testpia-app.de`).then(
+      (passwordResetUrl) => {
+        expect(passwordResetUrl).to.be.a('string');
+        cy.visit(passwordResetUrl);
 
-      // Change password
-      cy.get('#password-new').type(newPassword);
-      cy.get('#password-confirm').type(newPassword);
-      cy.get('input[type="submit"]').click();
+        // Change password
+        cy.get('#password-new').type(newPassword);
+        cy.get('#password-confirm').type(newPassword);
+        cy.get('input[type="submit"]').click();
 
-      cy.expectPathname('/home');
-    });
+        cy.expectPathname('/home');
+      }
+    );
   });
 
   it('it should test "Login"', () => {
@@ -119,7 +119,7 @@ describe('Release Test, role: "Proband", General', () => {
 
     login(probandCredentials.username, probandCredentials.password);
     // Change password
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
     cy.expectPathname('/home');
   });
 
@@ -127,7 +127,7 @@ describe('Release Test, role: "Proband", General', () => {
     cy.visit(appUrl);
     login(probandCredentials.username, probandCredentials.password);
     // Change password
-    changePassword(probandCredentials.password, newPassword);
-    logout();
+    changePassword(newPassword);
+    cy.logoutParticipant();
   });
 });

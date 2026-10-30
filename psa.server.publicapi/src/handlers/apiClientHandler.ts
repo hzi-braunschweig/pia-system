@@ -29,9 +29,7 @@ export class ApiClientHandler {
   public static deleteApiClient: Lifecycle.Method = async (
     request
   ): Promise<null> => {
-    await ApiClientInteractor.deleteApiClient(
-      request.params['clientId'] as string
-    );
+    await ApiClientInteractor.deleteApiClient(request.params['clientId']!);
     return null;
   };
 }

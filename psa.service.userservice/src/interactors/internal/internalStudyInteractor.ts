@@ -18,7 +18,9 @@ export class InternalStudyInteractor {
    */
   public static async getStudy(studyName: string): Promise<DbStudy> {
     try {
-      return await StudyRepository.getStudy(studyName);
+      return StudyRepository.toLegacyModel(
+        await StudyRepository.getStudy(studyName)
+      );
     } catch (err) {
       if (err instanceof EntityNotFoundError) throw Boom.notFound();
       else throw Boom.boomify(err as Error);

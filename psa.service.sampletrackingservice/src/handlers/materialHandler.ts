@@ -4,9 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MaterialInteractor } from '../interactors/materialInteractor';
 import { Request } from '@hapi/hapi';
-import { AccessToken } from '@pia/lib-service-core';
+import { MaterialInteractor } from '../interactors/materialInteractor';
 
 export class MaterialHandler {
   public static async requestNewMaterial(
@@ -14,8 +13,8 @@ export class MaterialHandler {
     request: Request
   ): Promise<unknown> {
     return MaterialInteractor.requestNewMaterial(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string
+      request.auth.credentials,
+      request.params['pseudonym']!
     );
   }
 }

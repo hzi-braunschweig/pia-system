@@ -4,18 +4,19 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { TestBed } from '@angular/core/testing';
-
-import { LocaleService } from './locale.service';
-import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import {
   HttpClient,
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+
 import { environment } from '../../environments/environment';
+
 import { CurrentUser } from './current-user.service';
+import { LocaleService } from './locale.service';
 
 describe('LocaleService', () => {
   let currentUserMock: Partial<CurrentUser>;

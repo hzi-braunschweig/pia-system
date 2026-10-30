@@ -1,0 +1,34 @@
+{
+  "aggregatedModules": [
+    {
+      "domainName": "nako.general",
+      "consentTemplateName": "EW_GENERAL_SE",
+      "consentTemplateTitle": "Hauptuntersuchung der Zweituntersuchung",
+      "modules": [
+        {
+          "moduleName": "M2_SE",
+          "moduleShortText": "Basismessungen",
+          "description": "Untersuchung kognitiver Funktionen mittels standardisierter Tests sowie Erhebung von Blutdruck, Körpermaßen und weiteren Basisparametern.",
+          "orderNumber": 1,
+          "consentDate": 1718959007289,
+          "consented": true
+        }
+      ]
+    },
+    {
+      "domainName": "nako.mrt",
+      "consentTemplateName": "EW_MRT_SE",
+      "consentTemplateTitle": "MRT-Untersuchung der Zweituntersuchung",
+      "modules": [
+        {
+          "moduleName": "mrt_2_4_SE",
+          "moduleShortText": "Datenschutzrechtliche Einwilligung MRT-Daten",
+          "description": "Einwilligung zur Speicherung und Verarbeitung der im Rahmen der MRT-Untersuchung erhobenen Bilddaten und abgeleiteten Messwerte.",
+          "orderNumber": 2,
+          "consentDate": 1715776970191,
+          "consented": false
+        }
+      ]
+    }
+  ]
+}

@@ -38,7 +38,10 @@ export class UserFileService {
     });
 
     if (existingFile) {
-      const result = await repository.update(existingFile, fileDto);
+      const result = await repository.update(
+        { id: existingFile.id, answerOptionId: existingFile.answerOptionId },
+        fileDto
+      );
 
       if (result.affected === 0) {
         throw new Error('updating file failed');

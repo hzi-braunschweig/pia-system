@@ -35,6 +35,13 @@
 // -- This will overwrite an existing command --
 // Cypress.Commands.overwrite("visit", (originalFn, url, options) => { ... })
 
+import { expectLocation } from './helper.commands';
+import {
+  createStudy,
+  disableFourEyesOpposition,
+  createRandomStudy,
+  configurePseudonymPrefix,
+} from './study.commands';
 import {
   login,
   loginProband,
@@ -48,13 +55,6 @@ import {
   logoutParticipant,
   logoutProfessional,
 } from './user.commands';
-import {
-  createStudy,
-  disableFourEyesOpposition,
-  createRandomStudy,
-  configurePseudonymPrefix,
-} from './study.commands';
-import { expectLocation } from './helper.commands';
 
 declare global {
   // see https://docs.cypress.io/app/tooling/typescript-support

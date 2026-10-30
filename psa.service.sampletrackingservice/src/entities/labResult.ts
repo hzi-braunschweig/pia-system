@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Column, Entity, PrimaryColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryColumn } from 'typeorm';
+import { LabObservation } from './labObservation';
 
 export enum LabResultStatus {
   New = 'new',
@@ -24,11 +25,14 @@ export class LabResult {
   @PrimaryColumn()
   public id!: string;
 
-  @Column({ type: 'varchar', nullable: true, name: 'dummy_sample_id' })
-  public dummyId!: string;
+  @Column({ type: 'integer', nullable: true, name: 'order_id' })
+  public orderId!: number | null;
 
-  @Column({ name: 'user_id' })
-  public pseudonym!: string;
+  @Column({ type: 'varchar', nullable: true, name: 'dummy_sample_id' })
+  public dummyId!: string | null;
+
+  @Column({ type: 'text', nullable: true, name: 'user_id' })
+  public pseudonym!: string | null;
 
   @Column({ type: 'timestamptz', nullable: true })
   public dateOfSampling!: Date | null;
@@ -47,4 +51,13 @@ export class LabResult {
 
   @Column()
   public studyStatus!: StudyStatus;
+
+  @OneToMany(
+    () => LabObservation,
+    (labObservation) => labObservation.labResult,
+    {
+      cascade: true,
+    }
+  )
+  public labObservations?: LabObservation[];
 }

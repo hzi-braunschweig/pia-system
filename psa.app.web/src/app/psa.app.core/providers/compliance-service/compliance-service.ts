@@ -6,6 +6,8 @@
 
 import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Observable, firstValueFrom } from 'rxjs';
+
 import {
   ComplianceAgreement,
   ComplianceDataRequest,
@@ -15,7 +17,6 @@ import {
   GenericFieldDescription,
 } from '../../models/compliance';
 import { TemplateSegment } from '../../models/Segments';
-import { Observable, firstValueFrom } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -194,7 +195,7 @@ export class ComplianceService {
       .toPromise()
       .then((complianceAgreements: ComplianceAgreement[]) => {
         for (const compliance of complianceAgreements) {
-          if (compliance && compliance.birthdate) {
+          if (compliance?.birthdate) {
             compliance.birthdate = new Date(compliance.birthdate);
           }
         }

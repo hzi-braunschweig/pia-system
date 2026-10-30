@@ -1,46 +1,62 @@
-FROM node:20.18.1-alpine@sha256:24fb6aa7020d9a20b00d6da6d1714187c45ed00d1eb4adb01395843c338b9372 AS base
+# syntax=docker/dockerfile:1.24@sha256:87999aa3d42bdc6bea60565083ee17e86d1f3339802f543c0d03998580f9cb89
 
-######
+FROM dhi.io/node:24.18.0-alpine-dev@sha256:d508453231109fbe96a39045ecc794ac18f8b99ca218a0806833d65bb2750e03 AS base
 
-FROM base AS packages
+RUN apk --update --no-cache add curl tzdata bash chromium ttf-dejavu ttf-liberation ttf-freefont sed
 
-RUN apk add rsync
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 
-WORKDIR /src/
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME/bin:$PATH"
+RUN corepack enable pnpm && corepack prepare pnpm@11.13.0 --activate
 
-RUN --mount=type=bind,target=/data/ \
-    cd /data/ && \
-    rsync --archive --prune-empty-dirs --include='*package.json' --include='*package-lock.json' --include='*/' --include='.' --exclude='*' /data/ /src/
+################################################################
 
-######
+FROM base AS dev
 
-FROM base AS lerna
+RUN apk --update --no-cache add rsync
 
-WORKDIR /src/
+WORKDIR /repo
+ENV CYPRESS_INSTALL_BINARY=0
+ENV CHROME_BIN=/usr/bin/chromium-browser
 
-COPY --from=packages /src/ /src/
+################################################################
 
-RUN npm ci
+FROM dev AS pruner
 
-COPY lerna.json ./
+RUN --mount=type=bind,source=.,target=/full \
+    rsync -av --include '*/' --include 'pnpm-lock.yaml' --include='package.json' --exclude '*' --prune-empty-dirs /full/ /json/
 
-RUN --mount=type=cache,target=/npm-cache/ \
-    PUPPETEER_SKIP_DOWNLOAD=1 CYPRESS_INSTALL_BINARY=0 npx lerna bootstrap --ci -- --cache /npm-cache/ --prefer-offline
+################################################################
 
-COPY psa.lib.licensecollector/dist psa.lib.licensecollector/dist
-COPY psa.lib.licensecollector/static-licenses psa.lib.licensecollector/static-licenses
-RUN npm i -g psa.lib.licensecollector/
+FROM dev AS install
 
-RUN licensecollector -d -f text -t ./THIRD_PARTY_LICENSES .
+COPY --link --exclude='pnpm-lock.yaml' --exclude='pnpm-workspace.yaml' --exclude='**/package.json' --from=pruner /json/ .
+COPY --link ./pnpm-lock.yaml ./pnpm-lock.yaml
+COPY --link ./pnpm-workspace.yaml ./pnpm-workspace.yaml
+RUN pnpm fetch
 
-######
+COPY --link --exclude='pnpm-lock.yaml' --exclude='pnpm-workspace.yaml' --from=pruner /json/ .
+RUN pnpm install --frozen-lockfile
+
+COPY psa.tsconfig psa.tsconfig
+COPY psa.eslint-config psa.eslint-config
+COPY psa.lib.licensecollector psa.lib.licensecollector
+
+RUN pnpm --filter "{psa.lib.licensecollector}..." run build
+RUN pnpm add -g /repo/psa.lib.licensecollector
+
+RUN licensecollector -d -f text -t ./THIRD_PARTY_LICENSES --reportUnusedCompleter .
+
+################################################################
 
 FROM scratch AS raw
 
-COPY --from=lerna /src/THIRD_PARTY_LICENSES /THIRD_PARTY_LICENSES
+COPY --from=install /repo/THIRD_PARTY_LICENSES /THIRD_PARTY_LICENSES
 
-######
+################################################################
 
 FROM base AS final
 
-COPY --from=lerna /src/THIRD_PARTY_LICENSES /THIRD_PARTY_LICENSES_UPDATED
+COPY --from=install /repo/THIRD_PARTY_LICENSES /THIRD_PARTY_LICENSES_UPDATED

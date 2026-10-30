@@ -6,6 +6,7 @@
 
 import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+
 import { Proband } from '../../../psa.app.core/models/proband';
 
 @Component({

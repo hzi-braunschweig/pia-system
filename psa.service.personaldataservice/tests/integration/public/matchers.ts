@@ -5,9 +5,9 @@
  */
 
 /* eslint-disable @typescript-eslint/no-invalid-this */
+import { Response } from '@pia/lib-service-core';
 import chai, { expect } from 'chai';
-import { StatusCodes, getReasonPhrase } from 'http-status-codes';
-import { Response } from 'superagent';
+import { getReasonPhrase, StatusCodes } from 'http-status-codes';
 
 export function publicApiMatchers(): void {
   chai.Assertion.addMethod(
@@ -17,7 +17,7 @@ export function publicApiMatchers(): void {
       message?: string;
       errorCode?: string;
     }) {
-      const obj = this._obj as unknown as Response;
+      const obj = this._obj as unknown as Response<unknown>;
 
       new chai.Assertion(obj.body).to.deep.include({
         ...(error.errorCode ? { errorCode: error.errorCode } : {}),
@@ -30,7 +30,7 @@ export function publicApiMatchers(): void {
   );
 
   chai.Assertion.addMethod('failWithInvalidToken', function () {
-    const obj = this._obj as unknown as Response;
+    const obj = this._obj as unknown as Response<unknown>;
 
     new chai.Assertion(obj).to.failWithError({
       statusCode: StatusCodes.UNAUTHORIZED,
@@ -42,7 +42,7 @@ export function publicApiMatchers(): void {
   chai.Assertion.addMethod(
     'failWithNoStudyAccessFor',
     function (studyName: string) {
-      const obj = this._obj as unknown as Response;
+      const obj = this._obj as unknown as Response<unknown>;
 
       new chai.Assertion(obj).to.failWithError({
         statusCode: StatusCodes.FORBIDDEN,
@@ -55,7 +55,7 @@ export function publicApiMatchers(): void {
   chai.Assertion.addMethod(
     'failWithStudyNotFound',
     function (studyName: string) {
-      const obj = this._obj as unknown as Response;
+      const obj = this._obj as unknown as Response<unknown>;
 
       new chai.Assertion(obj).to.failWithError({
         statusCode: StatusCodes.NOT_FOUND,
@@ -67,7 +67,7 @@ export function publicApiMatchers(): void {
   chai.Assertion.addMethod(
     'failWithInvalidPayload',
     function (andInclude: string) {
-      const obj = this._obj as unknown as Response;
+      const obj = this._obj as unknown as Response<unknown>;
 
       new chai.Assertion(obj).to.failWithError({
         statusCode: StatusCodes.UNPROCESSABLE_ENTITY,

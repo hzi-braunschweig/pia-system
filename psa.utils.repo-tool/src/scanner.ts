@@ -27,6 +27,7 @@ export class Scanner {
     }[] = [];
     const npm: string[] = [];
     const lint: string[] = [];
+    const typescript: string[] = [];
     const testUnit: string[] = [];
     const testInt: string[] = [];
     const testE2e: string[] = [];
@@ -87,6 +88,9 @@ export class Scanner {
         if (pack.scripts['lint']) {
           lint.push(name);
         }
+        if (pack.scripts['typecheck']) {
+          typescript.push(name);
+        }
         if (pack.scripts['test.unit']) {
           testUnit.push(name);
         }
@@ -109,6 +113,7 @@ export class Scanner {
       docker,
       npm,
       lint,
+      typescript,
       testUnit,
       testInt,
       testE2e,

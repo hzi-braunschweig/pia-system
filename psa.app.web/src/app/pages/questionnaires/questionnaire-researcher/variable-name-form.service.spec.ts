@@ -5,17 +5,18 @@
  */
 
 import { TestBed } from '@angular/core/testing';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
 
-import { VariableNameFormService } from './variable-name-form.service';
+import { AnswerType } from '../../../psa.app.core/models/answerType';
+import { Questionnaire } from '../../../psa.app.core/models/questionnaire';
+
 import {
   AnswerOptionForm,
   AnswerOptionValueForm,
   QuestionForm,
   QuestionnaireForm,
 } from './questionnaire-form';
-import { FormArray, FormControl, FormGroup } from '@angular/forms';
-import { Questionnaire } from '../../../psa.app.core/models/questionnaire';
-import { AnswerType } from '../../../psa.app.core/models/answerType';
+import { VariableNameFormService } from './variable-name-form.service';
 
 describe('VariableNameFormService', () => {
   let questionnaireForm: FormGroup<Partial<QuestionnaireForm>>;

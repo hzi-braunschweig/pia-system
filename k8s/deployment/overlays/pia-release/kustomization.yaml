@@ -12,7 +12,6 @@ resources:
 
 components:
   - ../../components/no-servicemonitor
-  - ../../components/no-sormasservice
   - ../../components/no-precheck
   - ../../components/image-pull-policy-always
 
@@ -112,7 +111,6 @@ secretGenerator:
       - mailServerFromName=PIA
       - probandTermsOfServiceUrl=https://localhost/fake-tos
       - probandPolicyUrl=https://localhost/fake-policy
-      - isSormasEnabled=false
       # the default language, unless another language is explicitly set. Possible values:
       # de-CH, de-DE, en-US, fr-FR, es-ES
       - defaultLanguage=de-DE
@@ -126,3 +124,7 @@ secretGenerator:
       - notificationHour=8
       - notificationMinute=0
       #- httpsProxyUrl=https://proxy.example.com
+      # information portal / NAKO trust agency adapter (story #126)
+      - thsBaseUrl=http://thsmock:8080
+      - thsBearerToken=replace-me-in-real-deployments
+      - thsTimeoutMs=5000

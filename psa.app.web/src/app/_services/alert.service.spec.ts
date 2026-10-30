@@ -5,12 +5,13 @@
  */
 
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { MockProvider } from 'ng-mocks';
-
-import { AlertService } from './alert.service';
 import { NavigationStart, Router, RouterEvent } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { MockProvider } from 'ng-mocks';
 import { Subject } from 'rxjs';
+
+import { AlertService } from './alert.service';
+
 import SpyObj = jasmine.SpyObj;
 import createSpy = jasmine.createSpy;
 

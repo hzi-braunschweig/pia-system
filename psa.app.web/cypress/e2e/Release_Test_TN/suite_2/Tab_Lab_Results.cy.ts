@@ -4,6 +4,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import short from 'short-uuid';
+
+import {
+  createProfessionalUser,
+  loginProfessional,
+  UserCredentials,
+} from 'cypress/support/user.commands';
+
+import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
 import {
   changePassword,
   createConsentForStudy,
@@ -16,13 +25,6 @@ import {
   login,
   updateProbandData,
 } from '../../../support/commands';
-import { CreateProbandRequest } from '../../../../src/app/psa.app.core/models/proband';
-import {
-  createProfessionalUser,
-  loginProfessional,
-  UserCredentials,
-} from 'cypress/support/user.commands';
-import short from 'short-uuid';
 
 const translator = short();
 
@@ -112,7 +114,7 @@ describe('Release Test, role: "Proband", Tab: Lab Results', () => {
     }).as('getText');
 
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.wait('@getText');
 
@@ -156,7 +158,7 @@ describe('Release Test, role: "Proband", Tab: Lab Results', () => {
   it('should not display "Lab Results" tab', () => {
     cy.visit(appUrl);
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
     cy.get('[data-e2e="e2e-sidenav-content"]')
       .contains('Laborergebnisse')
       .should('not.exist');
@@ -171,7 +173,7 @@ describe('Release Test, role: "Proband", Tab: Lab Results', () => {
     }).as('getText');
 
     login(probandCredentials.username, probandCredentials.password);
-    changePassword(probandCredentials.password, newPassword);
+    changePassword(newPassword);
 
     cy.wait('@getText');
 

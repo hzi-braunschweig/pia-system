@@ -95,8 +95,8 @@ UPDATE public.pending_deletions SET for_id = lower(for_id) WHERE type = 'proband
 UPDATE public.fcm_tokens SET pseudonym = lower(pseudonym);
 
 -- recreate recently dropped triggers
-CREATE TRIGGER lab_results_notify_update AFTER UPDATE ON public.lab_results FOR EACH ROW EXECUTE PROCEDURE public.table_update_notify();
-CREATE TRIGGER questionnaire_instances_notify_update AFTER UPDATE ON public.questionnaire_instances FOR EACH ROW EXECUTE PROCEDURE public.table_update_notify();
+CREATE TRIGGER lab_results_notify_update AFTER UPDATE ON public.lab_results FOR EACH ROW EXECUTE FUNCTION public.table_update_notify();
+CREATE TRIGGER questionnaire_instances_notify_update AFTER UPDATE ON public.questionnaire_instances FOR EACH ROW EXECUTE FUNCTION public.table_update_notify();
 
 COMMIT;
 

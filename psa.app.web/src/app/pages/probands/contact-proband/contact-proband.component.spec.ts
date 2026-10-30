@@ -4,17 +4,21 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { AppModule } from 'src/app/app.module';
 import { fakeAsync, tick } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
-import { ContactProbandComponent } from './contact-proband.component';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+
+import { AppModule } from 'src/app/app.module';
+
+import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
+import { CurrentUser } from '../../../_services/current-user.service';
 import { createProband } from '../../../psa.app.core/models/instance.helper.spec';
 import { NotificationService } from '../../../psa.app.core/providers/notification-service/notification-service';
-import { MatDialog } from '@angular/material/dialog';
-import { CurrentUser } from '../../../_services/current-user.service';
 import { ProbandService } from '../../../psa.app.core/providers/proband-service/proband.service';
-import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
+
+import { ContactProbandComponent } from './contact-proband.component';
+
 import createSpyObj = jasmine.createSpyObj;
 import SpyObj = jasmine.SpyObj;
 

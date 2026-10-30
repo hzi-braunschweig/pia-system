@@ -7,26 +7,26 @@
 import Boom from '@hapi/boom';
 import Joi from 'joi';
 
-import postgresqlHelper from '../services/postgresqlHelper';
+import { AccessLevel } from '@pia-system/lib-http-clients-internal';
 import {
-  AccessToken,
   asyncMap,
   getPrimaryRealmRole,
   MailService,
+  RequestAuthCredentials,
 } from '@pia/lib-service-core';
-import { MailTemplateService } from '../services/mailTemplateService';
-import { SecureRandomPasswordService } from '../services/secureRandomPasswordService';
-import { CreateProfessionalUser } from '../models/user';
-import { ProfessionalRole, professionalRoles } from '../models/role';
-import { ProbandDto } from '../models/proband';
-import { ProfessionalAccountService } from '../services/professionalAccountService';
-import { ProfessionalAccount } from '../models/account';
-import { AccessLevel } from '@pia-system/lib-http-clients-internal';
-import { getRepository, In } from 'typeorm';
+import { FindOptionsWhere, In } from 'typeorm';
+import { dataSource } from '../db';
 import { StudyAccess } from '../entities/studyAccess';
 import { AccountAlreadyExistsError } from '../errors';
-import { FindConditions } from 'typeorm/find-options/FindConditions';
+import { ProfessionalAccount } from '../models/account';
+import { ProbandDto } from '../models/proband';
+import { ProfessionalRole, professionalRoles } from '../models/role';
+import { CreateProfessionalUser } from '../models/user';
+import { MailTemplateService } from '../services/mailTemplateService';
+import postgresqlHelper from '../services/postgresqlHelper';
 import { ProbandService } from '../services/probandService';
+import { ProfessionalAccountService } from '../services/professionalAccountService';
+import { SecureRandomPasswordService } from '../services/secureRandomPasswordService';
 
 export interface GetProfessionalAccountsFilters {
   studyName?: string;
@@ -44,7 +44,7 @@ export class UsersInteractor {
    * Gets all users with the same role as a requester
    */
   public static async getProfessionalAccounts(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     filters: GetProfessionalAccountsFilters
   ): Promise<ProfessionalAccount[]> {
     const userRole = getPrimaryRealmRole(decodedToken) as ProfessionalRole;
@@ -104,9 +104,11 @@ export class UsersInteractor {
     if (filters.accessLevel) {
       const studyAccessesSet = new Set(
         (
-          await getRepository(StudyAccess).find(
-            UsersInteractor.buildStudyAccessFindConditions(accounts, filters)
-          )
+          await dataSource
+            .getRepository(StudyAccess)
+            .findBy(
+              UsersInteractor.buildStudyAccessFindConditions(accounts, filters)
+            )
         ).map((access) => access.username)
       );
 
@@ -121,7 +123,7 @@ export class UsersInteractor {
    * Gets a user from DB if user is allowed to
    */
   public static async getProbandAsProfessional(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string
   ): Promise<ProbandDto> {
     try {
@@ -141,7 +143,7 @@ export class UsersInteractor {
    * Gets a user by ids from DB if requester is allowed to
    */
   public static async getProbandByIDS(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     ids: string
   ): Promise<ProbandDto> {
     try {
@@ -193,7 +195,7 @@ export class UsersInteractor {
    * Performs changes on Probands attributes like is_test_proband
    */
   public static async updateProband(
-    decodedToken: AccessToken,
+    decodedToken: RequestAuthCredentials,
     pseudonym: string,
     userValues: { is_test_proband?: boolean }
   ): Promise<void> {
@@ -215,7 +217,7 @@ export class UsersInteractor {
     ) {
       throw Boom.forbidden('SysAdmins cannot delete other SysAdmins');
     }
-    await getRepository(StudyAccess).delete({
+    await dataSource.getRepository(StudyAccess).delete({
       username,
     });
     await ProfessionalAccountService.deleteProfessionalAccount(username);
@@ -228,11 +230,11 @@ export class UsersInteractor {
   private static buildStudyAccessFindConditions(
     accounts: ProfessionalAccount[],
     filters: GetProfessionalAccountsFilters
-  ): FindConditions<StudyAccess> {
+  ): FindOptionsWhere<StudyAccess> {
     return {
       ...(filters.studyName && { studyName: filters.studyName }),
       username: In(accounts.map((account) => account.username)),
-      accessLevel: filters.accessLevel,
+      ...(filters.accessLevel && { accessLevel: filters.accessLevel }),
     };
   }
 }

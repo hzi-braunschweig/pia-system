@@ -12,8 +12,6 @@ import { InternalStudyInteractor } from '../../interactors/internal/internalStud
  */
 export class InternalStudyHandler {
   public static getStudy: Lifecycle.Method = async (request) => {
-    return await InternalStudyInteractor.getStudy(
-      request.params['studyName'] as string
-    );
+    return await InternalStudyInteractor.getStudy(request.params['studyName']!);
   };
 }

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { DOCUMENT } from '@angular/common';
 import {
   HttpErrorResponse,
   HttpEvent,
@@ -11,12 +12,12 @@ import {
   HttpRequest,
   provideHttpClient,
 } from '@angular/common/http';
-import { DOCUMENT } from '@angular/common';
-import { onErrorResumeNext, Subject } from 'rxjs';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { unauthorizedInterceptor } from './unauthorized-interceptor';
-import Keycloak from 'keycloak-js';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import Keycloak from 'keycloak-js';
+import { onErrorResumeNext, Subject } from 'rxjs';
+
+import { unauthorizedInterceptor } from './unauthorized-interceptor';
 
 describe('unauthorizedInterceptor', () => {
   let request: HttpRequest<unknown>;

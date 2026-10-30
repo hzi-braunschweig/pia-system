@@ -138,25 +138,5 @@
     "BUTTON_ALLOW": "Oui, permettre",
     "BUTTON_DENY": "Non, supprimer tout",
     "BUTTON_LOGOUT": "Se connecter"
-  },
-  "FEEDBACK_STATISTICS": {
-    "TITLE": "Statistiques",
-    "READ_MORE": "Lire plus",
-    "NO_CHARTS": "Aucune statistique n'est encore disponible. N'hésitez pas à revenir ultérieurement.",
-    "NO_DATA": "Le graphique n'est pas encore disponible. Revenez le consulter ultérieurement.",
-    "CAPTION": "État des données : {{updatedAt}} (Il s'agit de données brutes dont la qualité n'est pas garantie)"
-  },
-  "CHARTS": {
-    "FEEDBACK_STATISTIC": {
-      "RELATIVE_FREQUENCY": "Fréquence relative",
-      "DAY": "Jour",
-      "WEEK": "Semaine",
-      "MONTH": "Mois",
-      "YEAR": "Année",
-      "DAYS": "Jours",
-      "WEEKS": "Semaines",
-      "MONTHS": "Mois",
-      "YEARS": "Années"
-    }
   }
 }

@@ -1,0 +1,63 @@
+{
+  "name": "informationservice",
+  "version": "1.0.0",
+  "description": "Adapter service exposing aggregated consent data from an external trust agency backend (initially the NAKO Treuhandstelle) to the PIA information portal",
+  "license": "AGPL-3.0-or-later",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "build.local": "npm run build",
+    "prebuild.local": "npm run build.routes && npm run build.openapi",
+    "start": "node dist/index.js",
+    "test.int": "DOTENV_CONFIG_PATH=tests/test.env nyc mocha -r '../psa.utils.scripts/test.int/setup.hook' 'tests/integration/**/*.spec.ts' --timeout 30000 --exit",
+    "pretest.int": "npm run build.routes",
+    "test.unit": "IGNORE_MISSING_CONFIG=1 nyc mocha 'tests/unit/**/*.spec.ts' 'src/**/*.spec.ts' --timeout 5000",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "build.openapi": "tsoa spec",
+    "build.routes": "tsoa routes",
+    "postbuild.routes": "echo \"// @ts-nocheck\" > temp.ts && cat src/publicRoutes.generated.ts >> temp.ts && mv temp.ts src/publicRoutes.generated.ts"
+  },
+  "dependencies": {
+    "@hapi/boom": "^10.0.0",
+    "@hapi/hapi": "catalog:",
+    "@pia-system/lib-http-clients-internal": "workspace:*",
+    "@pia/lib-service-core": "workspace:*",
+    "@tsoa/runtime": "^6.6.0",
+    "http-status-codes": "^2.2.0",
+    "joi": "^17.13.3",
+    "node-fetch": "^2.6.7",
+    "reflect-metadata": "^0.1.13",
+    "tsoa": "^6.6.0"
+  },
+  "devDependencies": {
+    "@pia/eslint-config": "workspace:*",
+    "@pia/tsconfig": "workspace:*",
+    "@types/chai": "^4.3.20",
+    "@types/chai-http": "^4.2.4",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "catalog:",
+    "@types/node-fetch": "^2.6.2",
+    "@types/sinon": "^10.0.13",
+    "@types/sinon-chai": "^3.2.9",
+    "@typescript-eslint/eslint-plugin": "^5.62.0",
+    "@typescript-eslint/parser": "^5.62.0",
+    "chai": "^4.5.0",
+    "chai-http": "^4.3.0",
+    "dotenv": "^16.0.3",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-no-only-tests": "^3.3.0",
+    "eslint-plugin-security": "^1.7.1",
+    "mocha": "^10.8.2",
+    "mocha-multi-reporters": "^1.5.1",
+    "nock": "^13.2.9",
+    "nyc": "^17.1.0",
+    "sinon": "^14.0.2",
+    "sinon-chai": "^3.7.0",
+    "ts-node": "^10.9.2",
+    "typescript": "~4.8.4"
+  }
+}

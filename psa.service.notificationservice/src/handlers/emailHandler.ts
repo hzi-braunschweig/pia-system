@@ -7,8 +7,6 @@ import { Lifecycle, Request } from '@hapi/hapi';
 import { EmailInteractor } from '../interactors/emailInteractor';
 import { EmailRequest } from '../models/email';
 
-import { AccessToken } from '@pia/lib-service-core';
-
 /**
  * @description hapi handler for sending emails
  */
@@ -18,7 +16,7 @@ export class EmailHandler {
    */
   public static sendEmail: Lifecycle.Method = async (request: Request) => {
     return EmailInteractor.sendEmailToProbands(
-      request.auth.credentials as AccessToken,
+      request.auth.credentials,
       request.payload as EmailRequest
     );
   };

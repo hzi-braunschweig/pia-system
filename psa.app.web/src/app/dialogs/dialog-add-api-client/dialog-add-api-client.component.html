@@ -25,7 +25,12 @@
       <mat-label>{{
         'PUBLIC_API.CLIENT_ADD_STUDIES_INPUT_LABEL' | translate
       }}</mat-label>
-      <mat-select formControlName="studies" minlength="1" multiple>
+      <mat-select
+        formControlName="studies"
+        minlength="1"
+        multiple
+        data-e2e="studies-select"
+      >
         <mat-option
           *ngFor="let study of selectableStudies | async"
           [value]="study"
@@ -36,6 +41,35 @@
         {{ 'PUBLIC_API.CLIENT_ADD_STUDIES_INPUT_ERROR' | translate }}
       </mat-error>
     </mat-form-field>
+    <fieldset class="margin-bottom-15">
+      <legend class="permissions-label">
+        <strong> {{ 'PUBLIC_API.PERMISSIONS' | translate }}</strong>
+      </legend>
+      <div class="permissions-checkboxes">
+        <div
+          *ngFor="let permission of availablePermissions"
+          class="permission-row"
+        >
+          <mat-checkbox
+            [checked]="isPermissionChecked(permission.value)"
+            [disabled]="isPermissionDisabled(permission.value)"
+            (change)="onPermissionChange(permission.value, $event.checked)"
+            data-unit="permission-checkbox"
+            [attr.data-e2e]="'permission-checkbox-' + permission.value"
+          >
+            {{ permission.labelKey | translate }}
+          </mat-checkbox>
+          <mat-icon
+            *ngIf="isPermissionDisabled(permission.value)"
+            class="info-icon"
+            [matTooltip]="getPermissionTooltip(permission.value) | translate"
+            matTooltipPosition="right"
+          >
+            info
+          </mat-icon>
+        </div>
+      </div>
+    </fieldset>
   </div>
   <div mat-dialog-actions>
     <button

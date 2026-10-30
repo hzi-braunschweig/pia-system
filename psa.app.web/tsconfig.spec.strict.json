@@ -1,0 +1,14 @@
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* Strict, full-rule view of the spec project: inherits base strictness and owns
+ * the spec file list. Will be the default tsconfig.spec.json when
+ * tsconfig.loose.json has removed all relaxed flags.
+ * Checked by `typecheck:strict`. tsconfig.spec.json layers
+ * tsconfig.loose.json on top of this for Karma and `typecheck`. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "types": ["jasmine", "node"]
+  },
+  "include": ["src/**/*.ts"]
+}

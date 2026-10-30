@@ -4,11 +4,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { Lifecycle, Request, ResponseToolkit, Server } from '@hapi/hapi';
 import { expect } from 'chai';
+import { capture, instance, mock, when } from 'ts-mockito';
 import * as hapiI18nPlugin from './index';
 import { HapiI18nPluginOptions } from './index';
-import { capture, instance, mock, when } from 'ts-mockito';
-import { Lifecycle, Request, ResponseToolkit, Server } from '@hapi/hapi';
 
 describe('hapi i18n plugin', () => {
   it('should add a i18n instance to a request', async function () {
@@ -26,7 +26,7 @@ describe('hapi i18n plugin', () => {
     const request = createRequestMock();
 
     // Act
-    const returned = extFunction(request, h);
+    const returned = extFunction.call(null, request, h);
 
     // Assert
     expect(returned).to.equal(h.continue);
@@ -51,7 +51,7 @@ describe('hapi i18n plugin', () => {
     request.auth.credentials = { locale: 'en-US' };
 
     // Act
-    await extFunction(request, h);
+    await extFunction.call(null, request, h);
 
     // Assert
     const i18n = request.plugins.i18n;
@@ -71,7 +71,7 @@ describe('hapi i18n plugin', () => {
     request.headers['accept-language'] = 'fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7';
 
     // Act
-    await extFunction(request, h);
+    await extFunction.call(null, request, h);
 
     // Assert
     const i18n = request.plugins.i18n;
@@ -91,7 +91,7 @@ describe('hapi i18n plugin', () => {
     request.headers['accept-language'] = 'fr-FR,fr;q=0.9,en-GB;q=0.8,en;q=0.7';
 
     // Act
-    await extFunction(request, h);
+    await extFunction.call(null, request, h);
 
     // Assert
     const i18n = request.plugins.i18n;

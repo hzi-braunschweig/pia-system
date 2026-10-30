@@ -4,8 +4,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { validateQuestionnaireInstanceCount } from './questionnaire-instance-count-validator';
 import { FormControl, FormGroup } from '@angular/forms';
+
+import { validateQuestionnaireInstanceCount } from './questionnaire-instance-count-validator';
 
 describe('validateQuestionnaireInstanceCount()', () => {
   const maxInstanceCount = 1500;

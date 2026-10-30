@@ -5,6 +5,8 @@
  */
 
 import { AnswerType } from './answerType';
+import { CycleUnit } from './questionnaire';
+
 import type {
   ConditionLink,
   ConditionOperand,
@@ -12,7 +14,6 @@ import type {
   Publish,
   QuestionnaireType,
 } from './questionnaire';
-import { CycleUnit } from './questionnaire';
 
 export interface ConditionInternalLastJson {
   type: ConditionType.INTERNAL_LAST;

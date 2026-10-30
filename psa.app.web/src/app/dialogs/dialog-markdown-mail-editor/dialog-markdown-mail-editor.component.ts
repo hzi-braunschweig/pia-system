@@ -6,8 +6,9 @@
 
 import { Component, Inject, ViewChild } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { DialogMarkdownEditorData } from '../dialog-markdown-editor/dialog-markdown-editor.component';
+
 import { MarkdownEditorComponent } from '../../features/markdown-editor/markdown-editor.component';
+import { DialogMarkdownEditorData } from '../dialog-markdown-editor/dialog-markdown-editor.component';
 
 export interface DialogMarkdownMailEditorData extends DialogMarkdownEditorData {
   initialSubject: string;

@@ -11,7 +11,7 @@ openapi-generate:
   script:
     - ln -s $NODE_PATH $FOLDER/node_modules
     - cd $FOLDER
-    - npm run build.openapi
+    - pnpm run build.openapi
   artifacts:
     paths:
       - $FOLDER/spec/openapi.yaml
@@ -33,18 +33,14 @@ openapi-check:
     - .job-exclude-schedules-pipelines
     - .no-cpu-request
   stage: test
-  image: node:20.3.0-buster-slim@sha256:9f4d4a6ebe2aa2068f53347e17e37995f0b2b5f372094354d6f8a155fdd3a5e6
+  image: dhi.io/node:24.18.0-debian-dev@sha256:7e5e420f2c11437c25b3e0ebd42314800ad1d7849d006d9121c9100da80d71be
   variables:
     GIT_DEPTH: '1'
-    CACHE_DIR: '$CI_PROJECT_DIR/node_modules'
-  cache:
-    key: '$CI_COMMIT_REF_SLUG'
-    paths:
-      - $CACHE_DIR
   before_script:
-    - npm config set cache $CACHE_DIR --global
+    - npm install -g openapi-merge-cli@1.3.2
+    - corepack enable
+    - corepack prepare pnpm@latest-11 --activate
   script:
-    - npm install -g openapi-merge-cli
     - OUTPUT=./docs/openapi.reference.yaml ./psa.utils.scripts/openapi/generate-merge-config.sh
     - openapi-merge-cli
     - diff ./docs/openapi.yaml ./docs/openapi.reference.yaml
@@ -62,18 +58,12 @@ openapi-validate:
     - .job-exclude-schedules-pipelines
     - .no-cpu-request
   stage: test
-  image: node:20.3.0-buster-slim@sha256:9f4d4a6ebe2aa2068f53347e17e37995f0b2b5f372094354d6f8a155fdd3a5e6
+  image: dhi.io/node:24.18.0-debian-dev@sha256:7e5e420f2c11437c25b3e0ebd42314800ad1d7849d006d9121c9100da80d71be
   variables:
     GIT_DEPTH: '1'
-    CACHE_DIR: '$CI_PROJECT_DIR/node_modules'
-  cache:
-    key: '$CI_COMMIT_REF_SLUG'
-    paths:
-      - $CACHE_DIR
   before_script:
-    - npm config set cache $CACHE_DIR --global
-  script:
     - npm install -g @seriousme/openapi-schema-validator
+  script:
     - validate-api ./docs/openapi.yaml
   rules:
     - if: $CI_MERGE_REQUEST_IID

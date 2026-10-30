@@ -5,14 +5,14 @@
  */
 
 import { Lifecycle } from '@hapi/hapi';
-import { RESTPresenter } from '../services/RESTPresenter';
+import { CredentialsExtra } from '@pia/lib-service-core';
 import { QuestionnairesInteractor } from '../interactors/questionnairesInteractor';
 import { Questionnaire, QuestionnaireRequest } from '../models/questionnaire';
-import { AccessToken, CredentialsExtra } from '@pia/lib-service-core';
 import {
   QuestionnaireImportRequestParams,
   QuestionnaireImportRequestPayload,
 } from '../models/routes/questionnaireImport';
+import { RESTPresenter } from '../services/RESTPresenter';
 
 export class QuestionnairesHandler {
   /**
@@ -21,7 +21,7 @@ export class QuestionnairesHandler {
   public static readonly create: Lifecycle.Method = async (request) => {
     const questionnaire: Questionnaire =
       await QuestionnairesInteractor.createQuestionnaire(
-        request.auth.credentials as AccessToken,
+        request.auth.credentials,
         request.payload as QuestionnaireRequest
       );
     return RESTPresenter.presentQuestionnaire(questionnaire);
@@ -33,9 +33,9 @@ export class QuestionnairesHandler {
   public static readonly update: Lifecycle.Method = async (request) => {
     const questionnaire: Questionnaire =
       await QuestionnairesInteractor.updateQuestionnaire(
-        request.auth.credentials as AccessToken,
-        request.params['id'] as number,
-        request.params['version'] as number,
+        request.auth.credentials,
+        request.params['id'] as unknown as number,
+        request.params['version'] as unknown as number,
         request.payload as QuestionnaireRequest
       );
     return RESTPresenter.presentQuestionnaire(questionnaire);
@@ -47,8 +47,8 @@ export class QuestionnairesHandler {
   public static readonly revise: Lifecycle.Method = async (request) => {
     const questionnaire: Questionnaire =
       await QuestionnairesInteractor.reviseQuestionnaire(
-        request.auth.credentials as AccessToken,
-        request.params['id'] as number,
+        request.auth.credentials,
+        request.params['id'] as unknown as number,
         request.payload as QuestionnaireRequest
       );
     return RESTPresenter.presentQuestionnaire(questionnaire);
@@ -72,9 +72,9 @@ export class QuestionnairesHandler {
   public static readonly getOne: Lifecycle.Method = async (request) => {
     const questionnaire: Questionnaire =
       await QuestionnairesInteractor.getQuestionnaire(
-        request.auth.credentials as AccessToken,
-        request.params['id'] as number,
-        request.params['version'] as number
+        request.auth.credentials,
+        request.params['id'] as unknown as number,
+        request.params['version'] as unknown as number
       );
     return RESTPresenter.presentQuestionnaire(questionnaire);
   };
@@ -85,7 +85,7 @@ export class QuestionnairesHandler {
   public static readonly getAll: Lifecycle.Method = async (request) => {
     const questionnaires: Questionnaire[] =
       await QuestionnairesInteractor.getQuestionnaires(
-        request.auth.credentials as AccessToken
+        request.auth.credentials
       );
     return RESTPresenter.presentQuestionnaires(questionnaires);
   };
@@ -95,9 +95,9 @@ export class QuestionnairesHandler {
    */
   public static readonly deleteOne: Lifecycle.Method = async (request) => {
     await QuestionnairesInteractor.deleteQuestionnaire(
-      request.auth.credentials as AccessToken,
-      request.params['id'] as number,
-      request.params['version'] as number
+      request.auth.credentials,
+      request.params['id'] as unknown as number,
+      request.params['version'] as unknown as number
     );
     return null;
   };
@@ -107,9 +107,9 @@ export class QuestionnairesHandler {
    */
   public static patch: Lifecycle.Method = async (request) => {
     const questionnaire: Questionnaire = await QuestionnairesInteractor.patch(
-      request.auth.credentials as AccessToken,
-      request.params['id'] as number,
-      request.params['version'] as number,
+      request.auth.credentials,
+      request.params['id'] as unknown as number,
+      request.params['version'] as unknown as number,
       request.payload as Partial<QuestionnaireRequest>
     );
     return RESTPresenter.presentQuestionnaire(questionnaire);

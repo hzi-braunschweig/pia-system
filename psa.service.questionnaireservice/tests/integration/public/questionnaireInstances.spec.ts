@@ -73,12 +73,13 @@ import {
   waitForConditionToBeTrue,
 } from './utilities';
 import { dataSource } from '../../../src/db';
+import { QuestionaireAnswersDto } from '../../../src/controllers/public/dtos/QuestionaireAnswersDto';
 
 chai.use(chaiHttp);
 chai.use(publicApiMatchers);
 
 const apiClientHeader = AuthTokenMockBuilder.createAuthHeader({
-  roles: [],
+  roles: ['public-api-mdat'],
   username: '',
   studies: ['Study A', 'Study B', 'DoesNotExist', 'Dev'], // has no access to Study X
 });
@@ -214,7 +215,7 @@ describe(pathQuestionnaireInstances, () => {
             performingDoctor: null,
             newSamplesSent: null,
             studyStatus: null,
-          } as LabResultInternalDto);
+          } as unknown as LabResultInternalDto);
         }
       );
 
@@ -238,6 +239,7 @@ describe(pathQuestionnaireInstances, () => {
           has_partial_opposition: false,
           has_total_opposition: false,
           has_logging_opt_in: false,
+          has_information_portal_enabled: false,
           has_required_totp: false,
           pseudonym_prefix: 'DEV',
           pseudonym_suffix_length: 8,
@@ -439,6 +441,66 @@ describe(pathQuestionnaireInstances, () => {
           .send();
 
         expect(response).to.have.failWithNoStudyAccessFor('Study X');
+      });
+
+      it('should return 403 if API client does not have required permission scope', async () => {
+        const headerWithoutScope = AuthTokenMockBuilder.createAuthHeader({
+          roles: [],
+          username: '',
+          studies: ['Study A'],
+        });
+
+        const response = await http
+          .get(
+            sprintPath(
+              pathQuestionnaireInstances,
+              questionnaires.StudyA.stya0000000001.questionnaire_a
+            )
+          )
+          .set(headerWithoutScope)
+          .send();
+
+        expect(response).to.have.status(StatusCodes.FORBIDDEN);
+      });
+
+      it('should return 403 if API client has wrong permission scope', async () => {
+        const headerWithWrongScope = AuthTokenMockBuilder.createAuthHeader({
+          roles: ['public-api-idat'],
+          username: '',
+          studies: ['Study A'],
+        });
+
+        const response = await http
+          .get(
+            sprintPath(
+              pathQuestionnaireInstances,
+              questionnaires.StudyA.stya0000000001.questionnaire_a
+            )
+          )
+          .set(headerWithWrongScope)
+          .send();
+
+        expect(response).to.have.status(StatusCodes.FORBIDDEN);
+      });
+
+      it('should return 200 if API client has correct permission scope', async () => {
+        const headerWithCorrectScope = AuthTokenMockBuilder.createAuthHeader({
+          roles: ['public-api-mdat'],
+          username: '',
+          studies: ['Study A'],
+        });
+
+        const response = await http
+          .get(
+            sprintPath(
+              pathQuestionnaireInstances,
+              questionnaires.StudyA.stya0000000001.questionnaire_a
+            )
+          )
+          .set(headerWithCorrectScope)
+          .send();
+
+        expect(response).to.have.status(StatusCodes.OK);
       });
 
       it('should return 404 if the study does not exist', async function () {
@@ -824,6 +886,66 @@ describe(pathQuestionnaireInstances, () => {
         expect(response).to.have.failWithNoStudyAccessFor('Study X');
       });
 
+      it('should return 403 if API client does not have required permission scope', async () => {
+        const headerWithoutScope = AuthTokenMockBuilder.createAuthHeader({
+          roles: [],
+          username: '',
+          studies: ['Study A'],
+        });
+
+        const response = await http
+          .patch(
+            sprintPath(
+              pathQuestionnaireInstance,
+              questionnaires.StudyA.stya0000000001.questionnaire_a
+            )
+          )
+          .set(headerWithoutScope)
+          .send({ status: 'in_progress' });
+
+        expect(response).to.have.status(StatusCodes.FORBIDDEN);
+      });
+
+      it('should return 403 if API client has wrong permission scope', async () => {
+        const headerWithWrongScope = AuthTokenMockBuilder.createAuthHeader({
+          roles: ['public-api-idat'],
+          username: '',
+          studies: ['Study A'],
+        });
+
+        const response = await http
+          .patch(
+            sprintPath(
+              pathQuestionnaireInstance,
+              questionnaires.StudyA.stya0000000001.questionnaire_a
+            )
+          )
+          .set(headerWithWrongScope)
+          .send({ status: 'in_progress' });
+
+        expect(response).to.have.status(StatusCodes.FORBIDDEN);
+      });
+
+      it('should return 200 if API client has correct permission scope', async () => {
+        const headerWithCorrectScope = AuthTokenMockBuilder.createAuthHeader({
+          roles: ['public-api-mdat'],
+          username: '',
+          studies: ['Study A'],
+        });
+
+        const response = await http
+          .patch(
+            sprintPath(
+              pathQuestionnaireInstance,
+              questionnaires.StudyA.stya0000000001.questionnaire_a
+            )
+          )
+          .set(headerWithCorrectScope)
+          .send({ status: 'in_progress' });
+
+        expect(response).to.have.status(StatusCodes.OK);
+      });
+
       it('should return 404 if the study does not exist', async function () {
         const status: QuestionnaireInstanceStatus = 'released';
         const segments =
@@ -1145,6 +1267,91 @@ describe(pathQuestionnaireInstances, () => {
             }
           });
         }
+      });
+    });
+  });
+
+  describe(`GET ${pathIdentifier}/answers`, () => {
+    describe('should return 200', () => {
+      it('for a valid request', async () => {
+        const segments = questionnaires.StudyA.stya0000000001.questionnaire_a;
+
+        // Act
+        const response = await http
+          .get(sprintPath(pathQuestionnaireInstanceAnswers, segments))
+          .set(apiClientHeader)
+          .send();
+
+        // Assert
+        expect(response).to.have.status(StatusCodes.OK);
+        expect(
+          Object.keys((response.body as QuestionaireAnswersDto).answers)
+        ).to.have.lengthOf(15);
+      });
+    });
+
+    describe('errors', () => {
+      it('should return 401 if no auth token is appended', async () => {
+        // Act
+        const response = await http
+          .get(
+            sprintPath(
+              pathQuestionnaireInstanceAnswers,
+              questionnaires.StudyA.stya0000000001.questionnaire_a
+            )
+          )
+          .send();
+
+        // Assert
+        expect(response).to.have.an.failWithInvalidToken();
+      });
+
+      it('should return 401 if auth token is invalid', async () => {
+        // Arrange
+        AuthServerMock.cleanAll();
+        AuthServerMock.adminRealm().returnInvalid();
+
+        // Act
+        const response = await http
+          .get(
+            sprintPath(
+              pathQuestionnaireInstanceAnswers,
+              questionnaires.StudyA.stya0000000001.questionnaire_a
+            )
+          )
+          .set(apiClientHeader)
+          .send();
+
+        // Assert
+        expect(response).to.have.an.failWithInvalidToken();
+      });
+
+      it('should return 403 if API client does not have study access', async () => {
+        const response = await http
+          .get(
+            sprintPath(
+              pathQuestionnaireInstanceAnswers,
+              questionnaires.StudyX.styx0000000001.questionnaire_a
+            )
+          )
+          .set(apiClientHeader)
+          .send();
+
+        expect(response).to.have.failWithNoStudyAccessFor('Study X');
+      });
+
+      it('should return 404 if the study does not exist', async function () {
+        const segments =
+          questionnaires.DoesNotExist.DoesNotExist0000000001.questionnaire_a;
+
+        userserviceClientStub.resolves(null);
+
+        const response = await http
+          .get(sprintPath(pathQuestionnaireInstanceAnswers, segments))
+          .set(apiClientHeader)
+          .send();
+
+        expect(response).to.failWithStudyNotFound(segments.studyName);
       });
     });
   });
@@ -1685,6 +1892,66 @@ describe(pathQuestionnaireInstances, () => {
 
         // Assert
         expect(response).to.have.failWithNoStudyAccessFor('Study X');
+      });
+
+      it('should return 403 if API client does not have required permission scope', async () => {
+        const headerWithoutScope = AuthTokenMockBuilder.createAuthHeader({
+          roles: [],
+          username: '',
+          studies: ['Study A'],
+        });
+
+        const response = await http
+          .post(
+            sprintPath(
+              pathQuestionnaireInstanceAnswers,
+              questionnaires.StudyA.stya0000000001.questionnaire_a
+            )
+          )
+          .set(headerWithoutScope)
+          .send(getCompletePostAnswersRequest());
+
+        expect(response).to.have.status(StatusCodes.FORBIDDEN);
+      });
+
+      it('should return 403 if API client has wrong permission scope', async () => {
+        const headerWithWrongScope = AuthTokenMockBuilder.createAuthHeader({
+          roles: ['public-api-idat'],
+          username: '',
+          studies: ['Study A'],
+        });
+
+        const response = await http
+          .post(
+            sprintPath(
+              pathQuestionnaireInstanceAnswers,
+              questionnaires.StudyA.stya0000000001.questionnaire_a
+            )
+          )
+          .set(headerWithWrongScope)
+          .send(getCompletePostAnswersRequest());
+
+        expect(response).to.have.status(StatusCodes.FORBIDDEN);
+      });
+
+      it('should return 200 if API client has correct permission scope', async () => {
+        const headerWithCorrectScope = AuthTokenMockBuilder.createAuthHeader({
+          roles: ['public-api-mdat'],
+          username: '',
+          studies: ['Study A'],
+        });
+
+        const response = await http
+          .post(
+            sprintPath(
+              pathQuestionnaireInstanceAnswers,
+              questionnaires.StudyA.stya0000000001.questionnaire_a
+            )
+          )
+          .set(headerWithCorrectScope)
+          .send(getCompletePostAnswersRequest());
+
+        expect(response).to.have.status(StatusCodes.OK);
       });
 
       it('should return 403 when a sample ID is given, but participant compliance for samples is not true', async () => {

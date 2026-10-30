@@ -4,26 +4,29 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { QuestionnaireInstancesListComponent } from './questionnaire-instances-list.component';
+import { fakeAsync } from '@angular/core/testing';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatTableDataSource } from '@angular/material/table';
+import { Router } from '@angular/router';
 import {
   MockBuilder,
   MockedComponentFixture,
   MockInstance,
   MockRender,
 } from 'ng-mocks';
+import { mock } from 'ts-mockito';
+
 import { AppModule } from '../../../app.module';
-import { fakeAsync } from '@angular/core/testing';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatTableDataSource } from '@angular/material/table';
+import { CycleUnit } from '../../../psa.app.core/models/questionnaire';
 import {
   QuestionnaireInstance,
   QuestionnaireStatus,
 } from '../../../psa.app.core/models/questionnaireInstance';
-import { mock } from 'ts-mockito';
-import { Router } from '@angular/router';
-import Spy = jasmine.Spy;
+
+import { QuestionnaireInstancesListComponent } from './questionnaire-instances-list.component';
+
 import createSpy = jasmine.createSpy;
-import { CycleUnit } from '../../../psa.app.core/models/questionnaire';
+import Spy = jasmine.Spy;
 
 interface QuestionnaireInstancesListComponentParams {
   questionnaireInstances: QuestionnaireInstance[];

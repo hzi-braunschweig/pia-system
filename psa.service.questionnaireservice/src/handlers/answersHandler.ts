@@ -6,10 +6,9 @@
 
 import { Lifecycle } from '@hapi/hapi';
 
-import { AccessToken } from '@pia/lib-service-core';
 import { AnswersInteractor } from '../interactors/answersInteractor';
-import { RESTPresenter, RESTResponse } from '../services/RESTPresenter';
 import { Answer, PostAnswersRequest } from '../models/answer';
+import { RESTPresenter, RESTResponse } from '../services/RESTPresenter';
 
 /**
  * @description HAPI Handler for answers
@@ -21,11 +20,11 @@ export class AnswersHandler {
   public static createOrUpdate: Lifecycle.Method = async (
     request
   ): Promise<RESTResponse & { answers: Answer[] }> => {
-    const qInstanceId = request.params['id'] as number;
+    const qInstanceId = request.params['id'] as unknown as number;
     const payload = request.payload as PostAnswersRequest;
 
     const answers = await AnswersInteractor.createOrUpdateAnswers(
-      request.auth.credentials as AccessToken,
+      request.auth.credentials,
       qInstanceId,
       payload.answers,
       payload.version,
@@ -40,10 +39,10 @@ export class AnswersHandler {
   public static get: Lifecycle.Method = async (
     request
   ): Promise<RESTResponse & { answers: Answer[] }> => {
-    const qInstanceId = request.params['id'] as number;
+    const qInstanceId = request.params['id'] as unknown as number;
 
     const answers = await AnswersInteractor.getAnswers(
-      request.auth.credentials as AccessToken,
+      request.auth.credentials,
       qInstanceId
     );
     return RESTPresenter.presentAnswers(answers, qInstanceId);
@@ -55,10 +54,10 @@ export class AnswersHandler {
   public static getHistorical: Lifecycle.Method = async (
     request
   ): Promise<RESTResponse & { answers: Answer[] }> => {
-    const qInstanceId = request.params['id'] as number;
+    const qInstanceId = request.params['id'] as unknown as number;
 
     const answers = await AnswersInteractor.getAnswersHistorical(
-      request.auth.credentials as AccessToken,
+      request.auth.credentials,
       qInstanceId
     );
     return RESTPresenter.presentAnswers(answers, qInstanceId);
@@ -69,9 +68,9 @@ export class AnswersHandler {
    */
   public static deleteOne: Lifecycle.Method = async (request) => {
     await AnswersInteractor.deleteAnswer(
-      request.auth.credentials as AccessToken,
-      request.params['id'] as number,
-      request.params['answerOptionId'] as number
+      request.auth.credentials,
+      request.params['id'] as unknown as number,
+      request.params['answerOptionId'] as unknown as number
     );
     return null;
   };

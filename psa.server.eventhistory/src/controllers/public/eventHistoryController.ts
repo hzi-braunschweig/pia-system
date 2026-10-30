@@ -4,7 +4,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { publicApiSecurity } from '@pia/lib-service-core';
+import {
+  AuthenticatedRequest,
+  InvalidAuthorizationTokenError,
+  MissingApiRoleError,
+  publicApiSecurity,
+} from '@pia/lib-service-core';
 import {
   Controller,
   Get,
@@ -17,8 +22,7 @@ import {
   SuccessResponse,
 } from 'tsoa';
 import { EventFacade } from '../../services/eventFacade';
-import { RequestWithUser } from '../../models/requestWithUser';
-import { StudyName } from '@pia/lib-publicapi';
+import type { StudyName } from '@pia/lib-publicapi';
 import { EventTypeString } from '../../events';
 import { EventResponseDto } from './eventResponseDto';
 import { StatusCodes } from 'http-status-codes';
@@ -40,6 +44,11 @@ export class EventHistoryController extends Controller {
    * @param type Type of events to return
    */
   @SuccessResponse(StatusCodes.OK)
+  @Response<InvalidAuthorizationTokenError>(
+    StatusCodes.UNAUTHORIZED,
+    'Unauthorized'
+  )
+  @Response<MissingApiRoleError>(StatusCodes.FORBIDDEN, 'Forbidden')
   @Response<EventHistoryIsDisabledError>(
     StatusCodes.NOT_FOUND,
     'The event history has been disabled'
@@ -52,10 +61,10 @@ export class EventHistoryController extends Controller {
     StatusCodes.INTERNAL_SERVER_ERROR,
     'An internal error occurred'
   )
-  @Security(publicApiSecurity)
+  @Security(publicApiSecurity, ['public-api-metadata'])
   @Get()
   public async getEvents(
-    @Request() request: RequestWithUser,
+    @Request() request: AuthenticatedRequest,
     @Query() studyName?: StudyName,
     @Query() from?: Date,
     @Query() to?: Date,

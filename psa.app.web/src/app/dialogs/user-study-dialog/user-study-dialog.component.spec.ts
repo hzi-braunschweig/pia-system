@@ -4,24 +4,28 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { AppModule } from 'src/app/app.module';
 import { fakeAsync, tick } from '@angular/core/testing';
-import {
-  DialogUserStudyAccessComponent,
-  DialogUserStudyAccessComponentData,
-  DialogUserStudyAccessComponentReturn,
-} from './user-study-dialog';
 import {
   MAT_DIALOG_DATA,
   MatDialog,
   MatDialogRef,
 } from '@angular/material/dialog';
-import { createProfessionalAccount } from '../../psa.app.core/models/instance.helper.spec';
-import { AlertService } from '../../_services/alert.service';
-import { first } from 'rxjs/operators';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
 import { Subject } from 'rxjs';
+import { first } from 'rxjs/operators';
+
+import { AppModule } from 'src/app/app.module';
+
+import { AlertService } from '../../_services/alert.service';
+import { createProfessionalAccount } from '../../psa.app.core/models/instance.helper.spec';
 import { UserService } from '../../psa.app.core/providers/user-service/user.service';
+
+import {
+  DialogUserStudyAccessComponent,
+  DialogUserStudyAccessComponentData,
+  DialogUserStudyAccessComponentReturn,
+} from './user-study-dialog';
+
 import SpyObj = jasmine.SpyObj;
 
 describe('DialogUserStudyAccessComponent', () => {

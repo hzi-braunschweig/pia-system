@@ -4,25 +4,27 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EventEmitter, NO_ERRORS_SCHEMA } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatTableModule } from '@angular/material/table';
+import { TranslatePipe } from '@ngx-translate/core';
+import { MockPipe } from 'ng-mocks';
+
+import { AlertService } from '../../_services/alert.service';
+import { CurrentUser } from '../../_services/current-user.service';
+import { createProband } from '../../psa.app.core/models/instance.helper.spec';
+import { Proband } from '../../psa.app.core/models/proband';
+import { ProbandService } from '../../psa.app.core/providers/proband-service/proband.service';
+
+import { ProbandsListActionComponent } from './probands-list-action.component';
+import { ProbandsListEntryActionComponent } from './probands-list-entry-action.component';
 import {
   ProbandsListComponent,
   ProbandsListEntryActionButtonConfig,
   ProbandsListEntryActionConfig,
 } from './probands-list.component';
-import { ProbandsListActionComponent } from './probands-list-action.component';
-import { ProbandsListEntryActionComponent } from './probands-list-entry-action.component';
-import { AlertService } from '../../_services/alert.service';
 import { TranslatedUserFactory } from './translated-user/translated-user.factory';
 import { TranslatedUser } from './translated-user/translated-user.model';
-import { MatTableModule } from '@angular/material/table';
-import { Proband } from '../../psa.app.core/models/proband';
-import { createProband } from '../../psa.app.core/models/instance.helper.spec';
-import { ProbandService } from '../../psa.app.core/providers/proband-service/proband.service';
-import { TranslatePipe } from '@ngx-translate/core';
-import { MockPipe } from 'ng-mocks';
-import { CurrentUser } from '../../_services/current-user.service';
 
 describe('ProbandsListComponent', () => {
   let component: ProbandsListComponent;

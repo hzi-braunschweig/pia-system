@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { Location } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   AfterViewInit,
   Component,
@@ -15,22 +17,22 @@ import {
 } from '@angular/core';
 import { MatPaginator, MatPaginatorIntl } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { fromEvent } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+
 import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
-import { AlertService } from '../../../_services/alert.service';
+
+import { MatPaginatorIntlGerman } from '../../../_helpers/mat-paginator-intl';
 import { QuestionnaireInstancesOneUserDataSource } from '../../../_helpers/questionnaire-instances-for-one-user-data-source';
 import { QuestionnaireInsancesOneUserDatabase } from '../../../_helpers/questionnaire-instances-for-one-user-database';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Location } from '@angular/common';
-import { MatPaginatorIntlGerman } from '../../../_helpers/mat-paginator-intl';
-import { fromEvent } from 'rxjs';
-import { TranslateService } from '@ngx-translate/core';
+import { AlertService } from '../../../_services/alert.service';
+import { CurrentUser } from '../../../_services/current-user.service';
 import {
   QuestionnaireInstance,
   QuestionnaireStatus,
 } from '../../../psa.app.core/models/questionnaireInstance';
-import { HttpErrorResponse } from '@angular/common/http';
-import { CurrentUser } from '../../../_services/current-user.service';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   templateUrl: 'questionnaire-instances.component.html',

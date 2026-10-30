@@ -26,11 +26,10 @@ import {
   HttpClient,
   ProbandOrigin,
 } from '@pia-system/lib-http-clients-internal';
-import { MailService } from '@pia/lib-service-core';
-import { SinonMethodStub } from '@pia/lib-service-core/src';
+import { MailService, SinonMethodStub } from '@pia/lib-service-core';
 import { ProbandService } from '../../src/services/probandService';
 import { ProbandDto } from '../../src/models/proband';
-import { getRepository } from 'typeorm';
+import { dataSource } from '../../src/db';
 import { Proband } from '../../src/entities/proband';
 import { cleanup, setup } from './messageQueueService.spec.data/setup.helper';
 import { ProbandStatus } from '../../src/models/probandStatus';
@@ -179,7 +178,7 @@ describe('MessageQueueService', () => {
 
       await processedProbandRegistered;
 
-      const result = await getRepository(Proband).find({
+      const result = await dataSource.getRepository(Proband).find({
         relations: ['study'],
         loadRelationIds: true,
       });

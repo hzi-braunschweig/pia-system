@@ -10,15 +10,20 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { AppModule } from '../../../app.module';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { Location } from '@angular/common';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { SamplesComponent } from './samples.component';
-import { CurrentUser } from '../../../_services/current-user.service';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute, ActivatedRouteSnapshot } from '@angular/router';
-import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
-import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+import { Subject } from 'rxjs';
+
+import { DialogDeletePartnerComponent } from '../../../_helpers/dialog-delete-partner';
+import { DialogInfoComponent } from '../../../_helpers/dialog-info';
+import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
+import { AlertService } from '../../../_services/alert.service';
+import { CurrentUser } from '../../../_services/current-user.service';
+import { AppModule } from '../../../app.module';
+import { DialogYesNoComponent } from '../../../dialogs/dialog-yes-no/dialog-yes-no';
 import {
   createBloodSample,
   createLabResult,
@@ -26,17 +31,15 @@ import {
   createProband,
   createStudy,
 } from '../../../psa.app.core/models/instance.helper.spec';
-import { Subject } from 'rxjs';
-import { DialogDeletePartnerComponent } from '../../../_helpers/dialog-delete-partner';
 import { PendingSampleDeletion } from '../../../psa.app.core/models/pendingDeletion';
+import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
+import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
 import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
-import { ScanDialogComponent } from '../sample-scan-dialog/scan-dialog.component';
-import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
-import { Location } from '@angular/common';
 import { RemarkDialogComponent } from '../sample-remark-dialog/remark-dialog.component';
-import { DialogInfoComponent } from '../../../_helpers/dialog-info';
-import { DialogYesNoComponent } from '../../../dialogs/dialog-yes-no/dialog-yes-no';
-import { AlertService } from '../../../_services/alert.service';
+import { ScanDialogComponent } from '../sample-scan-dialog/scan-dialog.component';
+
+import { SamplesComponent } from './samples.component';
+
 import SpyObj = jasmine.SpyObj;
 
 describe('SamplesComponent', () => {

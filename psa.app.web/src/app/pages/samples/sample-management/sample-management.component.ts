@@ -4,22 +4,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { SelectionModel } from '@angular/cdk/collections';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { MediaObserver } from '@angular/flex-layout';
+import { AbstractControl, FormControl, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, MatPaginatorIntl } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { Router } from '@angular/router';
-import { SelectionModel } from '@angular/cdk/collections';
-import { PersonalDataService } from 'src/app/psa.app.core/providers/personaldata-service/personaldata-service';
-import { DataService } from '../../../_services/data.service';
-import { DialogOkCancelComponent } from '../../../_helpers/dialog-ok-cancel';
 import { fromEvent, Observable } from 'rxjs';
-import { MediaObserver } from '@angular/flex-layout';
-import { SampleTrackingService } from 'src/app/psa.app.core/providers/sample-tracking-service/sample-tracking.service';
-import { AbstractControl, FormControl, Validators } from '@angular/forms';
-import { MatPaginatorIntlGerman } from '../../../_helpers/mat-paginator-intl';
-import { AccountStatusPipe } from '../../../pipes/account-status.pipe';
 import {
   debounceTime,
   distinctUntilChanged,
@@ -27,9 +21,17 @@ import {
   map,
   startWith,
 } from 'rxjs/operators';
+
+import { PersonalDataService } from 'src/app/psa.app.core/providers/personaldata-service/personaldata-service';
+import { SampleTrackingService } from 'src/app/psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+
+import { DialogOkCancelComponent } from '../../../_helpers/dialog-ok-cancel';
+import { MatPaginatorIntlGerman } from '../../../_helpers/mat-paginator-intl';
 import { CurrentUser } from '../../../_services/current-user.service';
-import { ProbandService } from '../../../psa.app.core/providers/proband-service/proband.service';
+import { DataService } from '../../../_services/data.service';
+import { AccountStatusPipe } from '../../../pipes/account-status.pipe';
 import { PersonalData } from '../../../psa.app.core/models/personalData';
+import { ProbandService } from '../../../psa.app.core/providers/proband-service/proband.service';
 
 @Component({
   selector: 'app-sample-management',

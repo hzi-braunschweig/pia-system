@@ -6,18 +6,18 @@
 
 import { ConfigurationService } from './configurationService';
 import { EventService } from './eventService';
-import { RequestWithUser } from '../models/requestWithUser';
+import { AuthenticatedRequest } from '@pia/lib-service-core';
 import {
   EventHistoryIsDisabledError,
   ClientHasNoAccessToStudyError,
 } from '../errors';
-import { StudyName } from '@pia/lib-publicapi';
+import type { StudyName } from '@pia/lib-publicapi';
 import { EventTypeString, EventType } from '../events';
 import { EventResponseDto } from '../controllers/public/eventResponseDto';
 
 export class EventFacade {
   public static async getEvents(
-    request: RequestWithUser,
+    request: AuthenticatedRequest,
     filter: {
       studyName?: StudyName;
       from?: Date;
@@ -51,7 +51,7 @@ export class EventFacade {
   }
 
   private static getAllowedStudiesFromRequest(
-    request: RequestWithUser
+    request: AuthenticatedRequest
   ): string[] {
     if (!request.user.studies.length) {
       return [];

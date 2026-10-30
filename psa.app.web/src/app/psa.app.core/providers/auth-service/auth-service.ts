@@ -4,26 +4,28 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Injectable } from '@angular/core';
-import { ProfessionalUser } from '../../models/user';
-import { PlannedProband } from '../../models/plannedProband';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { map, pluck } from 'rxjs/operators';
-import {
-  PendingPartialDeletionRequest,
-  PendingPartialDeletionResponse,
-} from '../../models/pendingPartialDeletion';
+
 import { PendingComplianceChange } from '../../models/pendingComplianceChange';
-import {
-  CreateIDSProbandRequest,
-  CreateProbandRequest,
-  Proband,
-} from '../../models/proband';
 import {
   PendingDeletion,
   PendingProbandDeletion,
   PendingSampleDeletion,
 } from '../../models/pendingDeletion';
+import {
+  PendingPartialDeletionRequest,
+  PendingPartialDeletionResponse,
+} from '../../models/pendingPartialDeletion';
+import { PlannedProband } from '../../models/plannedProband';
+import {
+  CreateIDSProbandRequest,
+  CreateProbandRequest,
+  Proband,
+} from '../../models/proband';
+import { PendingStudyChangeRequest } from '../../models/study';
+import { ProfessionalUser } from '../../models/user';
 
 /**
  * Probands may choose to delete their account and all health data (full) or
@@ -271,13 +273,15 @@ export class AuthService {
       .toPromise();
   }
 
-  async postPendingStudyChange(postData: object): Promise<void> {
+  public async postPendingStudyChange(
+    postData: PendingStudyChangeRequest
+  ): Promise<void> {
     return this.http
       .post<void>(this.apiUrl + 'pendingstudychanges', postData)
       .toPromise();
   }
 
-  async putPendingStudyChange(pendingStudyChangeId: string): Promise<void> {
+  async putPendingStudyChange(pendingStudyChangeId: number): Promise<void> {
     return this.http
       .put<void>(
         this.apiUrl + 'pendingstudychanges/' + pendingStudyChangeId,

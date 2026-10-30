@@ -15,7 +15,7 @@ import { Server } from '../../../src/server';
 import { userserviceClient } from '../../../src/clients/userserviceClient';
 import { sprintPath } from './utilities';
 import { publicApiMatchers } from './matchers';
-import { PersonalDataPatchRequestDto } from '../../../src/controllers/dtos/personalDataRequestDto';
+import { PersonalDataPatchRequestDto } from '../../../src/controllers/public/dtos/personalDataRequestDto';
 import fetchMocker from 'fetch-mock';
 import {
   StudyInternalDto,
@@ -27,7 +27,7 @@ chai.use(chaiHttp);
 chai.use(publicApiMatchers);
 
 const apiClientHeader = AuthTokenMockBuilder.createAuthHeader({
-  roles: [],
+  roles: ['public-api-idat'],
   username: '',
   studies: ['Study A', 'Study B', 'DoesNotExist', 'Dev'], // has no access to Study X
 });
@@ -202,6 +202,71 @@ describe(pathPersonalData, () => {
           .send();
 
         expect(response).to.have.failWithNoStudyAccessFor('Study X');
+      });
+
+      it('should return 403 if API client does not have required permission scope', async () => {
+        const headerWithoutScope = AuthTokenMockBuilder.createAuthHeader({
+          roles: [],
+          username: '',
+          studies: ['Study A'],
+        });
+
+        const response = await http
+          .patch(
+            sprintPath(pathPersonalData, {
+              studyName: 'Study A',
+              pseudonym: 'studya-001',
+            })
+          )
+          .set(headerWithoutScope)
+          .send({ email: 'test@test.com' });
+
+        expect(response).to.have.status(StatusCodes.FORBIDDEN);
+      });
+
+      it('should return 403 if API client has wrong permission scope', async () => {
+        const headerWithWrongScope = AuthTokenMockBuilder.createAuthHeader({
+          roles: ['public-api-mdat'],
+          username: '',
+          studies: ['Study A'],
+        });
+
+        const response = await http
+          .patch(
+            sprintPath(pathPersonalData, {
+              studyName: 'Study A',
+              pseudonym: 'studya-001',
+            })
+          )
+          .set(headerWithWrongScope)
+          .send({ email: 'test@test.com' });
+
+        expect(response).to.have.status(StatusCodes.FORBIDDEN);
+      });
+
+      it('should return 200 if API client has correct permission scope', async () => {
+        mockUpdateAccountMailAddress('studya-001', testSandbox);
+        fetchMock.get('express:/user/users/:pseudonym', {
+          body: { study: 'Study A', complianceContact: true },
+        });
+
+        const headerWithCorrectScope = AuthTokenMockBuilder.createAuthHeader({
+          roles: ['public-api-idat'],
+          username: '',
+          studies: ['Study A'],
+        });
+
+        const response = await http
+          .patch(
+            sprintPath(pathPersonalData, {
+              studyName: 'Study A',
+              pseudonym: 'studya-001',
+            })
+          )
+          .set(headerWithCorrectScope)
+          .send({ email: 'test@test.com' });
+
+        expect(response).to.have.status(StatusCodes.OK);
       });
 
       it('should return 404 if the study does not exist', async function () {

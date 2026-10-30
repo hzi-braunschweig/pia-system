@@ -27,8 +27,26 @@ async function processEnds(childProcess) {
   });
 }
 
+async function npmrcSecretArgs() {
+  // Passes an npmrc as BuildKit secret to all bake targets. The file is used
+  // verbatim, so its registry URL must be resolvable from inside the buildkit
+  // network as well (e.g. via an /etc/hosts entry on the host side).
+  const npmrc = process.env['BUILD_NPMRC'] ?? '.npmrc';
+  try {
+    await fs.access(npmrc);
+  } catch {
+    if (process.env['BUILD_NPMRC']) {
+      console.error(`❌ BUILD_NPMRC points to a missing file: ${npmrc}`);
+      process.exit(1);
+    }
+    return [];
+  }
+  console.log(`📦 using ${npmrc} as npm registry for the build`);
+  return [`--set=*.secrets=id=npmrc,src=${path.resolve(npmrc)}`];
+}
+
 async function build(imageRegistry, buildMetadataFile) {
-  console.log('🛠️ building pia');
+  console.log(`🛠️ building pia for ${imageRegistry}`);
 
   const buildx = child.spawn(
     `docker`,
@@ -36,8 +54,11 @@ async function build(imageRegistry, buildMetadataFile) {
       'buildx',
       'bake',
       '--file=bake.hcl',
+      '--provenance=false',
+      '--sbom=false',
       '--push',
       `--metadata-file=${buildMetadataFile}`,
+      ...(await npmrcSecretArgs()),
       'deployment',
     ],
     {
@@ -57,7 +78,7 @@ async function build(imageRegistry, buildMetadataFile) {
     return;
   }
 
-  console.log(`✅ build successful`);
+  console.log(`✅ build successful for ${imageRegistry}`);
 }
 
 async function convertMetadata(imageRegistry, buildMetadataFile) {
@@ -97,12 +118,16 @@ async function convertMetadata(imageRegistry, buildMetadataFile) {
   );
 }
 
-async function deploy() {
-  console.log('🚀 deploying pia');
+async function deploy(kubeContext) {
+  console.log(`🚀 deploying pia to ${kubeContext}`);
 
   const kubectl = child.spawn(
     `kubectl`,
-    ['apply', `--kustomize=k8s/deployment/overlays/local-k3d/`],
+    [
+      'apply',
+      `--kustomize=k8s/deployment/overlays/local-k3d/`,
+      `--context=${kubeContext}`,
+    ],
     {
       stdio: 'inherit',
       env: {
@@ -118,20 +143,21 @@ async function deploy() {
     process.exit(1);
   }
 
-  console.log('✅ deployment successful');
+  console.log(`✅ deployment to ${kubeContext} successful`);
 }
 
 async function main() {
   const imageRegistry =
     process.env['IMAGE_REGISTRY'] ?? 'k3d-registry.localhost:5000';
   const buildMetadataFile = '.build.metadata.json';
+  const kubeContext = process.env['KUBE_CONTEXT'] ?? 'k3d-pia';
 
   const timing = {
     build: await measureSeconds(build(imageRegistry, buildMetadataFile)),
     convert: await measureSeconds(
       convertMetadata(imageRegistry, buildMetadataFile)
     ),
-    deploy: await measureSeconds(deploy()),
+    deploy: await measureSeconds(deploy(kubeContext)),
   };
 
   console.log(

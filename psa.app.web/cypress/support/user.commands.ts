@@ -4,15 +4,17 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import Chainable = Cypress.Chainable;
-import * as mimelib from 'mimelib';
 import { TOTP } from 'totp-generator';
-import { getRandomId } from './helper.commands';
+
 import {
   CreateProbandRequest,
   ProbandOrigin,
 } from '../../src/app/psa.app.core/models/proband';
+
+import { getRandomId } from './helper.commands';
 import { setupTotpForSysAdmin } from './totp';
+
+import Chainable = Cypress.Chainable;
 import JQueryWithSelector = Cypress.JQueryWithSelector;
 
 export interface UserCredentials {
@@ -60,8 +62,8 @@ export function loginProfessional(user: UserCredentials): Chainable<string> {
 export function loginSysAdmin(): Chainable<string> {
   return cy.fixture('users').then((users) =>
     cy
-      .task('readFileMaybe', '.e2e-totp-secret')
-      .then((totpSecretOrNull: string | null) => {
+      .task<string | null>('readFileMaybe', '.e2e-totp-secret')
+      .then((totpSecretOrNull) => {
         if (totpSecretOrNull === null) {
           return setupTotpForSysAdmin().then(() => loginSysAdmin());
         }
@@ -82,20 +84,20 @@ export function loginSysAdmin(): Chainable<string> {
 export function logoutParticipant(): Chainable<
   JQueryWithSelector<HTMLElement>
 > {
-  cy.contains('Abmelden').click();
-  // participant logout needs confirmation
+  cy.get('[data-e2e="e2e-logout"]').click();
+  // the participant app asks for confirmation before logging out
   cy.get('#confirmButton').click();
-  // wait for logout to finish with all redirects
-  return cy.get('[data-e2e="login-input-username"]').should('exist');
+  // wait for the redirects to settle on the login page
+  return cy.get('[data-e2e="login-form"]');
 }
 
 export function logoutProfessional(): Chainable<
   JQueryWithSelector<HTMLElement>
 > {
-  cy.contains('Abmelden').click();
-  // professional logout needs no confirmation, we just need to click the button
-  // wait for logout to finish with all redirects
-  return cy.get('[data-e2e="login-input-username"]').should('exist');
+  cy.get('[data-e2e="e2e-logout"]').click();
+  // the admin app logs out without a confirmation dialog
+  // wait for the redirects to settle on the login page
+  return cy.get('[data-e2e="login-form"]');
 }
 
 export type StudyAccessLevel = 'read' | 'write' | 'admin';
@@ -137,7 +139,7 @@ export function createProfessionalUser(
         body,
       })
     )
-    .then(() => fetchPasswordForUserFromMailHog(user.username));
+    .then(() => fetchPasswordForUser(user.username));
 }
 
 export interface Proband {
@@ -275,108 +277,152 @@ export function deleteProband(username: string, studyId: string): Chainable {
   );
 }
 
-export function fetchEmailVerificationLinkForUserFromMailHog(
-  username: string,
-  retryCount = 5
-): Chainable<string> {
-  return fetchFromMailHogWithRetry(username, retryCount, (items) => {
-    const verificationMail = items.find(
-      (el) => el.Content.Headers.Subject[0] === 'E-Mail verifizieren'
-    );
-    return verificationMail
-      ? extractLinkUrl(verificationMail.Content.Body)
-      : null;
-  });
+/**
+ * Summary of a message as returned by Mailpit's search/list endpoints.
+ * Note: search results do NOT contain the body - it must be fetched
+ * separately via {@link fetchMailpitMessage}.
+ */
+interface MailpitMessageSummary {
+  ID: string;
+  Subject: string;
 }
 
-export function fetchWelcomeMailForUserFromMailHog(
-  username: string,
-  retryCount = 5
-): Chainable<string> {
-  return fetchFromMailHogWithRetry(username, retryCount, (items) => {
-    const welcomeMail = items.find((el) =>
-      el.Content.Headers.Subject[0].includes('Willkommen bei PIA')
-    );
-    return welcomeMail
-      ? mimelib.decodeQuotedPrintable(welcomeMail.Content.Body)
-      : null;
-  });
+/**
+ * Full message details as returned by Mailpit's message endpoint.
+ * `Text` and `HTML` are already decoded (no quoted-printable handling needed).
+ */
+interface MailpitMessage {
+  Subject: string;
+  Text: string;
+  HTML: string;
 }
 
-export function fetchPasswordResetLinkForUserFromMailHog(
+export function fetchEmailVerificationLinkForUser(
   username: string,
-  retryCount = 5
+  retryCount = 15
 ): Chainable<string> {
-  return cy
-    .request({
-      method: 'GET',
-      url:
-        (Cypress.env('MAILSERVER_BASEURL') || 'https://mail-pia-app') +
-        `/api/v2/search?kind=to&query=${username}&start=0&limit=1`,
-    })
-    .then((result) => {
-      if (!result.body.items.length && retryCount > 0) {
-        return fetchPasswordResetLinkForUserFromMailHog(username, --retryCount);
-      }
-      return cy.wrap(extractLinkUrl(result.body.items[0].Content.Body));
-    });
+  return fetchFromMailboxWithRetry(
+    username,
+    retryCount,
+    (summary) => summary.Subject === 'E-Mail verifizieren',
+    (message) => extractLinkUrl(message.HTML)
+  );
 }
 
-export function fetchPasswordForUserFromMailHog(
+export function fetchWelcomeMailForUser(
   username: string,
-  retryCount = 5
+  retryCount = 15
+): Chainable<string> {
+  return fetchFromMailboxWithRetry(
+    username,
+    retryCount,
+    (summary) => summary.Subject.includes('Willkommen bei PIA'),
+    (message) => message.HTML
+  );
+}
+
+export function fetchPasswordResetLinkForUser(
+  username: string,
+  retryCount = 15
+): Chainable<string> {
+  return fetchFromMailboxWithRetry(
+    username,
+    retryCount,
+    () => true,
+    (message) => extractLinkUrl(message.HTML)
+  );
+}
+
+export function fetchPasswordForUser(
+  username: string,
+  retryCount = 15
 ): Chainable<UserCredentials> {
-  return cy
-    .request({
-      method: 'GET',
-      url:
-        (Cypress.env('MAILSERVER_BASEURL') || 'https://mail-pia-app') +
-        `/api/v2/search?kind=to&query=${username}&start=0&limit=1`,
-    })
-    .then((result) => {
-      if (!result.body.items.length && retryCount > 0) {
-        return fetchPasswordForUserFromMailHog(username, --retryCount);
-      }
-      return cy.wrap({
-        username,
-        password: extractPassword(result.body.items[0].Content.Body),
-      });
-    });
+  return fetchFromMailboxWithRetry(
+    username,
+    retryCount,
+    () => true,
+    // the password must be taken from the plain text part: in the HTML part
+    // characters like & are HTML-escaped (&amp;) and would break the login
+    (message) => extractPassword(message.Text)
+  ).then((password) => cy.wrap({ username, password }));
 }
 
-function fetchFromMailHogWithRetry(
+/**
+ * Searches Mailpit for the latest mail addressed to `username`, selects the
+ * matching message via `matchFn`, fetches its full body and maps it via
+ * `extractFn`. Retries the search while no (matching) mail is found yet,
+ * waiting between attempts since delivery may take a moment.
+ */
+function fetchFromMailboxWithRetry(
   username: string,
-  retryCount = 5,
-  findFn: (items) => string | null
-): Chainable<any> {
+  retryCount: number,
+  matchFn: (summary: MailpitMessageSummary) => boolean,
+  extractFn: (message: MailpitMessage) => string
+): Chainable<string> {
+  return searchMailpit(username).then((messages) => {
+    const summary = messages.find(matchFn);
+    if (!summary) {
+      if (retryCount > 0) {
+        return cy
+          .wait(2000)
+          .then(() =>
+            fetchFromMailboxWithRetry(
+              username,
+              retryCount - 1,
+              matchFn,
+              extractFn
+            )
+          );
+      }
+      throw new Error(`No matching mail found for ${username}`);
+    }
+    return fetchMailpitMessage(summary.ID).then((message) =>
+      cy.wrap(extractFn(message))
+    );
+  });
+}
+
+function mailserverBaseUrl(): string {
+  return Cypress.env('MAILSERVER_BASEURL') || 'https://mail-pia-app';
+}
+
+function searchMailpit(username: string): Chainable<MailpitMessageSummary[]> {
   return cy
     .request({
       method: 'GET',
       url:
-        (Cypress.env('MAILSERVER_BASEURL') || 'https://mail-pia-app') +
-        `/api/v2/search?kind=to&query=${username}&start=0&limit=1`,
+        mailserverBaseUrl() +
+        `/api/v1/search?query=${encodeURIComponent(`to:${username}`)}&limit=5`,
     })
-    .then((result) => {
-      const foundItemString = findFn(result.body.items);
-      if ((!result.body.items.length && retryCount > 0) || !foundItemString) {
-        return fetchFromMailHogWithRetry(username, --retryCount, (i) =>
-          findFn(i)
-        );
-      }
-      return cy.wrap(foundItemString);
-    });
+    .then((result) => cy.wrap(result.body.messages as MailpitMessageSummary[]));
+}
+
+function fetchMailpitMessage(id: string): Chainable<MailpitMessage> {
+  return cy
+    .request({
+      method: 'GET',
+      url: mailserverBaseUrl() + `/api/v1/message/${id}`,
+    })
+    .then((result) => cy.wrap(result.body as MailpitMessage));
 }
 
 function extractLinkUrl(body: string): string {
-  return mimelib
-    .decodeQuotedPrintable(body)
-    .match(/<a href="(?<url>.*)" rel="nofollow">/).groups.url;
+  const match = /<a href="(?<url>.*)" rel="nofollow">/.exec(body);
+  const url = match?.groups?.['url'];
+  if (!url) {
+    throw new Error('Could not extract link URL from email body');
+  }
+  return url;
 }
 
 function extractPassword(body: string): string {
-  return mimelib.decodeQuotedPrintable(
-    body.match(
-      /(?:Ihr Passwort:|Ihr neues Passwort lautet:) (?<password>[^\n\r]*)/
-    ).groups.password
-  );
+  const match =
+    /(?:Ihr Passwort:|Ihr neues Passwort lautet:) (?<password>[^\n\r]*)/.exec(
+      body
+    );
+  const password = match?.groups?.['password'];
+  if (!password) {
+    throw new Error('Could not extract password from email body');
+  }
+  return password;
 }

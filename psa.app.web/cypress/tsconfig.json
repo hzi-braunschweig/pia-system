@@ -4,7 +4,7 @@
     "outDir": "../out-tsc/cypress",
     "sourceMap": false,
     "skipLibCheck": true,
-    "types": ["cypress", "node", "cypress-file-upload"]
+    "types": ["cypress", "node"]
   },
   "include": ["**/*.ts"],
   "exclude": []

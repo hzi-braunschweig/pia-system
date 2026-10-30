@@ -4,23 +4,27 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import {
-  DialogSelectForPartialDeletionComponent,
-  DialogSelectForPartialDeletionData,
-} from './dialog-select-for-partial-deletion.component';
-import { AppModule } from '../../../app.module';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
 import { mock } from 'ts-mockito';
+
+import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
+
+import { AppModule } from '../../../app.module';
+import { LabResult } from '../../../psa.app.core/models/labresult';
+import { ProfessionalAccount } from '../../../psa.app.core/models/professionalAccount';
 import {
   Questionnaire,
   QuestionnaireListResponse,
 } from '../../../psa.app.core/models/questionnaire';
-import { LabResult } from '../../../psa.app.core/models/labresult';
 import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
 import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
-import { ProfessionalAccount } from '../../../psa.app.core/models/professionalAccount';
+
+import {
+  DialogSelectForPartialDeletionComponent,
+  DialogSelectForPartialDeletionData,
+} from './dialog-select-for-partial-deletion.component';
+
 import createSpyObj = jasmine.createSpyObj;
 import SpyObj = jasmine.SpyObj;
 import Spy = jasmine.Spy;

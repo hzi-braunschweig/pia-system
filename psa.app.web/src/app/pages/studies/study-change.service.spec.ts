@@ -4,23 +4,25 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { HttpErrorResponse } from '@angular/common/http';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-
-import { StudyChangeService } from './study-change.service';
-import { AuthService } from '../../psa.app.core/providers/auth-service/auth-service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { Subject } from 'rxjs';
 import { MockProvider } from 'ng-mocks';
-import SpyObj = jasmine.SpyObj;
-import createSpyObj = jasmine.createSpyObj;
+import { Subject } from 'rxjs';
+
+import { DialogPopUpComponent } from '../../_helpers/dialog-pop-up';
+import { DialogChangeStudyComponent } from '../../dialogs/dialog-change-study/dialog-change-study.component';
+import { DialogYesNoComponent } from '../../dialogs/dialog-yes-no/dialog-yes-no';
 import { DialogStudyComponent } from '../../dialogs/study-dialog/study-dialog';
 import { createStudy } from '../../psa.app.core/models/instance.helper.spec';
-import { Study } from '../../psa.app.core/models/study';
-import { DialogChangeStudyComponent } from '../../dialogs/dialog-change-study/dialog-change-study.component';
-import { DialogPopUpComponent } from '../../_helpers/dialog-pop-up';
-import { HttpErrorResponse } from '@angular/common/http';
 import { SpecificHttpError } from '../../psa.app.core/models/specificHttpError';
-import { DialogYesNoComponent } from '../../dialogs/dialog-yes-no/dialog-yes-no';
+import { Study } from '../../psa.app.core/models/study';
+import { AuthService } from '../../psa.app.core/providers/auth-service/auth-service';
+
+import { StudyChangeService } from './study-change.service';
+
+import SpyObj = jasmine.SpyObj;
+import createSpyObj = jasmine.createSpyObj;
 
 describe('StudyChangeService', () => {
   let service: StudyChangeService;

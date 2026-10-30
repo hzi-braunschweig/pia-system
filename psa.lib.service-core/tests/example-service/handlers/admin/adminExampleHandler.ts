@@ -6,16 +6,13 @@
 
 import { Lifecycle } from '@hapi/hapi';
 import { AdminExampleInteractor } from '../../interactors/admin/adminExampleInteractor';
-import { CredentialsExtra } from '../../../../src';
 
 export class AdminExampleHandler {
-  public static getExample: Lifecycle.Method<{
-    AuthCredentialsExtra: CredentialsExtra;
-  }> = (request) => {
+  public static getExample: Lifecycle.Method = (request) => {
     return AdminExampleInteractor.getExample(
       request.auth.credentials,
-      request.params['studyName'] as string,
-      request.params['name'] as string
+      request.params['studyName']!,
+      request.params['name']!
     );
   };
 }

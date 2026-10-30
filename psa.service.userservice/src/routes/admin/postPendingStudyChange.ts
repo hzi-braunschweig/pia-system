@@ -83,12 +83,14 @@ const route: ServerRoute = {
           .description(
             'the new value for has_compliance_opposition of the study'
           ),
-        has_logging_opt_in_from: Joi.boolean()
-          .optional()
-          .description('the old value for has_logging_opt_in_from'),
         has_logging_opt_in_to: Joi.boolean()
           .optional()
-          .description('the new value for has_logging_opt_in_from'),
+          .description('the new value for has_logging_opt_in of the study'),
+        has_information_portal_enabled_to: Joi.boolean()
+          .optional()
+          .description(
+            'the new value for has_information_portal_enabled of the study'
+          ),
       }).unknown(),
     },
   },

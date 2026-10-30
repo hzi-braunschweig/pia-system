@@ -4,10 +4,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
-import { AppModule } from '../../../app.module';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { fakeAsync, tick } from '@angular/core/testing';
+import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+
+import { AppModule } from '../../../app.module';
+
 import { RemarkDialogComponent } from './remark-dialog.component';
 
 describe('RemarkDialogComponent', () => {

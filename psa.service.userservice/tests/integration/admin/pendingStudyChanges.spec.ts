@@ -16,12 +16,14 @@ import {
   AuthTokenMockBuilder,
   MailService,
 } from '@pia/lib-service-core';
-import { db } from '../../../src/db';
+import { dataSource, db } from '../../../src/db';
 import { Server } from '../../../src/server';
 import { config } from '../../../src/config';
 import { cleanup, setup } from './pendingStudyChanges.spec.data/setup.helper';
 import { StatusCodes } from 'http-status-codes';
 import { PendingStudyChange } from '../../../src/models/pendingStudyChange';
+import { PendingStudyChange as PendingStudyChangeEntity } from '../../../src/entities/pendingStudyChange';
+import { Study as StudyEntity } from '../../../src/entities/study';
 import { DbStudy } from '../../../src/models/study';
 import { mockGetProfessionalAccount } from '../accountServiceRequestMock.helper.spec';
 
@@ -445,8 +447,8 @@ describe('/admin/pendingStudyChanges', function () {
         'QTestStudie2 Beschreibung'
       );
       expect(result.body.has_rna_samples_from).to.equal(true);
-      expect(result.body.sample_prefix_from).to.equal('ZIFCO');
-      expect(result.body.sample_suffix_length_from).to.equal(10);
+      expect(result.body.sample_prefix_from).to.equal(null);
+      expect(result.body.sample_suffix_length_from).to.equal(null);
       expect(result.body.has_answers_notify_feature_from).to.equal(false);
       expect(result.body.has_answers_notify_feature_by_mail_from).to.equal(
         false
@@ -485,8 +487,8 @@ describe('/admin/pendingStudyChanges', function () {
         'QTestStudie2 Beschreibung'
       );
       expect(result.body.has_rna_samples_from).to.equal(true);
-      expect(result.body.sample_prefix_from).to.equal('ZIFCO');
-      expect(result.body.sample_suffix_length_from).to.equal(10);
+      expect(result.body.sample_prefix_from).to.equal(null);
+      expect(result.body.sample_suffix_length_from).to.equal(null);
       expect(result.body.has_answers_notify_feature_from).to.equal(false);
       expect(result.body.has_answers_notify_feature_by_mail_from).to.equal(
         false
@@ -496,6 +498,54 @@ describe('/admin/pendingStudyChanges', function () {
       expect(result.body.has_total_opposition_from).to.equal(true);
       expect(result.body.has_compliance_opposition_from).to.equal(true);
       expect(result.body.has_logging_opt_in_from).to.equal(false);
+    });
+
+    it('should return HTTP 200 and create pending study change with has_information_portal_enabled_to', async function () {
+      const result = await chai
+        .request(apiAddress)
+        .post('/admin/pendingstudychanges')
+        .set(forscherHeader1)
+        .send({
+          requested_for: 'forscher2@example.com',
+          study_id: 'QTestStudie2',
+          has_information_portal_enabled_to: true,
+        });
+      expect(result, result.text).to.have.status(StatusCodes.OK);
+      expect(result.body.study_id).to.equal('QTestStudie2');
+      expect(result.body.has_information_portal_enabled_from).to.equal(false);
+      expect(result.body.has_information_portal_enabled_to).to.equal(true);
+
+      const pendingStudyChange = await dataSource
+        .getRepository(PendingStudyChangeEntity)
+        .findOneByOrFail({ id: result.body.id as number });
+      expect(pendingStudyChange.hasInformationPortalEnabledFrom).to.equal(
+        false
+      );
+      expect(pendingStudyChange.hasInformationPortalEnabledTo).to.equal(true);
+    });
+
+    it('should return HTTP 200 and keep the current has_information_portal_enabled value when the field is omitted', async function () {
+      const result = await chai
+        .request(apiAddress)
+        .post('/admin/pendingstudychanges')
+        .set(forscherHeader1)
+        .send({
+          requested_for: 'forscher2@example.com',
+          study_id: 'QTestStudie2',
+          description_to: 'DescriptionChange',
+        });
+      expect(result, result.text).to.have.status(StatusCodes.OK);
+      expect(result.body.study_id).to.equal('QTestStudie2');
+      expect(result.body.has_information_portal_enabled_from).to.equal(false);
+      expect(result.body.has_information_portal_enabled_to).to.equal(false);
+
+      const pendingStudyChange = await dataSource
+        .getRepository(PendingStudyChangeEntity)
+        .findOneByOrFail({ id: result.body.id as number });
+      expect(pendingStudyChange.hasInformationPortalEnabledFrom).to.equal(
+        false
+      );
+      expect(pendingStudyChange.hasInformationPortalEnabledTo).to.equal(false);
     });
   });
 
@@ -562,6 +612,15 @@ describe('/admin/pendingStudyChanges', function () {
       expect(result, result.text).to.have.status(StatusCodes.FORBIDDEN);
     });
 
+    it('should return HTTP 404 when the pending study change does not exist', async function () {
+      const result = await chai
+        .request(apiAddress)
+        .put('/admin/pendingstudychanges/9999999')
+        .set(forscherHeader2)
+        .send({});
+      expect(result, result.text).to.have.status(StatusCodes.NOT_FOUND);
+    });
+
     it('should return HTTP 200 and change study data and post deletion log', async function () {
       const result = await chai
         .request(apiAddress)
@@ -587,6 +646,92 @@ describe('/admin/pendingStudyChanges', function () {
       expect(study.has_total_opposition).to.equal(false);
       expect(study.has_compliance_opposition).to.equal(false);
       expect(study.has_logging_opt_in).to.equal(true);
+    });
+
+    it('should return HTTP 200 and apply has_information_portal_enabled change to the study', async function () {
+      mockGetProfessionalAccount(testSandbox, {
+        username: 'forscher2@example.com',
+        role: 'Forscher',
+        studies: ['QTestStudie2'],
+      });
+
+      const postResult = await chai
+        .request(apiAddress)
+        .post('/admin/pendingstudychanges')
+        .set(forscherHeader1)
+        .send({
+          requested_for: 'forscher2@example.com',
+          study_id: 'QTestStudie2',
+          has_information_portal_enabled_to: true,
+        });
+      expect(postResult, postResult.text).to.have.status(StatusCodes.OK);
+      const pendingStudyChangeId = postResult.body.id as number;
+
+      AuthServerMock.adminRealm().returnValid();
+
+      const result = await chai
+        .request(apiAddress)
+        .put(`/admin/pendingstudychanges/${pendingStudyChangeId}`)
+        .set(forscherHeader2)
+        .send({});
+      expect(result, result.text).to.have.status(StatusCodes.OK);
+
+      const study = await dataSource
+        .getRepository(StudyEntity)
+        .findOneByOrFail({ name: 'QTestStudie2' });
+      expect(study.hasInformationPortalEnabled).to.equal(true);
+    });
+
+    it('should roll back the study update when the system log request fails', async function () {
+      mockGetProfessionalAccount(testSandbox, {
+        username: 'forscher2@example.com',
+        role: 'Forscher',
+        studies: ['QTestStudie2'],
+      });
+
+      const postResult = await chai
+        .request(apiAddress)
+        .post('/admin/pendingstudychanges')
+        .set(forscherHeader1)
+        .send({
+          requested_for: 'forscher2@example.com',
+          study_id: 'QTestStudie2',
+          has_information_portal_enabled_to: true,
+        });
+      expect(postResult, postResult.text).to.have.status(StatusCodes.OK);
+      const pendingStudyChangeId = postResult.body.id as number;
+
+      // make the systemLogs POST fail (overrides the suite beforeEach behavior)
+      fetchStub.callsFake(
+        () =>
+          new fetch.Response(undefined, {
+            status: StatusCodes.INTERNAL_SERVER_ERROR,
+          })
+      );
+
+      AuthServerMock.adminRealm().returnValid();
+
+      const result = await chai
+        .request(apiAddress)
+        .put(`/admin/pendingstudychanges/${pendingStudyChangeId}`)
+        .set(forscherHeader2)
+        .send({});
+      expect(result, result.text).to.have.status(
+        StatusCodes.INTERNAL_SERVER_ERROR
+      );
+      // the generic 500 message must not leak internal error details
+      expect(result.body.message).to.equal('An internal server error occurred');
+
+      // transaction must have rolled back both writes
+      const pendingStudyChange = await dataSource
+        .getRepository(PendingStudyChangeEntity)
+        .findOneBy({ id: pendingStudyChangeId });
+      expect(pendingStudyChange).to.be.an.instanceOf(PendingStudyChangeEntity);
+
+      const study = await dataSource
+        .getRepository(StudyEntity)
+        .findOneByOrFail({ name: 'QTestStudie2' });
+      expect(study.hasInformationPortalEnabled).to.equal(false);
     });
   });
 
@@ -665,8 +810,8 @@ describe('/admin/pendingStudyChanges', function () {
 
       expect(study.description).to.equal('QTestStudie1 Beschreibung');
       expect(study.has_rna_samples).to.equal(true);
-      expect(study.sample_prefix).to.equal('ZIFCO');
-      expect(study.sample_suffix_length).to.equal(10);
+      expect(study.sample_prefix).to.equal(null);
+      expect(study.sample_suffix_length).to.equal(null);
       expect(study.has_answers_notify_feature).to.equal(false);
       expect(study.has_answers_notify_feature_by_mail).to.equal(false);
       expect(study.has_four_eyes_opposition).to.equal(true);
@@ -697,8 +842,8 @@ describe('/admin/pendingStudyChanges', function () {
 
       expect(study.description).to.equal('QTestStudie1 Beschreibung');
       expect(study.has_rna_samples).to.equal(true);
-      expect(study.sample_prefix).to.equal('ZIFCO');
-      expect(study.sample_suffix_length).to.equal(10);
+      expect(study.sample_prefix).to.equal(null);
+      expect(study.sample_suffix_length).to.equal(null);
       expect(study.has_answers_notify_feature).to.equal(false);
       expect(study.has_answers_notify_feature_by_mail).to.equal(false);
       expect(study.has_four_eyes_opposition).to.equal(true);
@@ -729,8 +874,8 @@ describe('/admin/pendingStudyChanges', function () {
 
       expect(study.description).to.equal('QTestStudie1 Beschreibung');
       expect(study.has_rna_samples).to.equal(true);
-      expect(study.sample_prefix).to.equal('ZIFCO');
-      expect(study.sample_suffix_length).to.equal(10);
+      expect(study.sample_prefix).to.equal(null);
+      expect(study.sample_suffix_length).to.equal(null);
       expect(study.has_answers_notify_feature).to.equal(false);
       expect(study.has_answers_notify_feature_by_mail).to.equal(false);
       expect(study.has_four_eyes_opposition).to.equal(true);
@@ -738,6 +883,45 @@ describe('/admin/pendingStudyChanges', function () {
       expect(study.has_total_opposition).to.equal(true);
       expect(study.has_compliance_opposition).to.equal(true);
       expect(study.has_logging_opt_in).to.equal(false);
+    });
+
+    it('should return HTTP 200 and leave has_information_portal_enabled unchanged when cancelling', async function () {
+      mockGetProfessionalAccount(testSandbox, {
+        username: 'forscher2@example.com',
+        role: 'Forscher',
+        studies: ['QTestStudie2'],
+      });
+
+      const postResult = await chai
+        .request(apiAddress)
+        .post('/admin/pendingstudychanges')
+        .set(forscherHeader1)
+        .send({
+          requested_for: 'forscher2@example.com',
+          study_id: 'QTestStudie2',
+          has_information_portal_enabled_to: true,
+        });
+      expect(postResult, postResult.text).to.have.status(StatusCodes.OK);
+      const pendingStudyChangeId = postResult.body.id as number;
+
+      AuthServerMock.adminRealm().returnValid();
+
+      const result = await chai
+        .request(apiAddress)
+        .delete(`/admin/pendingstudychanges/${pendingStudyChangeId}`)
+        .set(forscherHeader1)
+        .send({});
+      expect(result, result.text).to.have.status(StatusCodes.OK);
+
+      const pendingStudyChange = await dataSource
+        .getRepository(PendingStudyChangeEntity)
+        .findOneBy({ id: pendingStudyChangeId });
+      expect(pendingStudyChange).to.equal(null);
+
+      const study = await dataSource
+        .getRepository(StudyEntity)
+        .findOneByOrFail({ name: 'QTestStudie2' });
+      expect(study.hasInformationPortalEnabled).to.equal(false);
     });
   });
 });

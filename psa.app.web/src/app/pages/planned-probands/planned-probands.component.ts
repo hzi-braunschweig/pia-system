@@ -4,25 +4,26 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
-import { FormControl } from '@angular/forms';
 import { SelectionModel } from '@angular/cdk/collections';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, MatPaginatorIntl } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
+import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { format } from 'date-fns';
 import { debounceTime, distinctUntilChanged, filter } from 'rxjs/operators';
 
-import { PlannedProband } from '../../psa.app.core/models/plannedProband';
-import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
-import { DataService } from '../../_services/data.service';
-import { DialogDeleteComponent } from '../../_helpers/dialog-delete';
 import { DialogNewPlannedProbandsComponent } from 'src/app/dialogs/new-planned-probands-dialog/new-planned-probands-dialog.component';
+import { AuthService } from 'src/app/psa.app.core/providers/auth-service/auth-service';
+
+import { DialogDeleteComponent } from '../../_helpers/dialog-delete';
 import { MatPaginatorIntlGerman } from '../../_helpers/mat-paginator-intl';
+import { DataService } from '../../_services/data.service';
+import { PlannedProband } from '../../psa.app.core/models/plannedProband';
 import { PlannedProbandStudyAccess } from '../../psa.app.core/models/studyAccess';
-import { format } from 'date-fns';
 
 @Component({
   selector: 'app-planned-probands',

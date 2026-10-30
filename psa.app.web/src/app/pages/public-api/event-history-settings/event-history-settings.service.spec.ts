@@ -4,14 +4,15 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { EventHistorySettingsService } from './event-history-settings.service';
-import { MockBuilder, ngMocks } from 'ng-mocks';
 import { HttpClientModule } from '@angular/common/http';
 import {
   HttpClientTestingModule,
   HttpTestingController,
 } from '@angular/common/http/testing';
+import { MockBuilder, ngMocks } from 'ng-mocks';
+
 import { EventHistorySettingsDto } from './event-history-settings.dto';
+import { EventHistorySettingsService } from './event-history-settings.service';
 
 describe('EventHistorySettingsService', () => {
   beforeEach(async () =>

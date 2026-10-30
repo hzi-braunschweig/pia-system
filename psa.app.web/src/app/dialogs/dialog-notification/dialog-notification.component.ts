@@ -6,6 +6,7 @@
 
 import { Component, Inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+
 import { NotificationDto } from '../../psa.app.core/models/notification';
 
 @Component({

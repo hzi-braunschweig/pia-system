@@ -3,19 +3,38 @@
  *
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import { getRandomId } from './helper.commands';
+import { ProfessionalUser, UserCredentials } from './user.commands';
 
 import Chainable = Cypress.Chainable;
-import { UserCredentials } from './user.commands';
-import { getRandomId } from './helper.commands';
+
+const defaultOpenStudyMaxAccounts = 3;
+// 'DEV' is always accepted as a pseudonym prefix on development systems
+// (see hasExistingPseudonymPrefix in the userservice); the suffix length
+// must be >= 2. Only needed for open studies, whose max_allowed_accounts_count
+// the backend validates against the pseudonym suffix length; closed studies
+// leave the pseudonym fields null.
+const defaultPseudonymPrefix = 'DEV';
+const defaultPseudonymSuffixLength = 8;
+
+interface UsersFixture {
+  new: {
+    Forscher: ProfessionalUser;
+    ConfirmingForscher: ProfessionalUser;
+  };
+}
 
 export interface Study {
   name: string;
   description: string;
   pm_email: string | null;
   hub_email: string | null;
+  pseudonym_prefix?: string | null;
+  pseudonym_suffix_length?: number | null;
   has_open_self_registration: boolean;
   max_allowed_accounts_count: number | null;
   has_required_totp: boolean;
+  has_information_portal_enabled?: boolean;
   proband_realm_group_id?: string | null;
 }
 
@@ -36,6 +55,7 @@ interface PendingStudyChangeRequest {
   has_compliance_opposition_to?: boolean;
   has_logging_opt_in_from?: boolean;
   has_logging_opt_in_to?: boolean;
+  has_information_portal_enabled_to?: boolean;
 }
 
 /**
@@ -70,8 +90,10 @@ export function createRandomStudy(isOpen = false): Chainable<Study> {
     description: 'Studie zur Nutzung innerhalb der E2E-Tests',
     pm_email: null,
     hub_email: null,
+    pseudonym_prefix: isOpen ? defaultPseudonymPrefix : null,
+    pseudonym_suffix_length: isOpen ? defaultPseudonymSuffixLength : null,
     has_open_self_registration: isOpen,
-    max_allowed_accounts_count: isOpen ? 3 : null,
+    max_allowed_accounts_count: isOpen ? defaultOpenStudyMaxAccounts : null,
     has_required_totp: false,
   });
 }
@@ -94,15 +116,15 @@ export function disableFourEyesOpposition(studyId: string): Chainable {
 export function configurePseudonymPrefix(studyId: string): Chainable {
   return changeStudy({
     study_id: studyId,
-    pseudonym_prefix_to: 'DEV',
-    pseudonym_suffix_length_to: 8,
+    pseudonym_prefix_to: defaultPseudonymPrefix,
+    pseudonym_suffix_length_to: defaultPseudonymSuffixLength,
   });
 }
 
 export function changeStudy(
   changes: Omit<PendingStudyChangeRequest, 'requested_for'>
 ): Chainable {
-  return cy.fixture('users').then((users) => {
+  return cy.fixture('users').then((users: UsersFixture) => {
     return cy
       .createProfessionalUser(users.new.ConfirmingForscher, changes.study_id)
       .as('confirmingForscherCredentials')
@@ -122,7 +144,7 @@ export function changeStudy(
               ...changes,
             },
           })
-          .then((result) => cy.wrap(result.body.id as number))
+          .then((result) => cy.wrap((result.body as { id: number }).id))
       )
       .then((pendingstudychangeId) => {
         return cy
@@ -149,7 +171,7 @@ export function changeStudy(
   });
 }
 
-export function selectStudy(studyName: string) {
+export function selectStudy(studyName: string): void {
   cy.get('[data-e2e="e2e-sidenav-content"]').contains('Studien').click();
 
   cy.get('[data-e2e="e2e-study-select"]').click();

@@ -7,11 +7,13 @@
 import { Component, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+
+import { DialogNewIdsComponent } from 'src/app/dialogs/new-ids-dialog/new-ids-dialog';
+
 import {
   DialogNewProbandComponent,
   DialogNewProbandComponentData,
 } from '../../../dialogs/new-proband-dialog/new-proband-dialog';
-import { DialogNewIdsComponent } from 'src/app/dialogs/new-ids-dialog/new-ids-dialog';
 import { ProbandsListComponent } from '../../../features/probands-list/probands-list.component';
 
 @Component({

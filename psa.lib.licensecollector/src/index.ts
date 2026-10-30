@@ -1,9 +1,8 @@
 /*
- * SPDX-FileCopyrightText: 2021 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI) <PiaPost@helmholtz-hzi.de>
- *
+ * SPDX-FileCopyrightText: 2025 Helmholtz-Zentrum für Infektionsforschung GmbH (HZI)
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-export * from './licenseTextCompleter';
-export * from './packageLicense';
-export * from './licenseCollector';
+export { collectLicenses } from './core/collector';
+export { PackageInfo, PackageLicense } from './model';
+export { LicensePolicy } from './policy/licensePolicy';

@@ -5,14 +5,15 @@
  */
 
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-
 import { MockBuilder } from 'ng-mocks';
-import { ComplianceManager } from './compliance-manager.service';
+
+import { ComplianceType } from '../psa.app.core/models/compliance';
+import { createComplianceDataResponse } from '../psa.app.core/models/instance.helper.spec';
 import { ComplianceService } from '../psa.app.core/providers/compliance-service/compliance-service';
 
-import { createComplianceDataResponse } from '../psa.app.core/models/instance.helper.spec';
-import { ComplianceType } from '../psa.app.core/models/compliance';
+import { ComplianceManager } from './compliance-manager.service';
 import { CurrentUser } from './current-user.service';
+
 import SpyObj = jasmine.SpyObj;
 import createSpy = jasmine.createSpy;
 

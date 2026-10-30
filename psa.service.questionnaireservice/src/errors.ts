@@ -14,6 +14,8 @@ export class CouldNotUpdateGeneratedCustomName extends Error {}
 
 export class QuestionnaireInstanceNotFoundError extends Error {}
 
+export class QuestionnaireInstanceAnswersNotFoundError extends Error {}
+
 export class InvalidQuestionnaireCycleUnitError extends Error {}
 
 export class CouldNotCreateNewRandomVariableNameError extends Error {}

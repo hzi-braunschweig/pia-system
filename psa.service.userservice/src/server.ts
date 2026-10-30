@@ -4,23 +4,28 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import Hapi from '@hapi/hapi';
-import { getConnection } from 'typeorm';
 
 import {
-  defaultInternalRoutesPaths,
-  defaultPublicRoutesPaths,
   MailService,
   registerAuthStrategies,
   registerPlugins,
 } from '@pia/lib-service-core';
-import packageJson from '../package.json';
-import { config } from './config';
-import { connectDatabase, db } from './db';
-import { messageQueueService } from './services/messageQueueService';
-import { RegisterRoutes } from './publicRoutes.generated';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { ValidateError } from 'tsoa';
-import { PublicApiValidationError } from './errors';
 import { adminAuthClient, probandAuthClient } from './clients/authServerClient';
+import { config } from './config';
+import { connectDatabase, dataSource, db } from './db';
+import { PublicApiValidationError } from './errors';
+import { RegisterRoutes } from './publicRoutes.generated';
+import { adminRoutes } from './routes/admin';
+import { internalRoutes } from './routes/internal';
+import { probandRoutes } from './routes/proband';
+import { messageQueueService } from './services/messageQueueService';
+
+const packageJson = JSON.parse(
+  readFileSync(path.join(__dirname, '../package.json'), 'utf-8')
+) as { name: string; version: string };
 
 export class Server {
   private static instance: Hapi.Server;
@@ -42,7 +47,7 @@ export class Server {
       app: {
         healthcheck: async () => {
           await db.one('SELECT 1;');
-          await getConnection().query('SELECT 1');
+          await dataSource.query('SELECT 1');
           return (
             probandAuthClient.isConnected() &&
             adminAuthClient.isConnected() &&
@@ -67,13 +72,13 @@ export class Server {
     await registerPlugins(this.instance, {
       name: packageJson.name,
       version: packageJson.version,
-      routes: defaultPublicRoutesPaths,
+      routes: [...adminRoutes, ...probandRoutes],
     });
     RegisterRoutes(this.instance);
     await registerPlugins(this.instanceInternal, {
       name: packageJson.name,
       version: packageJson.version,
-      routes: defaultInternalRoutesPaths,
+      routes: internalRoutes,
       isInternal: true,
     });
     this.addGlobalErrorValidationHandler();

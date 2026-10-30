@@ -6,6 +6,8 @@ import type { TsoaRoute } from '@tsoa/runtime';
 import { fetchMiddlewares, HapiTemplateService } from '@tsoa/runtime';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
 import { QuestionnaireInstanceController } from './controllers/public/questionnaireInstanceController';
+// WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+import { QuestionnaireController } from './controllers/public/questionnaireController';
 import { hapiAuthentication } from './auth';
 // @ts-ignore - no great way to install types from subpackage
 import { boomify, isBoom, type Payload } from '@hapi/boom';
@@ -42,6 +44,42 @@ const models: TsoaRoute.Models = {
     "GetQuestionnaireInstanceResponseDto": {
         "dataType": "refAlias",
         "type": {"dataType":"intersection","subSchemas":[{"ref":"Omit_QuestionnaireInstance.questionnaire-or-answers-or-studyId-or-origin_"},{"dataType":"nestedObjectLiteral","nestedProperties":{"questionnaireCustomName":{"dataType":"union","subSchemas":[{"ref":"CustomName"},{"dataType":"enum","enums":[null]}],"required":true},"questionnaireVersion":{"dataType":"integer","required":true},"questionnaireId":{"dataType":"integer","required":true},"studyName":{"ref":"StudyName","required":true}}}],"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "StatusCodes.UNAUTHORIZED": {
+        "dataType": "refEnum",
+        "enums": [401],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "InvalidAuthorizationTokenError": {
+        "dataType": "refObject",
+        "properties": {
+            "name": {"dataType":"string","required":true},
+            "message": {"dataType":"enum","enums":["No or invalid authorization token provided"],"default":"No or invalid authorization token provided"},
+            "stack": {"dataType":"string"},
+            "causedBy": {"dataType":"any"},
+            "statusCode": {"ref":"StatusCodes.UNAUTHORIZED","default":401},
+            "errorCode": {"dataType":"enum","enums":["INVALID_AUTHORIZATION_TOKEN"],"default":"INVALID_AUTHORIZATION_TOKEN"},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "StatusCodes.FORBIDDEN": {
+        "dataType": "refEnum",
+        "enums": [403],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "MissingApiRoleError": {
+        "dataType": "refObject",
+        "properties": {
+            "name": {"dataType":"string","required":true},
+            "message": {"dataType":"string","required":true},
+            "stack": {"dataType":"string"},
+            "causedBy": {"dataType":"any"},
+            "statusCode": {"ref":"StatusCodes.FORBIDDEN","default":403},
+            "errorCode": {"dataType":"enum","enums":["MISSING_API_ROLE"],"default":"MISSING_API_ROLE"},
+        },
+        "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "StudyNotFoundError": {
@@ -137,6 +175,48 @@ const models: TsoaRoute.Models = {
     "PatchQuestionnaireInstanceRequestDto": {
         "dataType": "refAlias",
         "type": {"ref":"Pick_QuestionnaireInstanceDto.status_","validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ExportBoolean": {
+        "dataType": "refEnum",
+        "enums": ["T","F"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "AnswerStatus": {
+        "dataType": "refEnum",
+        "enums": ["pending_participant_answer","expired_answer","latest_study_assistant_answer","in_progress_participant_answer","modifiable_participant_answer","final_participant_answer"],
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "Record_string.string-or-number-or-boolean-or-null_": {
+        "dataType": "refAlias",
+        "type": {"dataType":"nestedObjectLiteral","nestedProperties":{},"additionalProperties":{"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"double"},{"dataType":"boolean"}]},"validators":{}},
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "QuestionaireAnswersDto": {
+        "dataType": "refObject",
+        "properties": {
+            "participant": {"dataType":"string","required":true},
+            "is_test_participant": {"ref":"ExportBoolean","required":true},
+            "questionnaire_name": {"dataType":"string","required":true},
+            "questionnaire_id": {"dataType":"integer","required":true},
+            "questionnaire_version": {"dataType":"integer","required":true,"validators":{"minimum":{"value":1}}},
+            "questionnaire_cycle": {"dataType":"integer","required":true,"validators":{"minimum":{"value":1}}},
+            "questionnaire_date_of_issue": {"dataType":"string","required":true},
+            "answer_date": {"dataType":"string"},
+            "answer_status": {"ref":"AnswerStatus","required":true},
+            "answers": {"ref":"Record_string.string-or-number-or-boolean-or-null_","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "QuestionnaireInstanceAnswersNotFoundError": {
+        "dataType": "refObject",
+        "properties": {
+            "name": {"dataType":"string","required":true},
+            "message": {"dataType":"string","required":true},
+            "stack": {"dataType":"string"},
+        },
+        "additionalProperties": false,
     },
     // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
     "TextValue": {
@@ -264,7 +344,7 @@ export function RegisterRoutes(server: any) {
             options: {
                 pre: [
                     {
-                      method: authenticateMiddleware([{"jwt-public":[]}])
+                      method: authenticateMiddleware([{"jwt-public":["public-api-mdat"]}])
                     },
                     ...(fetchMiddlewares<RouteOptionsPreAllOptions>(QuestionnaireInstanceController)),
                     ...(fetchMiddlewares<RouteOptionsPreAllOptions>(QuestionnaireInstanceController.prototype.getQuestionnaireInstances)),
@@ -315,7 +395,7 @@ export function RegisterRoutes(server: any) {
             options: {
                 pre: [
                     {
-                      method: authenticateMiddleware([{"jwt-public":[]}])
+                      method: authenticateMiddleware([{"jwt-public":["public-api-mdat"]}])
                     },
                     ...(fetchMiddlewares<RouteOptionsPreAllOptions>(QuestionnaireInstanceController)),
                     ...(fetchMiddlewares<RouteOptionsPreAllOptions>(QuestionnaireInstanceController.prototype.patchQuestionnaireInstance)),
@@ -354,6 +434,56 @@ export function RegisterRoutes(server: any) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        const argsQuestionnaireInstanceController_getQuestionnaireInstanceAnswers: Record<string, TsoaRoute.ParameterSchema> = {
+            studyName: {"in":"path","name":"studyName","required":true,"ref":"StudyName"},
+            pseudonym: {"in":"path","name":"pseudonym","required":true,"ref":"Pseudonym"},
+            identifier: {"in":"path","name":"identifier","required":true,"ref":"QuestionnaireInstanceIdentifier"},
+        };
+        server.route({
+            method: 'get',
+            path: '/public/studies/{studyName}/participants/{pseudonym}/questionnaire-instances/{identifier}/answers',
+            options: {
+                pre: [
+                    {
+                      method: authenticateMiddleware([{"jwt-public":["public-api-mdat"]}])
+                    },
+                    ...(fetchMiddlewares<RouteOptionsPreAllOptions>(QuestionnaireInstanceController)),
+                    ...(fetchMiddlewares<RouteOptionsPreAllOptions>(QuestionnaireInstanceController.prototype.getQuestionnaireInstanceAnswers)),
+                ],
+                handler: function QuestionnaireInstanceController_getQuestionnaireInstanceAnswers(request: Request, h: ResponseToolkit) {
+
+                    let validatedArgs: any[] = [];
+                    try {
+                        validatedArgs = templateService.getValidatedArgs({ args: argsQuestionnaireInstanceController_getQuestionnaireInstanceAnswers, request, h });
+                    } catch (err) {
+                        const error = err as any;
+                        if (isBoom(error)) {
+                            throw error;
+                        }
+
+                        const boomErr = boomify(error instanceof Error ? error : new Error(error.message));
+                        boomErr.output.statusCode = error.status || 500;
+                        boomErr.output.payload = {
+                            name: error.name,
+                            fields: error.fields,
+                            message: error.message,
+                        } as unknown as Payload;
+                        throw boomErr;
+                    }
+
+                    const controller = new QuestionnaireInstanceController();
+
+                    return templateService.apiHandler({
+                      methodName: 'getQuestionnaireInstanceAnswers',
+                      controller,
+                      h,
+                      validatedArgs,
+                      successStatus: 200,
+                    });
+                }
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
         const argsQuestionnaireInstanceController_postQuestionnaireInstanceAnswers: Record<string, TsoaRoute.ParameterSchema> = {
             studyName: {"in":"path","name":"studyName","required":true,"ref":"StudyName"},
             pseudonym: {"in":"path","name":"pseudonym","required":true,"ref":"Pseudonym"},
@@ -366,7 +496,7 @@ export function RegisterRoutes(server: any) {
             options: {
                 pre: [
                     {
-                      method: authenticateMiddleware([{"jwt-public":[]}])
+                      method: authenticateMiddleware([{"jwt-public":["public-api-mdat"]}])
                     },
                     ...(fetchMiddlewares<RouteOptionsPreAllOptions>(QuestionnaireInstanceController)),
                     ...(fetchMiddlewares<RouteOptionsPreAllOptions>(QuestionnaireInstanceController.prototype.postQuestionnaireInstanceAnswers)),
@@ -396,6 +526,55 @@ export function RegisterRoutes(server: any) {
 
                     return templateService.apiHandler({
                       methodName: 'postQuestionnaireInstanceAnswers',
+                      controller,
+                      h,
+                      validatedArgs,
+                      successStatus: 200,
+                    });
+                }
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        const argsQuestionnaireController_getQuestionnaireAnswers: Record<string, TsoaRoute.ParameterSchema> = {
+            studyName: {"in":"path","name":"studyName","required":true,"ref":"StudyName"},
+            identifier: {"in":"path","name":"identifier","required":true,"dataType":"double"},
+        };
+        server.route({
+            method: 'get',
+            path: '/public/studies/{studyName}/questionnaire/{identifier}/answers',
+            options: {
+                pre: [
+                    {
+                      method: authenticateMiddleware([{"jwt-public":["public-api-mdat"]}])
+                    },
+                    ...(fetchMiddlewares<RouteOptionsPreAllOptions>(QuestionnaireController)),
+                    ...(fetchMiddlewares<RouteOptionsPreAllOptions>(QuestionnaireController.prototype.getQuestionnaireAnswers)),
+                ],
+                handler: function QuestionnaireController_getQuestionnaireAnswers(request: Request, h: ResponseToolkit) {
+
+                    let validatedArgs: any[] = [];
+                    try {
+                        validatedArgs = templateService.getValidatedArgs({ args: argsQuestionnaireController_getQuestionnaireAnswers, request, h });
+                    } catch (err) {
+                        const error = err as any;
+                        if (isBoom(error)) {
+                            throw error;
+                        }
+
+                        const boomErr = boomify(error instanceof Error ? error : new Error(error.message));
+                        boomErr.output.statusCode = error.status || 500;
+                        boomErr.output.payload = {
+                            name: error.name,
+                            fields: error.fields,
+                            message: error.message,
+                        } as unknown as Payload;
+                        throw boomErr;
+                    }
+
+                    const controller = new QuestionnaireController();
+
+                    return templateService.apiHandler({
+                      methodName: 'getQuestionnaireAnswers',
                       controller,
                       h,
                       validatedArgs,

@@ -7,16 +7,17 @@
 
 import {
   MessageQueueClient,
-  MessageQueueTopic,
-  QuestionnaireInstanceReleasedMessage,
   MessageQueueTestUtils,
+  MessageQueueTopic,
   QuestionnaireInstanceAnsweringStartedMessage,
+  QuestionnaireInstanceReleasedMessage,
 } from '@pia/lib-messagequeue';
 
 import { AuthServerMock, AuthTokenMockBuilder } from '@pia/lib-service-core';
 import chai, { expect } from 'chai';
 import chaiHttp from 'chai-http';
 import { StatusCodes } from 'http-status-codes';
+import { createSandbox } from 'sinon';
 import { config } from '../../src/config';
 import { Question as QuestionDeprecated } from '../../src/models/question';
 import { QuestionnaireInstance as QuestionnaireInstanceDeprecated } from '../../src/models/questionnaireInstance';
@@ -25,7 +26,6 @@ import {
   cleanup,
   setup,
 } from './questionnaireInstances.spec.data/setup.helper';
-import { createSandbox } from 'sinon';
 
 chai.use(chaiHttp);
 
@@ -775,17 +775,17 @@ describe('/questionnaireInstances', function () {
       const q888889 = qI100888892.questionnaire.questions.find(
         (q: QuestionDeprecated) => q.id === 888889
       );
-      expect(q888889.answer_options).to.have.length(1);
+      expect(q888889?.answer_options).to.have.length(1);
 
       const q888890 = qI100888892.questionnaire.questions.find(
         (q: QuestionDeprecated) => q.id === 888890
       );
-      expect(q888890.answer_options).to.have.length(2);
+      expect(q888890?.answer_options).to.have.length(2);
 
       const q888891 = qI100888892.questionnaire.questions.find(
         (q: QuestionDeprecated) => q.id === 888891
       );
-      expect(q888891.answer_options).to.have.length(0);
+      expect(q888891?.answer_options).to.have.length(0);
 
       expect(result.body.links.self.href).to.equal('/questionnaireInstances');
     });

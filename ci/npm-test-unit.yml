@@ -9,7 +9,7 @@ unit:
     - mkdir -p $FOLDER/tests/
     - ln -s $NODE_PATH $FOLDER/node_modules
     - cd $FOLDER
-    - npm run test.unit
+    - pnpm run test.unit
     - mv coverage/cobertura-coverage.xml coverage/coverage-unit.xml || true
     - mv coverage/coverage-final.json coverage/coverage-unit.json || true
     - mv tests/reports/xunit-test-report.xml

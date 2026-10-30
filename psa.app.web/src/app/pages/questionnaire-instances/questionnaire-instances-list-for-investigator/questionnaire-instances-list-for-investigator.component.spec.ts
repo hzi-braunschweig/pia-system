@@ -4,17 +4,19 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { QuestionnaireInstancesListForInvestigatorComponent } from './questionnaire-instances-list-for-investigator.component';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   MockBuilder,
   MockedComponentFixture,
   MockInstance,
   MockRender,
 } from 'ng-mocks';
+
 import { AppModule } from '../../../app.module';
-import { QuestionnaireService } from '../../../psa.app.core/providers/questionnaire-service/questionnaire-service';
 import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { QuestionnaireService } from '../../../psa.app.core/providers/questionnaire-service/questionnaire-service';
+
+import { QuestionnaireInstancesListForInvestigatorComponent } from './questionnaire-instances-list-for-investigator.component';
 
 describe('QuestionnaireInstancesListForInvestigatorComponent', () => {
   let fixture: MockedComponentFixture<QuestionnaireInstancesListForInvestigatorComponent>;

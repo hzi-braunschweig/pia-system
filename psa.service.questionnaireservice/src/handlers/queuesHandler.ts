@@ -6,10 +6,9 @@
 
 import { Lifecycle } from '@hapi/hapi';
 
-import { AccessToken } from '@pia/lib-service-core';
 import { QueuesInteractor } from '../interactors/queuesInteractor';
-import { RESTPresenter, RESTResponse } from '../services/RESTPresenter';
 import { QuestionnaireInstanceQueue } from '../models/questionnaireInstanceQueue';
+import { RESTPresenter, RESTResponse } from '../services/RESTPresenter';
 
 export class QueuesHandler {
   /**
@@ -18,9 +17,9 @@ export class QueuesHandler {
   public static getAll: Lifecycle.Method = async (
     request
   ): Promise<RESTResponse & { queues: QuestionnaireInstanceQueue[] }> => {
-    const pseudonym = request.params['pseudonym'] as string;
+    const pseudonym = request.params['pseudonym']!;
     const result = await QueuesInteractor.getAllQueues(
-      request.auth.credentials as AccessToken,
+      request.auth.credentials,
       pseudonym
     );
     return RESTPresenter.presentAllQueues(result, pseudonym);
@@ -33,9 +32,9 @@ export class QueuesHandler {
     request
   ): Promise<null> => {
     await QueuesInteractor.deleteOneQueue(
-      request.auth.credentials as AccessToken,
-      request.params['pseudonym'] as string,
-      request.params['instanceId'] as string
+      request.auth.credentials,
+      request.params['pseudonym']!,
+      request.params['instanceId']!
     );
     return null;
   };

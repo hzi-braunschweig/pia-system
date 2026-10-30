@@ -14,7 +14,7 @@ lint:
   script:
     - ln -s $NODE_PATH $FOLDER/node_modules
     - cd $FOLDER
-    - npm run lint
+    - pnpm run lint
   needs:
     - job: npm-install
       artifacts: false

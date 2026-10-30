@@ -12,11 +12,12 @@ export enum ExportBoolean {
   false = 'F',
 }
 
+// Must match the values in README.md#Answer Status
 export enum AnswerStatus {
-  PendingAnswer = 'pending_answer',
+  PendingAnswer = 'pending_participant_answer',
   ExpiredAnswer = 'expired_answer',
   LatestStudyAssistantAnswer = 'latest_study_assistant_answer',
-  InProgressAnswer = 'in_progress_answer',
+  InProgressAnswer = 'in_progress_participant_answer',
   ModifiableParticipantAnswer = 'modifiable_participant_answer',
   FinalParticipantAnswer = 'final_participant_answer',
 }
@@ -32,7 +33,9 @@ export interface CsvLegacyAnswerRow {
   Frage: string;
 }
 
-export interface CsvAnswerRow extends Record<string, string | number | null> {
+export type AnswerExportValue = string | number | null;
+
+export interface CsvAnswerRow extends Record<string, AnswerExportValue> {
   participant: string | null;
   is_test_participant: ExportBoolean | null;
   questionnaire_name: string | null;

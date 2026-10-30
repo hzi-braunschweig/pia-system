@@ -4,21 +4,24 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MockBuilder, MockedComponentFixture, MockRender } from 'ng-mocks';
+import { mock } from 'ts-mockito';
+
+import { AppModule } from '../../../app.module';
+import { LabResult } from '../../../psa.app.core/models/labresult';
+import { PendingPartialDeletionResponse } from '../../../psa.app.core/models/pendingPartialDeletion';
+import { QuestionnaireInstance } from '../../../psa.app.core/models/questionnaireInstance';
+import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
+import { QuestionnaireService } from '../../../psa.app.core/providers/questionnaire-service/questionnaire-service';
+import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
+
 import {
   DialogConfirmPartialDeletionComponent,
   DialogConfirmPartialDeletionData,
   DialogConfirmPartialDeletionResult,
 } from './dialog-confirm-partial-deletion.component';
-import { AppModule } from '../../../app.module';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { QuestionnaireService } from '../../../psa.app.core/providers/questionnaire-service/questionnaire-service';
-import { mock } from 'ts-mockito';
-import { QuestionnaireInstance } from '../../../psa.app.core/models/questionnaireInstance';
-import { AuthService } from '../../../psa.app.core/providers/auth-service/auth-service';
-import { PendingPartialDeletionResponse } from '../../../psa.app.core/models/pendingPartialDeletion';
-import { SampleTrackingService } from '../../../psa.app.core/providers/sample-tracking-service/sample-tracking.service';
-import { LabResult } from '../../../psa.app.core/models/labresult';
+
 import createSpyObj = jasmine.createSpyObj;
 import SpyObj = jasmine.SpyObj;
 

@@ -1,40 +1,36 @@
-/* To learn more about this file see: https://angular.io/config/tsconfig. */
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
 {
   "compileOnSave": false,
   "compilerOptions": {
     "baseUrl": "./",
-    "outDir": "./dist/out-tsc",
     "forceConsistentCasingInFileNames": true,
-    "esModuleInterop": true,
     "strict": true,
-    "strictFunctionTypes": false, // set to true if possible
-    "useUnknownInCatchVariables": false, // set to true if possible
-    "noImplicitAny": false, // set to true if possible
-    "strictNullChecks": false, // set to true if possible
-    "strictPropertyInitialization": false, // set to true if possible - depends on strictNullChecks
-    "noPropertyAccessFromIndexSignature": false,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,
-    "noUnusedParameters": false, // set to true if possible
+    "noUnusedParameters": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
     "sourceMap": true,
-    "declaration": false,
     "experimentalDecorators": true,
     "moduleResolution": "node",
     "importHelpers": true,
     "target": "ES2022",
-    "module": "es2020",
-    "lib": ["ESNext", "dom", "dom.iterable"],
-    "paths": {
-      "swiper_angular": ["node_modules/swiper/angular"]
-    },
-    "useDefineForClassFields": false
+    "module": "ES2022",
+    "useDefineForClassFields": false,
+    "lib": ["ESNext", "dom", "dom.iterable"]
   },
   "angularCompilerOptions": {
-    "enableI18nLegacyMessageIdFormat": false,
-    "strictInjectionParameters": true,
+    "strictTemplates": true,
     "strictInputAccessModifiers": true
   },
+  // Keep Cypress out of this (src) program: its bundled Chai types declare a
+  // global `expect` that otherwise shadows Jasmine's in src specs. Cypress has
+  // its own cypress/tsconfig.json (which overrides exclude back to []).
   "exclude": ["cypress", "cypress.config.ts"]
 }

@@ -5,9 +5,13 @@
  */
 
 import { Boom } from '@hapi/boom';
-import { Pseudonym, StudyName } from '@pia/lib-publicapi';
+import type { Pseudonym, StudyName } from '@pia/lib-publicapi';
 
-import { publicApiSecurity } from '@pia/lib-service-core';
+import {
+  InvalidAuthorizationTokenError,
+  MissingApiRoleError,
+  publicApiSecurity,
+} from '@pia/lib-service-core';
 import { ValidateError } from '@tsoa/runtime';
 import { StatusCodes } from 'http-status-codes';
 import {
@@ -30,6 +34,7 @@ import {
   InvalidAnswersError,
   InvalidQuestionnaireCycleUnitError,
   InvalidStatusTransitionError,
+  QuestionnaireInstanceAnswersNotFoundError,
   QuestionnaireInstanceNotFoundError,
   QuestionOrAnswerOptionNotFoundError,
   ReleaseNeedsAnswersError,
@@ -51,6 +56,10 @@ import {
   PostAnswerRequestDto,
   PostAnswerResponseDto,
 } from './dtos/postAnswerDto';
+import { AnswerStatus, ExportBoolean } from '../../models/csvExportRows';
+import { QuestionaireAnswersDto } from './dtos/QuestionaireAnswersDto';
+
+const MDAT = 'public-api-mdat';
 
 @Route(
   'public/studies/{studyName}/participants/{pseudonym}/questionnaire-instances'
@@ -66,6 +75,11 @@ export class QuestionnaireInstanceController extends Controller {
    * @param status Filter by questionnaire instance status
    */
   @SuccessResponse(StatusCodes.OK)
+  @Response<InvalidAuthorizationTokenError>(
+    StatusCodes.UNAUTHORIZED,
+    'Unauthorized'
+  )
+  @Response<MissingApiRoleError>(StatusCodes.FORBIDDEN, 'Forbidden')
   @Response<StudyNotFoundError>(StatusCodes.NOT_FOUND, 'Study does not exist')
   @Response<QuestionnaireInstanceNotFoundError>(
     StatusCodes.NOT_FOUND,
@@ -75,7 +89,7 @@ export class QuestionnaireInstanceController extends Controller {
     StatusCodes.INTERNAL_SERVER_ERROR,
     'An internal error occurred'
   )
-  @Security(publicApiSecurity)
+  @Security(publicApiSecurity, [MDAT])
   @Get('')
   public async getQuestionnaireInstances(
     @Path() studyName: StudyName,
@@ -102,7 +116,7 @@ export class QuestionnaireInstanceController extends Controller {
    *
    * @param studyName Name of the study
    * @param pseudonym Pseudonym of the participant
-   * @param identifier ID or a questionnaires custom name the instance is related to
+   * @param identifier ID or a questionnaire's custom name the instance is related to
    * @param questionnaire Questionnaire fields to patch
    */
   @SuccessResponse(StatusCodes.OK, 'Patch successful')
@@ -111,6 +125,11 @@ export class QuestionnaireInstanceController extends Controller {
     progress: 49,
     releaseVersion: 1,
   })
+  @Response<InvalidAuthorizationTokenError>(
+    StatusCodes.UNAUTHORIZED,
+    'Unauthorized'
+  )
+  @Response<MissingApiRoleError>(StatusCodes.FORBIDDEN, 'Forbidden')
   @Response<StudyNotFoundError>(StatusCodes.NOT_FOUND, 'Study does not exist')
   @Response<QuestionnaireInstanceNotFoundError>(
     StatusCodes.NOT_FOUND,
@@ -132,7 +151,7 @@ export class QuestionnaireInstanceController extends Controller {
     StatusCodes.INTERNAL_SERVER_ERROR,
     'An internal error occurred'
   )
-  @Security(publicApiSecurity)
+  @Security(publicApiSecurity, [MDAT])
   @Patch('{identifier}')
   public async patchQuestionnaireInstance(
     @Path() studyName: StudyName,
@@ -153,6 +172,79 @@ export class QuestionnaireInstanceController extends Controller {
       } else if (e instanceof ReleaseNeedsAnswersError) {
         throw this.createBoom(e, StatusCodes.PRECONDITION_FAILED);
       }
+      this.handleCommonErrors(e);
+      this.internalServerError(e);
+    }
+  }
+
+  /**
+   * Get questionnaire instance answers for a participant of a study
+   *
+   * @param studyName Name of the study
+   * @param pseudonym Pseudonym of the participant
+   * @param identifier ID or a questionnaire's custom name the instance is related to
+   */
+  @SuccessResponse(StatusCodes.OK)
+  @Example<QuestionaireAnswersDto>({
+    participant: 'pia-123456789',
+    is_test_participant: ExportBoolean.false,
+    questionnaire_name: 'Demografie',
+    questionnaire_id: 42,
+    questionnaire_version: 1,
+    questionnaire_cycle: 1,
+    questionnaire_date_of_issue: '2025-10-09T08:00:00Z',
+    answer_status: AnswerStatus.InProgressAnswer,
+    answers: {
+      '165_Dem_v1_q1_1': -6666,
+      '165_Dem_v1_q2_1': -6666,
+      '165_Dem_v1_q3_1': -6666,
+      '165_Dem_v1_q4_1': -6666,
+    },
+  })
+  @Example<QuestionaireAnswersDto>({
+    participant: 'pia-123456789',
+    is_test_participant: ExportBoolean.false,
+    questionnaire_name: 'Demografie',
+    questionnaire_id: 42,
+    questionnaire_version: 1,
+    questionnaire_cycle: 1,
+    questionnaire_date_of_issue: '2025-10-09T08:00:00+00:00',
+    answer_date: '2021-09-03T10:13:12+00:00',
+    answer_status: AnswerStatus.FinalParticipantAnswer,
+    answers: {
+      '165_Dem_v1_q1_1': 0,
+      '165_Dem_v1_q2_1': 1972,
+      '165_Dem_v1_q3_1': 1,
+      '165_Dem_v1_q4_1': 0,
+    },
+  })
+  @Response<StudyNotFoundError>(StatusCodes.NOT_FOUND, 'Study does not exist')
+  @Response<QuestionnaireInstanceNotFoundError>(
+    StatusCodes.NOT_FOUND,
+    'Questionnaire instance was not found'
+  )
+  @Response<QuestionnaireInstanceAnswersNotFoundError>(
+    StatusCodes.NOT_FOUND,
+    'Questionnaire instance answers were not found'
+  )
+  @Response<Error>(
+    StatusCodes.INTERNAL_SERVER_ERROR,
+    'An internal error occurred'
+  )
+  @Security(publicApiSecurity, [MDAT])
+  @Get('{identifier}/answers')
+  public async getQuestionnaireInstanceAnswers(
+    @Path() studyName: StudyName,
+    @Path() pseudonym: Pseudonym,
+    @Path() identifier: QuestionnaireInstanceIdentifier
+  ): Promise<QuestionaireAnswersDto> {
+    try {
+      return await QuestionnaireFacade.getQuestionnaireInstanceAnswers(
+        studyName,
+        pseudonym,
+        identifier
+      );
+    } catch (e: unknown) {
       this.handleCommonErrors(e);
       this.internalServerError(e);
     }
@@ -181,6 +273,11 @@ export class QuestionnaireInstanceController extends Controller {
       dateOfRelease: '2024-02-06T12:12:12000',
     },
   ])
+  @Response<InvalidAuthorizationTokenError>(
+    StatusCodes.UNAUTHORIZED,
+    'Unauthorized'
+  )
+  @Response<MissingApiRoleError>(StatusCodes.FORBIDDEN, 'Forbidden')
   @Response<StudyNotFoundError>(StatusCodes.NOT_FOUND, 'Study does not exist')
   @Response<QuestionnaireInstanceNotFoundError>(
     StatusCodes.NOT_FOUND,
@@ -198,7 +295,7 @@ export class QuestionnaireInstanceController extends Controller {
     StatusCodes.INTERNAL_SERVER_ERROR,
     'An internal error occurred'
   )
-  @Security(publicApiSecurity)
+  @Security(publicApiSecurity, [MDAT])
   @Tags('Answers')
   @Post('{identifier}/answers')
   public async postQuestionnaireInstanceAnswers(
@@ -253,6 +350,8 @@ export class QuestionnaireInstanceController extends Controller {
 
   private handleCommonErrors(e: unknown): never | void {
     if (e instanceof QuestionnaireInstanceNotFoundError) {
+      throw this.createBoom(e, StatusCodes.NOT_FOUND);
+    } else if (e instanceof QuestionnaireInstanceAnswersNotFoundError) {
       throw this.createBoom(e, StatusCodes.NOT_FOUND);
     } else if (e instanceof StudyNotFoundError) {
       throw this.createBoom(e, StatusCodes.NOT_FOUND);

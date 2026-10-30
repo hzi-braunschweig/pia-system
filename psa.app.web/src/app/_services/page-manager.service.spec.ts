@@ -5,14 +5,16 @@
  */
 
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { PageManager } from './page-manager.service';
-import { CurrentUser } from './current-user.service';
-import { ComplianceManager } from './compliance-manager.service';
 import { MockProvider } from 'ng-mocks';
 import { Subject } from 'rxjs';
+
 import { Role } from '../psa.app.core/models/user';
+
+import { ComplianceManager } from './compliance-manager.service';
+import { CurrentUser } from './current-user.service';
+import { PageManager } from './page-manager.service';
+
 import SpyObj = jasmine.SpyObj;
-import { FeedbackStatisticsService } from '../pages/feedback-statistics/feedback-statistics.service';
 
 describe('PageManager', () => {
   let service: PageManager;
@@ -20,7 +22,6 @@ describe('PageManager', () => {
   let user: SpyObj<CurrentUser>;
   let complianceManager: SpyObj<ComplianceManager>;
   let complianceChangeSubject: Subject<void>;
-  let feedbackStatisticsService: SpyObj<FeedbackStatisticsService>;
 
   beforeEach(() => {
     user = jasmine.createSpyObj<CurrentUser>('CurrentUser', [
@@ -36,20 +37,11 @@ describe('PageManager', () => {
       }
     );
 
-    feedbackStatisticsService = jasmine.createSpyObj<FeedbackStatisticsService>(
-      'FeedbackStatisticsService',
-      ['hasFeedbackStatisticsForProband']
-    );
-    feedbackStatisticsService.hasFeedbackStatisticsForProband.and.resolveTo(
-      true
-    );
-
     TestBed.configureTestingModule({
       providers: [
         PageManager,
         MockProvider(CurrentUser, user),
         MockProvider(ComplianceManager, complianceManager),
-        MockProvider(FeedbackStatisticsService, feedbackStatisticsService),
       ],
     });
   });
@@ -98,11 +90,6 @@ describe('PageManager', () => {
           name: 'SIDENAV.COMPLIANCE',
           path: ['compliance/setup'],
           subpaths: ['compliance/'],
-        },
-        {
-          name: 'SIDENAV.FEEDBACK_STATISTICS',
-          path: ['feedback-statistics'],
-          subpaths: ['feedback-statistics/', 'feedback-statistics/edit'],
         },
       ]);
     }));

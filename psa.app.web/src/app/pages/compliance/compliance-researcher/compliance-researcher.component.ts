@@ -5,16 +5,18 @@
  */
 
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { Study } from 'src/app/psa.app.core/models/study';
-import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
-import { ComplianceService } from 'src/app/psa.app.core/providers/compliance-service/compliance-service';
-import { AlertService } from 'src/app/_services/alert.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
 import { MatDialog } from '@angular/material/dialog';
+
+import { AlertService } from 'src/app/_services/alert.service';
+import { Study } from 'src/app/psa.app.core/models/study';
+import { ComplianceService } from 'src/app/psa.app.core/providers/compliance-service/compliance-service';
+
 import { DialogOkCancelComponent } from '../../../_helpers/dialog-ok-cancel';
+import { DialogPopUpComponent } from '../../../_helpers/dialog-pop-up';
 import { ComplianceTextInEditMode } from '../../../psa.app.core/models/compliance';
 import { TemplateSegment } from '../../../psa.app.core/models/Segments';
+import { UserService } from '../../../psa.app.core/providers/user-service/user.service';
 
 @Component({
   selector: 'app-compliance-researcher',

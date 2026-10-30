@@ -5,11 +5,11 @@
  */
 
 import jsQR from 'jsqr';
-import { PNG } from 'pngjs';
 import { TOTP } from 'totp-generator';
 
-import { UserCredentials } from './user.commands';
 import { login } from './commands';
+import { UserCredentials } from './user.commands';
+
 import Chainable = Cypress.Chainable;
 
 const appUrl = '/admin/';
@@ -29,23 +29,26 @@ export function setupTotpForSysAdmin(): Chainable {
           cy.get('#kc-totp-secret-qr-code')
             .invoke('attr', 'src')
             .then((imageSrc) => {
-              const totpQrCode = readQrCodeFromImage(imageSrc);
-              cy.log('totpQrCode:', totpQrCode);
+              return cy.window().then((win) => {
+                return readQrCodeFromImage(win, imageSrc).then((totpQrCode) => {
+                  cy.log('totpQrCode:', totpQrCode);
 
-              const totpSecret = readTotpSecretFromQrCodeData(totpQrCode);
-              cy.log('totpSecret:', totpSecret);
+                  const totpSecret = readTotpSecretFromQrCodeData(totpQrCode);
+                  cy.log('totpSecret:', totpSecret);
 
-              const { otp } = TOTP.generate(totpSecret);
-              cy.log('otp:', otp);
+                  const { otp } = TOTP.generate(totpSecret);
+                  cy.log('otp:', otp);
 
-              cy.get('#kc-totp-settings-form #totp').type(otp);
-              cy.get('#saveTOTPBtn').click();
+                  cy.get('#kc-totp-settings-form #totp').type(otp);
+                  cy.get('#saveTOTPBtn').click();
 
-              cy.expectPathname('/admin/home');
-              cy.get('[data-e2e="e2e-logout"]').click();
+                  cy.expectPathname('/admin/home');
+                  cy.get('[data-e2e="e2e-logout"]').click();
 
-              cy.writeFile('.e2e-totp-secret', totpSecret);
-              cy.wrap(totpSecret).as('totpSecret');
+                  cy.writeFile('.e2e-totp-secret', totpSecret);
+                  cy.wrap(totpSecret).as('totpSecret');
+                });
+              });
             });
         } else {
           cy.log('totp already configured. Skipping setup...');
@@ -58,15 +61,72 @@ export function setupTotpForSysAdmin(): Chainable {
   });
 }
 
-function readQrCodeFromImage(imageData: string): string | null {
-  const base64imageData = imageData.slice('data:image/png;base64,'.length);
-  const png = PNG.sync.read(Buffer.from(base64imageData, 'base64'));
-  const code = jsQR(Uint8ClampedArray.from(png.data), png.width, png.height);
+/**
+ * Reads and decodes a QR code from an image source.
+ *
+ * This function uses the HTML Canvas API to extract pixel data from an image,
+ * which is then processed by the jsQR library to decode the QR code content.
+ *
+ * @param win - The Window object (used to access the DOM)
+ * @param imageSrc - The image source (can be a data URL, blob URL, or regular image path)
+ * @returns A Cypress chainable that resolves to the decoded QR code string
+ */
+function readQrCodeFromImage(
+  win: Window,
+  imageSrc: string
+): Cypress.Chainable<string> {
+  return cy.wrap(
+    new Promise<string>((resolve, reject) => {
+      // Create an image element to load the QR code image
+      const img = win.document.createElement('img');
 
-  if (!code) {
-    return null;
-  }
-  return code.data;
+      img.onload = (): void => {
+        // Create a canvas element to extract pixel data from the image
+        // Canvas is needed because jsQR requires raw pixel data (RGBA values).
+        // The HTMLImageElement API doesn't expose pixel data - it's a high-level API
+        // for displaying images. Canvas provides getImageData() to access the underlying
+        // pixel buffer (an array of RGBA values for each pixel).
+        const canvas = win.document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+
+        const ctx = canvas.getContext('2d');
+
+        if (!ctx) {
+          reject(new Error('Could not get canvas context'));
+          return;
+        }
+
+        // Draw the image onto the canvas
+        ctx.drawImage(img, 0, 0);
+
+        // Extract the raw pixel data from the canvas
+        const qrImageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+        // Use jsQR library to decode the QR code from the pixel data
+        const code = jsQR(
+          qrImageData.data,
+          qrImageData.width,
+          qrImageData.height
+        );
+
+        if (!code) {
+          reject(new Error('Could not read QR code from image'));
+          return;
+        }
+
+        // Return the decoded QR code content (typically a URL or text string)
+        resolve(code.data);
+      };
+
+      // Handle image loading errors
+      img.onerror = (): void => reject(new Error('Failed to load image'));
+
+      // Start loading the image by setting its source
+      // This triggers the onload callback once the image is fully loaded
+      img.src = imageSrc;
+    })
+  );
 }
 
 /**

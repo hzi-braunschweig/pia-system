@@ -4,8 +4,6 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-/* eslint-disable @typescript-eslint/no-magic-numbers */
-/* eslint-disable @typescript-eslint/unbound-method */
 import { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -15,12 +13,15 @@ import { MatSelectHarness } from '@angular/material/select/testing';
 import { By } from '@angular/platform-browser';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
+
 import { AlertService } from 'src/app/_services/alert.service';
 import { createStudy } from 'src/app/psa.app.core/models/instance.helper.spec';
 import { PublishMode } from 'src/app/psa.app.core/models/questionnaireImport';
 import { QuestionnaireService } from 'src/app/psa.app.core/providers/questionnaire-service/questionnaire-service';
 import { UserService } from 'src/app/psa.app.core/providers/user-service/user.service';
+
 import { DialogImportQuestionnaireComponentComponent } from './dialog-import-questionnaire-component.component';
+
 import SpyObj = jasmine.SpyObj;
 import createSpyObj = jasmine.createSpyObj;
 
